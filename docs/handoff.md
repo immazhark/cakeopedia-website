@@ -329,3 +329,8 @@ Update: logo integrated (header hat, footer badge, favicon); phone overlap fixed
 - Checks: see the Evidence section of the directive file (astro check 0 errors, 299 tests, build/SEO/production/atelier output tests pass with `astro build --mode development`, 34 real-browser checks incl. a real local submission, npm audit 0).
 - Media: owner confirmed all supplied assets cleared; all 7 designs and 2 clips ship. Unverified: real devices, Lighthouse, screen readers, full pixel comparison. No provider, migration or backend contract change.
 - Next: owner visual review of screenshots; owner answers on the open list; pixel comparison of remaining pages; Lighthouse/real-device pass; run scripts/verify-clean.mjs from the committed tree.
+
+## 2026-11-29 (evening) — Impeccable critique, polish and owner-review pack (branch feat/couture-atelier-frozen; local commits only)
+- Critique (dual-agent) and fixes: see "Update 2026-11-29 (Impeccable critique and polish)" in docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md. Latest commits 491f460 and 03854e3. Sponsor decisions: headings stay label-free; menu prices stay public; owner reviews via a private screenshot-pack artifact (no deployment).
+- Checks: verify-clean exit 0 (299 unit, 10 build/production, 6 SEO), atelier-output 3/3, scripts/atelier-check.mjs 39 passes incl. a real local submission. Lighthouse lab (production build, `--disable-gpu`): SEO/a11y/best-practices 100, performance 88-100.
+- Open: final cake names; reply-time, lead-time, pickup/delivery and allergy wording from the owner; derived colours; portrait. Not deployed, not pushed. Ports: stale `wrangler dev` processes accumulate on repeated runs; stop them before `npm run dev:api` or the dev proxy (8787) hits a wedged worker.
