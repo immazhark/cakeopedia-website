@@ -338,3 +338,11 @@ Update: logo integrated (header hat, footer badge, favicon); phone overlap fixed
 ## 2026-11-29 (night) — owner context reconciliation
 - Canonical register: docs/owner-confirmations.md (CONFIRMED / PARTIAL / AWAITING FINAL ACCEPTANCE / UNANSWERED). owner-questionnaire.md is now a pointer; content-status, shared-context s.11, owner-brief and business.ts `pending` defer to it. Never re-ask CONFIRMED items.
 - Restored on the site with qualified wording: reply time (same or next weekday), notice (two weeks), pickup (weekends, about 10-5), paid delivery (location, generally weekends). Tiered starting prices from an earlier conversation are NOT published: code stays quote-only (PARTIAL in the register). Cancellation wording not published (legal review).
+
+## 2026-11-29 Phase 3 start (branch feat/couture-atelier-frozen, PR #2)
+- Branch pushed for the first time (was local-only, 211 files ahead of main). Added CI `npm audit` (clean locally) and gitleaks steps.
+- OPEN: gitleaks reported 1 finding on the CI checkout; next run prints it (--verbose). Fix or allowlist with written justification, never disable.
+- OPEN (CI red): `scripts/browser-check.mjs` picture-upload block (~line 100-125) drives the retired single-page form (#name, #undecided, #submit). It needs rewriting as a wizard (#wiz-form, #btn-next) end-to-end test, not skipping. Blank-submit keyboard check now uses `#btn-next`.
+- OPEN: Rasmalai-on-vanilla-cupcakes instruction cannot be reconciled from repo history (owner-confirmations s.3); `business.ts` unchanged.
+- Local verify needs `PUBLIC_SITE_ENV=preview` (local-development.md).
+- Not yet done this phase: Lighthouse before/after, WebKit/Firefox runs, frozen-design comparison, tiered-pricing publication, anything production-gated (untouched).

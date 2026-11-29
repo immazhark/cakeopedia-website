@@ -25,7 +25,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Secret scan (tracked files and history)
         run: |
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --no-banner --redact
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --no-banner --redact --verbose
       - run: npm run verify
         env:
           SKIP_IMAGE_CHECK: '1' # no photos in the repository by policy, so the og:image file cannot exist in CI

@@ -87,7 +87,7 @@ try {
     }
     // Enquiry form by keyboard: Enter on the submit button with a blank form shows errors and moves focus to them.
     await kp.goto(BASE + '/enquiry/', { waitUntil: 'load' });
-    const submit = kp.getByRole('button', { name: /send|submit/i }).last();
+    const submit = kp.locator('#btn-next');
     await submit.focus(); await kp.keyboard.press('Enter');
     await kp.waitForTimeout(400);
     const fe = await kp.evaluate(() => ({ invalid: document.querySelectorAll('[aria-invalid="true"]').length, focusOnField: !!document.activeElement?.matches('input,select,textarea,[aria-invalid="true"],.err,[role="alert"],[tabindex="-1"]') }));
