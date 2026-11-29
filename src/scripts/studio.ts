@@ -19,8 +19,13 @@ if (v && b && root) {
     v.src = c.src; v.poster = c.poster; v.setAttribute('aria-label', c.title); b.hidden = false;
     document.getElementById('clip-note')!.textContent = c.note;
     root.querySelectorAll('[data-clip]').forEach((o) => o.setAttribute('aria-pressed', String(o === chip)));
-    if (wasPlaying || (!reduced() && !saveData)) void play(); else sync();
+    if (wasPlaying || (!reduced() && !saveData && !v.paused)) void play(); else sync();
   }));
-  if (!reduced() && !saveData) void play();
+  // Play only while on screen (and never after the visitor paused it): an off-screen loop would decode video for nothing.
+  let userPaused = false, visible = false;
+  b.addEventListener('click', () => { userPaused = v.paused; });
+  const auto = !reduced() && !saveData;
+  if (auto && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible && !userPaused) void play(); else if (!visible) v.pause(); }, { threshold: 0.35 }).observe(v);
+  else if (auto) void play();
   sync();
 }

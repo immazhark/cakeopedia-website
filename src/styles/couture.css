@@ -97,7 +97,7 @@ html.c-lock{overflow:hidden}
 
 /* hero */
 .c-hero{position:relative;overflow:hidden;background:var(--forest);padding:8px var(--m) 32px}
-.c-bgp{position:absolute;inset:-60px;background:url(/atelier/img/blush-gold-480.webp) center/cover;filter:blur(40px) saturate(1.1);opacity:.2}
+.c-bgp{position:absolute;inset:-60px;background:url(/atelier/img/hero-wash.webp) center/cover;opacity:.2}
 .c-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,17,.55),rgba(14,23,17,0) 35%,rgba(14,23,17,.85) 100%);pointer-events:none}
 .c-hero-in{position:relative;z-index:2;max-width:1320px;margin:0 auto;display:flex;flex-direction:column}
 .c-stage{position:relative;height:330px;order:1}
@@ -159,8 +159,8 @@ html.c-lock{overflow:hidden}
 .c-piece{position:relative}
 .cx .c-open{display:block;width:100%;padding:0;border:0;background:var(--atelier);border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;position:relative}
 .c-open img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
-.js .c-open:not(.c-ld)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 70%);background-size:200% 100%;animation:c-shim 1.4s linear infinite}
-@keyframes c-shim{from{background-position:200% 0}to{background-position:-200% 0}}
+.js .c-open:not(.c-ld)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 70%);transform:translateX(-100%);animation:c-shim 1.4s linear infinite;will-change:transform}
+@keyframes c-shim{to{transform:translateX(100%)}}
 @media (hover:hover){.c-open:hover img{transform:scale(1.03)}}
 /* M1: a failed photo shows a quiet tile at the same 4:5 size, so nothing shifts */
 .c-open.c-fail::after{content:"Photo unavailable";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--cream);font-size:14px;background:var(--atelier)}
@@ -199,7 +199,7 @@ html.c-lock{overflow:hidden}
 .c-steps{display:grid;margin-top:28px}
 .c-step{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:20px 0;border-top:1px solid var(--line-d)}
 .cx .c-step .c-n{font-family:var(--serif);font-size:40px;line-height:1;color:var(--sage)}
-.cx .c-step h3{font-size:26px}
+.cx .c-step :is(h2,h3){font-size:26px}
 .cx .c-step p{margin-top:6px;color:rgba(255,249,240,.8);font-size:16px}
 @media (min-width:1024px){.c-steps{grid-template-columns:repeat(3,1fr);gap:48px;margin-top:56px}.c-step{grid-template-columns:1fr;padding:28px 0 0}.cx .c-step .c-n{font-size:56px}.cx .c-step h3{font-size:32px}}
 .cx .c-tbc{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;border:1px dashed currentColor;font-size:13px;font-weight:500;opacity:.9}
