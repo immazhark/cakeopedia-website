@@ -346,3 +346,8 @@ Update: logo integrated (header hat, footer badge, favicon); phone overlap fixed
 - OPEN: Rasmalai-on-vanilla-cupcakes instruction cannot be reconciled from repo history (owner-confirmations s.3); `business.ts` unchanged.
 - Local verify needs `PUBLIC_SITE_ENV=preview` (local-development.md).
 - Not yet done this phase: Lighthouse before/after, WebKit/Firefox runs, frozen-design comparison, tiered-pricing publication, anything production-gated (untouched).
+
+## 2026-11-29 Phase 3 checkpoint
+- PR #2 squash-merged to main as 1e1bcbc (repo allows squash only). CI verify and browser both green on the PR head before merge. Branch feat/couture-atelier-frozen kept for history. main has no branch protection (needs repo-admin approval: require verify and browser checks, block force pushes).
+- Lab evidence (Lighthouse 13.6.0, default mobile emulation with simulated throttling, local `astro preview` of a preview build, home page, 3 runs): Performance 100/100/100, Accessibility 100, Best Practices 100, LCP 0.8 s, TBT 40-90 ms, CLS 0, 397-465 KB. SEO 66 is the deliberate noindex of a preview build, not a defect. This is lab data, not field data; the earlier 55-73 figure predates the atelier build. Not yet measured: other pages, low-end CPU throttling beyond Lighthouse default, WebKit/Firefox, real devices.
+- Remaining: other-page Lighthouse, WebKit/Firefox browser runs, frozen-design side-by-side, tiered pricing owner confirmation, branch protection, production gates untouched.
