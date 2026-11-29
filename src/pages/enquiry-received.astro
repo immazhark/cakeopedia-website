@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { fulfilment } from '../data/business';
 ---
 <Base title="Enquiry received · Cakeopedia Austin" description="Your enquiry to Cakeopedia Austin has been received." noindex>
   <div class="cx">
@@ -8,7 +9,7 @@ import Base from '../layouts/Base.astro';
       <h1 class="c-hpage" id="snt" tabindex="-1">Enquiry received.</h1>
       <p class="c-lead" style="margin-top:14px">Thank you for sharing your ideas. We’ll reply with availability and a quote. Your date is not booked yet.</p>
       <p class="c-lead" id="ref" hidden style="margin-top:14px">Your reference: <strong id="ref-value"></strong></p>
-      <ol class="c-next"><li><b>1</b><span>We look through your ideas and any photos.</span></li><li><b>2</b><span>We reply with availability and a quote.</span></li><li><b>3</b><span>If it is a fit, we confirm the details together.</span></li></ol>
+      <ol class="c-next"><li><b>1</b><span>We look through your ideas and any photos.</span></li><li><b>2</b><span>We reply with availability and a quote. {fulfilment.reply}</span></li><li><b>3</b><span>If it is a fit, we confirm the details together.</span></li></ol>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px"><a class="c-btn c-gold" href="/">Back to home</a><a class="c-btn c-line" href="/collections/">Explore collections</a></div>
     </div></section>
   </div>

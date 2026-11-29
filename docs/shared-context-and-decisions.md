@@ -194,7 +194,7 @@ Private inbox/auth, live sender/scheduler, public abuse controls, retention/expo
 
 Original seven model reviews and all 18 video recommendations are not fully reproduced in the visible conversation; earlier foundation documents report synthesis from supplied packs. Do not invent individual recommendations or claim independent verification of unavailable originals.
 
-## 11. Remaining owner/sponsor inputs — ask only these
+## 11. Remaining owner/sponsor inputs — SUPERSEDED by docs/owner-confirmations.md (read that instead; this older list is kept for history)
 
 1. Current menu: sizes/layers/servings, flavours/fillings, standard/custom starting prices and add-ons/inclusions.
 2. Public baker name; preferred website reply channel/contact; new-enquiry alert destination.

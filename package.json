@@ -20,7 +20,8 @@
     "check:media": "node scripts/check-media.mjs",
     "check:media:origin": "node scripts/check-media-origin.mjs",
     "check:browser": "node scripts/browser-check.mjs",
-    "backup": "node scripts/backup.ts"
+    "backup": "node scripts/backup.ts",
+    "dev:stop": "node scripts/stop-dev.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"

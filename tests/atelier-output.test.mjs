@@ -30,3 +30,12 @@ test('home keeps the Pinyon accent only on "for you.", a muted non-autoplay stud
   assert.match(html, /Made with kosher-certified ingredients\./);
   assert.doesNotMatch(html, /certified (kitchen|bakery)|allergy-safe|gluten-free|vegan|preservative-free/i);
 });
+
+test('no internal placeholder is published, and the restored arrangements appear on how-it-works and the confirmation', () => {
+  for (const p of ['index', 'how-it-works/index', 'enquiry-received/index', 'faq/index', 'collections/index']) assert.doesNotMatch(read(`${p}.html`), /To confirm with the owner|to confirm with the owner/i, p);
+  const how = read('how-it-works/index.html');
+  assert.match(how, /same or next weekday/);
+  assert.match(how, /weekends, generally between 10 AM and 5 PM/);
+  assert.match(how, /extra charge/);
+  assert.match(read('enquiry-received/index.html'), /same or next weekday/);
+});
