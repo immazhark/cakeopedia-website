@@ -55,6 +55,7 @@ html.c-lock{overflow:hidden}
 .cx .c-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;font-size:15px;border-bottom:1px solid var(--line-d)}
 .cx :is(.c-cream,.c-beige,.c-light) .c-link{border-color:rgba(14,23,17,.35)}
 .cx .c-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);background:transparent;color:var(--cream);padding:0}
+.cx :is(.c-cream,.c-beige,.c-light) .c-ico{border-color:rgba(14,23,17,.3);color:var(--forest)}
 .cx .c-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line-d);background:transparent;font-size:14px;font-weight:500;color:var(--cream)}
 .cx .c-chip[aria-pressed=true]{background:var(--cream);color:var(--forest);border-color:var(--cream)}
 .cx :is(.c-cream,.c-beige,.c-light) .c-chip{border-color:rgba(14,23,17,.3);color:var(--forest)}

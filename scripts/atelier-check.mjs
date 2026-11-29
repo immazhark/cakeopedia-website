@@ -55,6 +55,7 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
   await p.click('[data-pick="blush-gold"]'); await p.click('#btn-next');
   check((await p.textContent('#stepno')).startsWith('Step 2'), 'advances to step 2');
   await p.click('#btn-next'); check(await p.locator('[data-err="occ"] .c-err').count() === 1 && await p.locator('[data-err="date"] .c-err').count() === 1, 'step 2 shows occasion and date errors');
+  check(await p.evaluate(() => getComputedStyle(document.querySelector('[data-g="1"]')).color === 'rgb(14, 23, 17)'), 'guest stepper icons are dark on cream (visible)');
   await p.click('[data-occ="Birthday"]'); await p.fill('#f-date', '2099-01-15');
   await p.focus('#f-ns'); await p.keyboard.press('Space');
   check(await p.evaluate(() => document.activeElement.id === 'f-ns'), 'F3 focus stays on "Not decided yet" after toggling');
