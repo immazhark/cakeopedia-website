@@ -1,7 +1,7 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
+[allowlist]
 description = "Synthetic passphrase used only by the DPAPI backup unit test"
 paths = ['''tests/backup-run\.test\.ts''']
 regexes = ['''synthetic-dpapi-test-passphrase-123''']
