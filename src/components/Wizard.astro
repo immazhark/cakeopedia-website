@@ -38,6 +38,8 @@ const steps = ['Style', 'Occasion', 'Inspiration', 'Review'];
               <button class="c-chip" type="button" id="creation-chip" aria-pressed="true" hidden></button>
             </div>
             <div data-err="style" tabindex="-1"></div>
+            <p class="c-hint" style="margin-top:18px;font-size:14px;color:var(--brown)">Prefer to chat first?</p>
+            <a class="c-link" href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">Message us on Instagram</a>
           </section>
 
           <!-- Step 2 -->
@@ -78,12 +80,12 @@ const steps = ['Style', 'Occasion', 'Inspiration', 'Review'];
             <h1 id="h-4" tabindex="-1">Review your enquiry.</h1>
             <p class="c-lead">Add your details so we can reply. You can edit anything above first.</p>
             <div id="sent-fail" tabindex="-1" role="alert"></div>
-            <div class="c-mobsum" id="sum-mobile"></div>
             <div class="c-field"><label for="f-name">Name</label><input class="c-fi" id="f-name" autocomplete="name" maxlength="100" /><div data-err="name" tabindex="-1"></div></div>
             <div class="c-field"><span class="c-lbl" id="kind-l">Best way to reach you</span><div class="c-chips" role="group" aria-labelledby="kind-l">
               <button class="c-chip" type="button" data-kind="email" aria-pressed="true">Email</button><button class="c-chip" type="button" data-kind="phone" aria-pressed="false">Phone or text</button><button class="c-chip" type="button" data-kind="instagram" aria-pressed="false">Instagram</button></div></div>
             <div class="c-field"><label for="f-contact" id="contact-l">Email address</label><input class="c-fi" id="f-contact" type="email" autocomplete="email" inputmode="email" maxlength="254" aria-describedby="contact-h" /><p class="c-hint" id="contact-h">We only use this to reply to your enquiry.</p><div data-err="contact" tabindex="-1"></div></div>
             <label class="c-chk"><input type="checkbox" id="f-ack" /><span>I understand this is an enquiry, not a booking, and I agree that Cakeopedia may use these details to reply to my enquiry. <a href="/privacy/" style="text-decoration:underline">Privacy</a></span></label><div data-err="ack" tabindex="-1"></div>
+                        <div class="c-mobsum" id="sum-mobile"></div>
             <div class="c-bot" id="bot4"><div id="bot4-w" role="group" aria-label="Security check"></div><div data-err="bot" tabindex="-1" role="alert"></div><button class="c-chip" type="button" id="bot-retry" hidden>Try the security check again</button></div>
           </section>
 

@@ -248,6 +248,11 @@ form.addEventListener('change', (e) => {
   if (t.id === 'f-ack') { s.ack = t.checked; clear('ack'); }
 });
 
+// R2: while a text field has focus the software keyboard leaves little room, so the tab bar steps aside and the action bar drops to the bottom.
+const typing = (e: Event) => (e.target as HTMLElement).matches?.('input:not([type=checkbox]):not([type=file]),textarea');
+form.addEventListener('focusin', (e) => { if (typing(e)) document.documentElement.classList.add('c-kb'); });
+form.addEventListener('focusout', (e) => { if (typing(e)) setTimeout(() => { if (!form.contains(document.activeElement) || !(document.activeElement as HTMLElement).matches('input:not([type=checkbox]):not([type=file]),textarea')) document.documentElement.classList.remove('c-kb'); }, 80); });
+
 // F3: nothing above is re-rendered under the user; the only rebuilt nodes are the read-only summaries and the photo tiles, and focus is moved on purpose.
 syncAll(); showStep(s.step, false); renderPhotos();
 addEventListener('pageshow', () => { const saved = getSaved(); form.querySelectorAll<HTMLElement>('[data-saved-mark]').forEach((m) => { m.hidden = !saved.includes(m.dataset.savedMark!); }); });

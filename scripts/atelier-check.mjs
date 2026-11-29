@@ -79,6 +79,18 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
   await c.close();
 }
 
+// R2: with a keyboard-sized viewport the focused field must not sit under the sticky action bar or tab bar
+{
+  const c = await ctxFor(390, 420), p = await c.newPage(); await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(800);
+  await p.evaluate(() => localStorage.setItem('cka-draft', JSON.stringify({ step: 3, sel: ['blush-gold'], occasion: 'Birthday', date: '2099-01-15' })));
+  await p.reload(); await p.waitForTimeout(600); await p.click('#btn-next'); await p.click('#btn-next'); await p.waitForTimeout(400);
+  for (const id of ['f-name', 'f-contact']) {
+    await p.focus('#' + id); await p.waitForTimeout(300);
+    const r = await p.evaluate((id) => { const f = document.getElementById(id).getBoundingClientRect(), a = document.querySelector('.c-actions').getBoundingClientRect(), t = document.querySelector('.c-tabbar'); const tv = getComputedStyle(t).display !== 'none' ? t.getBoundingClientRect().top : innerHeight; return { fb: f.bottom, ft: f.top, at: a.top, tt: tv }; }, id);
+    check(r.ft >= 0 && r.fb <= Math.min(r.at, r.tt) + 1, 'R2 focused #' + id + ' clear of sticky bars with a keyboard-sized viewport ' + JSON.stringify(r));
+  }
+  await c.close();
+}
 // R3/R4: 44px effective targets at phone width on every step; axe on key pages
 {
   const c = await ctxFor(320, 640), p = await c.newPage(); await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(800);

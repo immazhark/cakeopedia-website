@@ -13,11 +13,9 @@ const c = clips[0];
     <div class="c-vctl"><button class="c-ico" id="studio-play" type="button" aria-label="Play video"><Icon name="play" /></button></div>
   </div>
   <div class:list={["c-stack", !page && "reveal"]}>
-    <p class="c-eyebrow">The studio</p>
     <H class:list={[page ? 'c-hpage' : 'c-hsec']} id={page ? 'studio-h' : undefined}>Behind every cake.</H>
-    <p class="c-lead">A glimpse into the making of our cakes.</p>
+    <p class="c-lead">Short clips of cakes being made.</p>
     <div class="c-chips" role="group" aria-label="Choose a clip">{clips.map((k, i) => <button class="c-chip" type="button" data-clip={i} aria-pressed={i === 0}>{k.title}</button>)}</div>
-    <p class="c-lead" id="clip-note" style="min-height:28px">{c.note}</p>
   </div>
 </div>
 <script>import '../scripts/studio.ts';</script>

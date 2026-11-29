@@ -22,8 +22,8 @@ html.c-lock{overflow:hidden}
 .cx *,.cx *::before,.cx *::after{box-sizing:border-box}
 .cx a{color:inherit;text-decoration:none;text-underline-offset:4px}
 .cx a:hover{color:inherit}
-.cx p{margin:0;max-width:none;text-wrap:initial}
-.cx h1,.cx h2,.cx h3{font-family:var(--serif);font-weight:500;margin:0;letter-spacing:-.005em;color:inherit;text-wrap:initial}
+.cx p{margin:0;max-width:none;text-wrap:pretty}
+.cx h1,.cx h2,.cx h3{font-family:var(--serif);font-weight:500;margin:0;letter-spacing:-.005em;color:inherit;text-wrap:balance}
 .cx button{font:inherit;color:inherit;cursor:pointer}
 .cx img,.cx video{display:block;max-width:100%}
 .cx :focus-visible{outline:2px solid var(--champ);outline-offset:3px;border-radius:6px}
@@ -65,7 +65,7 @@ html.c-lock{overflow:hidden}
 .c-top{position:sticky;top:0;z-index:30;height:var(--hdr);background:var(--forest);border-bottom:1px solid rgba(233,183,100,.16);display:flex;align-items:center;justify-content:space-between;padding:0 var(--m)}
 .cx .c-brand{display:flex;align-items:baseline;gap:10px;min-height:44px}
 .cx .c-brand b{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.005em}
-.cx .c-brand span{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--champ);font-weight:500}
+.cx .c-brand span{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--champ);font-weight:500}
 .c-dnav{display:none}
 .cx .c-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--sage);color:var(--forest);font-size:11px;font-weight:500;padding:0 6px}
 .cx .c-badge[hidden]{display:none}
@@ -79,8 +79,8 @@ html.c-lock{overflow:hidden}
 .c-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;color:rgba(255,249,240,.72);min-height:var(--tab)}
 .c-tabbar a[aria-current=page]{color:var(--champ)}
 .c-tabbar a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--champ)}
-.c-ring{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);display:flex;align-items:center;justify-content:center;margin-top:-2px}
-.c-tabbar .c-design{gap:2px}
+.c-ring{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);display:flex;align-items:center;justify-content:center;margin:-11px 0}
+.c-tabbar .c-design{gap:4px}
 .c-tabbar .c-badge{position:absolute;top:10px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:10px}
 @media (min-width:1024px){.c-tabbar{display:none}}
 .c-main-pad{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
@@ -197,12 +197,11 @@ html.c-lock{overflow:hidden}
 
 /* steps */
 .c-steps{display:grid;margin-top:28px}
-.c-step{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:20px 0;border-top:1px solid var(--line-d)}
+.c-step{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;align-content:start;padding:20px 0;border-top:1px solid var(--line-d)}
 .cx .c-step .c-n{font-family:var(--serif);font-size:40px;line-height:1;color:var(--sage)}
 .cx .c-step :is(h2,h3){font-size:26px}
 .cx .c-step p{margin-top:6px;color:rgba(255,249,240,.8);font-size:16px}
 @media (min-width:1024px){.c-steps{grid-template-columns:repeat(3,1fr);gap:48px;margin-top:56px}.c-step{grid-template-columns:1fr;padding:28px 0 0}.cx .c-step .c-n{font-size:56px}.cx .c-step h3{font-size:32px}}
-.cx .c-tbc{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;border:1px dashed currentColor;font-size:13px;font-weight:500;opacity:.9}
 
 /* closing + footer */
 .c-closing{text-align:center}
@@ -317,7 +316,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx .c-sumcard h2{font-size:26px}
 .c-thumbs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .c-thumbs img{width:56px;height:70px;object-fit:cover;border-radius:8px}
-.c-srow{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line-l);font-size:15px}
+.c-srow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line-l);font-size:15px}
 .c-srow:last-of-type{border-bottom:0}
 .c-srow>span:first-child{color:var(--brown)}
 .c-srow b{font-weight:500;text-align:right}
@@ -379,3 +378,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 
 .c-foot-logo{width:160px;height:160px;border-radius:50%;margin-bottom:6px}
 @media (min-width:1024px){.c-svwrap:not([hidden]){display:flex;flex-direction:column}.c-svwrap .c-selbar{order:-1;margin:24px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line-l)}.c-svwrap .c-look{margin-top:32px!important}.c-svwrap .c-piece{grid-column:span 3}}
+@media (max-width:1023px){.c-kb .c-tabbar{display:none}.c-kb .c-actions{bottom:0}.c-kb .c-wiz-in{padding-bottom:140px}.c-kb .c-toast{bottom:16px}}
+.cx .c-hint-s{margin-top:14px;font-size:13px;line-height:1.5;color:var(--brown)}
+/* The legacy pages speak the same typefaces and the same ink-and-gold actions as the new ones */
+:root{--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Jost',system-ui,sans-serif;--cta-bg:#0E1711;--cta-hover:#16241A;--cta-ink:#FFF9F0}

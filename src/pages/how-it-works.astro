@@ -1,17 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Steps from '../components/Steps.astro';
-// Unconfirmed policies stay behind the dashed tag until the owner supplies them (docs/OWNER-CONFIRMATIONS.md).
-const open = ['How far ahead should I enquire?', 'Do you offer delivery or pickup in Austin?', 'How do you handle allergies and dietary needs?'];
+// Unconfirmed policies (lead time, delivery, allergens) are left out until the owner supplies them: see docs/OWNER-CONFIRMATIONS.md.
 ---
 <Base title="How it works · Cakeopedia Austin" description="How a custom cake with Cakeopedia Austin works: share your idea, we reply with availability and a quote, then confirm the details together." current="/how-it-works/">
   <div class="cx">
-    <section class="c-chap c-atelier" aria-labelledby="hw"><div class="c-wrap"><div class="c-stack"><p class="c-eyebrow">How it works</p><h1 class="c-hpage" id="hw">From your idea to your cake.</h1><p class="c-lead">A custom cake starts with an enquiry. An enquiry is not a booking.</p></div><Steps level={2} /></div></section>
+    <section class="c-chap c-atelier" aria-labelledby="hw"><div class="c-wrap"><div class="c-stack"><h1 class="c-hpage" id="hw">How a custom cake comes together.</h1><p class="c-lead">A custom cake starts with an enquiry. An enquiry is not a booking.</p></div><Steps level={2} /></div></section>
     <section class="c-chap c-cream" aria-labelledby="fq"><div class="c-wrap" style="max-width:860px">
       <h2 class="c-hsec reveal" id="fq">Good to know</h2>
       <div class="c-faq">
         <div class="reveal"><h3>Is sending an enquiry the same as booking?</h3><p>No. We reply with availability and a quote.</p></div>
-        {open.map((q) => <div class="reveal"><h3>{q}</h3><p><span class="c-tbc">To confirm with the owner</span></p></div>)}
         <div class="reveal"><h3>Can I share my own inspiration?</h3><p>Yes. Add up to three photos and notes in the enquiry.</p></div>
       </div>
       <div style="margin-top:36px"><a class="c-btn c-gold" href="/enquiry/">Design your cake</a></div>

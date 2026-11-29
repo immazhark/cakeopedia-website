@@ -20,7 +20,6 @@ const full = c.poster ? img.src : `/media/img/${c.slug}-1280.jpg`; // JPEG: wide
           : <Picture slug={c.slug} alt={c.alt} sizes="(min-width: 56rem) 50vw, 100vw" eager full />}
       </div>
       <div>
-        <p class="eyebrow">Previous work</p>
         <h1 style="font-size:var(--step-3)">{c.title}</h1>
         <ul class="tags" aria-label="Style">{c.cats.map((k) => <li>{categories[k]}</li>)}</ul>
         <p class="lede">{c.alt}.</p>

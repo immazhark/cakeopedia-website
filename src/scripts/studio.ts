@@ -17,7 +17,6 @@ if (v && b && root) {
     const c = clips[Number(chip.dataset.clip)]; if (!c) return;
     const wasPlaying = !v.paused;
     v.src = c.src; v.poster = c.poster; v.setAttribute('aria-label', c.title); b.hidden = false;
-    document.getElementById('clip-note')!.textContent = c.note;
     root.querySelectorAll('[data-clip]').forEach((o) => o.setAttribute('aria-pressed', String(o === chip)));
     if (wasPlaying || (!reduced() && !saveData && !v.paused)) void play(); else sync();
   }));

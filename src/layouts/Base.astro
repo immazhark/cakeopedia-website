@@ -4,7 +4,7 @@ import '../styles/couture.css';
 import Icon from '../components/Icon.astro';
 import { SITE, INSTAGRAM } from '../site';
 import { bySlug, cover } from '../data/creations';
-import { businessEmail, ingredientStatements } from '../data/business';
+import { businessEmail, ingredientStatements, ingredientScopeShort } from '../data/business';
 import { enquiryOpen } from '../data/flags';
 interface Props { title: string; description: string; current?: string; image?: string; private?: boolean; noindex?: boolean; bakery?: boolean; ld?: object[] }
 const { title, description, current, image, private: isPrivate = false, noindex = false, bakery = false, ld = [] } = Astro.props;
@@ -84,9 +84,9 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
         </nav>}
         <div>
           <a href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a>
-          <small>{ingredientStatements.join(' ')}</small>
+          <small>{ingredientStatements.join(' ')} {ingredientScopeShort}</small>
           <small>Enquiries are answered with availability and a quote.{!enquiryOpen && ' Online enquiries are not open yet.'}</small>
-          <small>{!indexable && 'Development preview. '}Prices, flavours, sizes and fulfilment details are being confirmed with the baker.</small>
+          {!indexable && <small>Development preview.</small>}
         </div>
       </div>
     </footer>

@@ -15,8 +15,8 @@ export const imageOf = (x: Design, w: 480 | 1050 = 1050) => `/atelier/img/${x.fi
 export const srcsetOf = (x: Design) => `${imageOf(x, 480)} 480w, ${imageOf(x)} ${x.w}w`;
 export const designById = (id: string) => designs.find((x) => x.id === id);
 export const clips = [
-  { id: 'minis', title: 'Finishing the minis', note: 'Details added by hand.', src: '/atelier/video/minis-loop.mp4', poster: '/atelier/video/minis-poster.jpg' },
-  { id: 'reveal', title: 'A reveal cake', note: 'A cake coming together.', src: '/atelier/video/heorshe-loop.mp4', poster: '/atelier/video/heorshe-poster.jpg' },
+  { id: 'minis', title: 'Finishing the minis', src: '/atelier/video/minis-loop.mp4', poster: '/atelier/video/minis-poster.jpg' },
+  { id: 'reveal', title: 'A reveal cake', src: '/atelier/video/heorshe-loop.mp4', poster: '/atelier/video/heorshe-poster.jpg' },
 ] as const;
 export const occasions = ['Birthday', 'Anniversary', 'Wedding or engagement', 'Baby or family celebration', 'Religious or cultural celebration', 'Something else', 'Not sure'] as const;
 export const SAVED_KEY = 'cka-saved';

@@ -61,6 +61,7 @@ export const addons: readonly Addon[] = [
 ];
 
 export const ingredientStatements = ['Made with kosher-certified ingredients.', 'Prepared using alcohol-free ingredients.'] as const;
+export const ingredientScopeShort = 'Ingredients only: not a certification of the finished cakes or the kitchen.';
 export const ingredientScope = 'These statements describe ingredients only; they are not a certification of the finished cakes or the kitchen. Eggless, vegan and gluten-free cakes are not offered.';
 
 // Reusable for the care page, confirmation emails and print. Durations the owner has not supplied are deliberately absent.

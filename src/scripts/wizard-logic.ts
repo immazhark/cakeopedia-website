@@ -32,7 +32,7 @@ export function composeNotes(s: Pick<WizardState, 'sel' | 'notes'>): string {
 
 const contactError = (kind: ContactKind, raw: string): string | null => {
   const v = raw.trim();
-  if (!v) return 'Please add a way to reach you.';
+  if (!v) return kind === 'email' ? 'Please add your email address.' : kind === 'phone' ? 'Please add your phone number.' : 'Please add your Instagram handle.';
   if (kind === 'email') return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v) && v.length <= 254 ? null : 'That email address does not look right.';
   if (kind === 'phone') return /^\+?\d{10,15}$/.test(v.replace(/[\s().-]/g, '')) ? null : 'Please enter a phone number with area code, for example (512) 555-0100. Try Instagram or email if your number has an unusual format.';
   return /^[A-Za-z0-9._]{1,30}$/.test(v.replace(/^@/, '')) ? null : 'Instagram handles use letters, numbers, dots and underscores.';

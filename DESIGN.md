@@ -1,13 +1,21 @@
-# Cakeopedia design language
+# Cakeopedia Austin design system (Couture Atelier, frozen)
 
-Source of truth for visual decisions. Directive: docs/directives/MASTER-DESIGN-ENGINEERING-DIRECTIVE.md. Palette and fonts are owner-approved (docs/content-status.md); direction is Collection (docs/creative-brief.md). Tokens live in src/styles/global.css; change values there, not here.
+Source of truth: the frozen Round 6 prototype, with the corrections and later owner decisions in `docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md`. Implementation: `src/styles/couture.css` (every class is `c-` prefixed and scoped under `.cx`, so older pages keep working), shell in `src/layouts/Base.astro`.
 
-- Direction: elegant, polished, premium home bakery; orange retained from the logo; vintage and floral Austin work leads.
-- Type: Fraunces (display), Figtree (body), self-hosted via Fontsource. Prices and quantities use tabular numbers.
-- Imagery: only genuine, permission-cleared work. No generated cakes, no screenshot crops as final imagery.
-- Motion: first useful frame immediate; no intro, scroll hijack or hover-only function; reduced motion keeps full function; CSS first, no animation library by default.
-- Mobile: 44px+ targets, safe-area insets, native scroll, pinch-zoom allowed.
-- Motion (Design Lab, Phase 1): CSS/SVG only, no animation library. Tokens: --ease-ooze, --ease-settle, --dur-3/4 (tokens.css). Page transition: cross-document View Transitions (transitions.css, public pages only, off for reduced motion). Illustration kit: src/components/cake-kit/. Hero is a deep forest stage (--forest) with the arch photo; scalloped edge divider. Glass/glow effects and extra card grids still rejected. GSAP/Lenis/Motion not adopted yet.
+## Identity
+Forest-green luxury with real owner photography. Dark and cream chapters alternate; the cut-out hero cake sits in a single arch. One gold action per screen. No gradient text, no glow, no hard offset shadows, no side-bar callouts, no label above headings (removed in the 2026-11-29 critique), no stock icon-card rows.
 
-## Logo (supplied by the owner, 28 Nov 2026)
-Gold chef hat, green script wordmark, gold ring and sparkles, tagline "Custom baked goods". Source file is the owner's PNG; derivatives live in public/brand/ (hat.png transparent mark, badge-480.webp round badge, icon-64.png, apple-touch-icon.png). Use: the hat mark beside the Fraunces wordmark in the header (hidden at 320px so the Enquire button stays clear); the full round badge in the footer on the dark brown; the hat as favicon and touch icon. Do not set the script wordmark small, it stops being legible below roughly 120px. The logo's green and gold match the site's sage and butter tokens. Owner approval of the final logo is still to be confirmed (the supplied file is a candidate: it looks AI-generated, so check trademark and reproduction rights before launch).
+## Colour
+Owner palette: Sage `#91AE8F`, Butter Orange `#FFB64F`, Vanilla Cream `#FFF9F0`, Warm Beige `#F3E5D5`, Chocolate Brown `#665447`, White. Derived (owner approval pending): forest `#0E1711`, atelier `#16241A`, champagne `#E9B764`. Gold gradient `135deg #F3D79B, #E9B764 52%, #FFB64F` on the primary action only; shadow `0 2px 6px rgba(0,0,0,.10)`. Error `#8E1B2B`, always with an icon and text.
+
+## Type
+Cormorant Garamond 500 (italic 400) for display, Jost 400/500 for everything functional, Pinyon Script only for "for you." in the hero. Fonts are bundled latin subsets (`public/fonts`, SIL OFL, licence in `public/fonts/OFL-LICENSE.txt`). Headings use `text-wrap: balance`, paragraphs `pretty`. Existing pages share the same two faces through the `--font-display` / `--font-body` tokens.
+
+## Layout and components
+Single breakpoint at 1024px; gutter 20px mobile, `clamp(48px, 5.6vw, 80px)` desktop; header 60/76px; mobile tab bar 72px plus safe area, five labelled tabs, Design is a ring. Controls are at least 44px. Piece cards: 4:5 photo, name, one factual line, heart toggle. Detail: bottom sheet on phones, split panel on desktop, native `<dialog>`, own history entry. Wizard: four steps over the existing enquiry Worker; the tab bar steps aside while a field is focused.
+
+## Motion
+Hero entrance 700-900ms, reveal 450ms, sheets 360ms in and 260ms out, wizard step 300ms; transform and opacity only, with reduced-motion alternatives. Above-the-fold content never starts hidden. Studio video plays only while visible and never after a pause.
+
+## Content rules
+Previous work is not a menu. Only owner-approved facts: no invented prices, claims, reviews, certifications or lead times; ingredient statements always carry their scope ("ingredients only"). Internal status ("not yet licensed", unconfirmed policies) is never published. Cake names are working titles until the owner supplies the final list.
