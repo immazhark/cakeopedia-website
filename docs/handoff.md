@@ -354,3 +354,6 @@ Update: logo integrated (header hat, footer badge, favicon); phone overlap fixed
 
 ## 2026-11-29 Lab performance, other pages (preview build, Lighthouse 13.6.0 mobile default, 1 run each)
 Performance 99-100 and Accessibility/Best Practices 100 on /collections/, /menu/, /enquiry/ (closed notice in a non-dev build), /story/, /faq/, /creations/. LCP 0.8 s on menu, enquiry, faq; 1.6 s collections, 1.9 s story, 2.1 s creations (above the 1.2 s aspiration, within the 2.5 s "good" threshold). Investigated: images are AVIF/WebP via Picture.astro and load in ~100 ms unthrottled; the gap is render delay under simulated throttling. Tried snapping first-screen `.reveal` blocks (no fade): no measurable change, reverted. Next idea, unproven: inline critical CSS or reduce render-blocking CSS size on those pages. Lab, not field data.
+
+## 2026-11-29 Cross-engine layout smoke
+`npm run check:responsive` (new, scripts/responsive-check.mjs; needs `npm run preview` or dev on :4321 and `npx playwright-core install firefox webkit`): Chrome, Firefox and WebKit (Playwright builds) at 320/375/390/430/768/1024/1440/2560 px over 14 pages of the preview build: no horizontal overflow, no console or page errors. Not covered: the open enquiry wizard (dev build only), interactive states, real iOS/Android devices (outstanding), visual fidelity versus the frozen design.

@@ -20,6 +20,7 @@
     "check:media": "node scripts/check-media.mjs",
     "check:media:origin": "node scripts/check-media-origin.mjs",
     "check:browser": "node scripts/browser-check.mjs",
+    "check:responsive": "node scripts/responsive-check.mjs",
     "backup": "node scripts/backup.ts",
     "dev:stop": "node scripts/stop-dev.mjs"
   },
