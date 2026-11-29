@@ -8,7 +8,7 @@ import { designs, imageOf } from '../data/atelier';
   <div class="c-scrim" data-dlg-close></div>
   <div class="c-panel">
     <div class="c-media">
-      <img id="detail-img" src={imageOf(designs[0]!)} alt={designs[0]!.alt} width="1050" height="1400" loading="lazy" decoding="async" />
+      <img id="detail-img" src={imageOf(designs[0]!)} alt={designs[0]!.alt} width={designs[0]!.w} height="1400" loading="lazy" decoding="async" />
       <div class="c-mtop">
         <button class="c-ico" type="button" data-dlg-close aria-label="Close and go back" id="detail-close"><Icon name="back" /></button>
         <button class="c-ico c-dlg-heart" type="button" id="detail-heart" aria-pressed="false" aria-label="Save to moodboard"><Icon name="heart" /></button>

@@ -5,6 +5,7 @@ import Piece from '../components/Piece.astro';
 import Studio from '../components/Studio.astro';
 import Steps from '../components/Steps.astro';
 import Detail from '../components/Detail.astro';
+import { ingredientStatements } from '../data/business';
 import { designById, imageOf, srcsetOf, INSTAGRAM_URL } from '../data/atelier';
 const D = (id: string) => designById(id)!;
 const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
@@ -32,7 +33,7 @@ const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
       <div class="c-chead reveal"><div class="c-stack"><p class="c-eyebrow">Collections</p><h2 class="c-hsec" id="c1">Find your inspiration.</h2></div><p class="c-lead">Explore previous creations and save the designs you love.</p></div>
       <div class="c-look">
         <Piece design={D('blush-roses')} cls="c-w c-c5" />
-        <Piece design={D('red-roses')} cls="c-c4 c-off" />
+        <Piece design={D('tiered-red')} cls="c-c4 c-off" />
         <Piece design={D('pink-roses')} cls="c-c3" />
       </div>
       <div class="c-more"><a class="c-btn c-line" href="/collections/">View all designs</a></div>
@@ -46,6 +47,14 @@ const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
     </div></section>
 
     <section class="c-chap c-atelier" aria-labelledby="hw1"><div class="c-wrap"><div class="c-stack reveal"><p class="c-eyebrow">How it works</p><h2 class="c-hsec" id="hw1">From your idea to your cake.</h2></div><Steps /></div></section>
+
+    <section class="c-chap c-cream" aria-labelledby="st1"><div class="c-wrap c-mb">
+      <div class="c-stack reveal"><p class="c-eyebrow">Our story</p><h2 class="c-hsec" id="st1">A love of getting the flavour just right.</h2>
+        <p class="c-lead">Cakeopedia began in Hyderabad, with homemade treats for family. During lockdown, one cake experiment became many: testing recipes, changing flavours and adding a personal touch. Cakes for family, friends and college celebrations soon brought requests for orders.</p>
+        <p class="c-lead">Today, that same love of baking continues in Austin, with quality ingredients and taste at the heart of it.</p>
+        <div style="padding-top:12px"><a class="c-btn c-line" href="/story/">Read our story</a></div></div>
+      <div class="reveal"><p class="c-eyebrow">Custom baked goods</p><div class="c-faq" style="margin-top:14px">{ingredientStatements.map((t) => <div><h3>{t}</h3></div>)}<div><h3>Baked at home in Austin.</h3></div></div></div>
+    </div></section>
 
     <section class="c-chap c-dark c-closing" aria-labelledby="cl1"><div class="c-wrap reveal"><p class="c-eyebrow">Begin here</p><h2 class="c-hsec" id="cl1" style="margin-top:12px">Let’s talk about your cake.</h2><div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Design your cake</a><a class="c-link" href={INSTAGRAM_URL} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a></div></div></section>
   </div>

@@ -1,20 +1,19 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 const dist = new URL('../dist/', import.meta.url);
-const files = (d) => readdirSync(new URL(d, dist), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}${e.name}/`) : [`${d}${e.name}`]));
+const read = (p) => readFileSync(new URL(p, dist), 'utf8');
 
-test('held media is not shipped: no minis photo/clip, no tiered red-floral photo (flags) anywhere in the build', () => {
-  const all = files('');
-  for (const f of all) assert.doesNotMatch(f, /(^|\/)(minis|wedding)[^/]*\.(webp|jpg|mp4)$/i, `${f} is held`);
-  assert.ok(!existsSync(new URL('atelier/video/minis-loop.mp4', dist)));
-  const html = all.filter((f) => f.endsWith('.html')).map((f) => readFileSync(new URL(f, dist), 'utf8')).join('\n');
-  assert.doesNotMatch(html, /minis-loop|minis-poster|wedding\.webp|tiered-red|mini-cakes"/);
+test('all owner-cleared media is shipped and listed: seven designs, two studio clips, the logo', () => {
+  for (const f of ['blush-gold', 'blush-roses', 'wedding', 'red-roses', 'pink-roses', 'fruit', 'minis', 'cut-blush']) assert.ok(existsSync(new URL(`atelier/img/${f}.webp`, dist)), f);
+  for (const f of ['minis-loop.mp4', 'minis-poster.jpg', 'heorshe-loop.mp4', 'heorshe-poster.jpg']) assert.ok(existsSync(new URL(`atelier/video/${f}`, dist)), f);
+  assert.equal((read('collections/index.html').match(/data-open=/g) ?? []).length, 7);
+  assert.match(read('index.html'), /brand\/badge-480\.webp/);
 });
 
 test('every Atelier page has one h1, a skip link, a labelled primary nav and no inline prototype copy', () => {
   for (const p of ['index', 'collections/index', 'studio/index', 'how-it-works/index', 'saved/index', 'enquiry/index', 'enquiry-received/index']) {
-    const html = readFileSync(new URL(`${p}.html`, dist), 'utf8');
+    const html = read(`${p}.html`);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${p}: one h1`);
     assert.match(html, /class="c-skip" href="#main"/);
     assert.match(html, /aria-label="Primary"/);
@@ -22,10 +21,12 @@ test('every Atelier page has one h1, a skip link, a labelled primary nav and no 
   }
 });
 
-test('home keeps the hero photo, Pinyon accent only on "for you." and a muted, non-autoplay studio loop', () => {
-  const html = readFileSync(new URL('index.html', dist), 'utf8');
+test('home keeps the Pinyon accent only on "for you.", a muted non-autoplay studio loop and only the owner-approved ingredient wording', () => {
+  const html = read('index.html');
   assert.match(html, /<span class="c-script">for you\.<\/span>/);
   assert.equal((html.match(/c-script/g) ?? []).length, 1);
   assert.match(html, /<video[^>]*\bmuted\b[^>]*\bloop\b/);
   assert.doesNotMatch(html, /<video[^>]*\bautoplay\b/);
+  assert.match(html, /Made with kosher-certified ingredients\./);
+  assert.doesNotMatch(html, /certified (kitchen|bakery)|allergy-safe|gluten-free|vegan|preservative-free/i);
 });

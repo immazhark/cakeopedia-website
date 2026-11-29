@@ -40,7 +40,8 @@ test('home carries Bakery, Organization and WebSite data with only confirmed fac
   assert.equal(by('Bakery').areaServed, 'North Austin, Texas');
   assert.equal(by('Organization').email, 'contact@cakeopedia.com');
   assert.deepEqual(by('Organization').sameAs, ['https://www.instagram.com/cakeopedia.austin/']);
-  assert.ok(!JSON.stringify(by('Organization')).includes('"logo"') && !JSON.stringify(by('Bakery')).includes('"logo"'), 'no logo property until a real logo is approved');
+  assert.equal(by('Organization').logo, 'https://cakeopedia.com/brand/badge-480.webp', 'owner-supplied logo (confirmed 2026-11-29)');
+  assert.ok(!JSON.stringify(by('Bakery')).includes('"logo"'));
   assert.doesNotMatch(JSON.stringify(b), /address|aggregateRating|review|priceRange|offers|"price"|telephone|openingHours/i);
 });
 

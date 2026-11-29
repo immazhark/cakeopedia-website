@@ -4,7 +4,7 @@ import '../styles/couture.css';
 import Icon from '../components/Icon.astro';
 import { SITE, INSTAGRAM } from '../site';
 import { bySlug, cover } from '../data/creations';
-import { businessEmail } from '../data/business';
+import { businessEmail, ingredientStatements } from '../data/business';
 import { enquiryOpen } from '../data/flags';
 interface Props { title: string; description: string; current?: string; image?: string; private?: boolean; noindex?: boolean; bakery?: boolean; ld?: object[] }
 const { title, description, current, image, private: isPrivate = false, noindex = false, bakery = false, ld = [] } = Astro.props;
@@ -20,7 +20,7 @@ const parent = ['/creations/', '/collections/'].some((d) => Astro.url.pathname.s
 const crumbs = isPrivate || noindex || isHome || ld.some((i) => (i as any)['@type'] === 'BreadcrumbList') ? null : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', path: '/' }, ...parent, { name: pageName, path: Astro.url.pathname }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) };
 // Only facts the owner approved: no street address, hours, prices or ratings. North Austin is the stated service area.
 const bakeryLd = { '@context': 'https://schema.org', '@type': 'Bakery', '@id': `${SITE}/#bakery`, name: 'Cakeopedia Austin', url: SITE + '/', description, email: businessEmail, areaServed: 'North Austin, Texas', sameAs: [INSTAGRAM], image: abs, parentOrganization: { '@id': `${SITE}/#org` } };
-const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Cakeopedia Austin', url: SITE + '/', email: businessEmail, sameAs: [INSTAGRAM] }; // no logo property until the owner approves a real logo asset
+const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Cakeopedia Austin', url: SITE + '/', email: businessEmail, logo: SITE + '/brand/badge-480.webp', sameAs: [INSTAGRAM] }; // owner-supplied logo, confirmed 2026-11-29
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Cakeopedia Austin', url: SITE + '/', publisher: { '@id': `${SITE}/#org` } };
 const here = current ?? Astro.url.pathname;
 const active = (p: string) => here === p || (p === '/collections/' && here.startsWith('/creations/'));
@@ -75,7 +75,7 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
     <footer class="cx c-ft">
       <div class="c-wrap">
         <div>
-          <div class="c-brand"><b>Cakeopedia</b><span>Austin</span></div>
+          <img class="c-foot-logo" src="/brand/badge-480.webp" width="160" height="160" alt="Cakeopedia Austin, custom baked goods" loading="lazy" decoding="async" />
           <p class="c-lead">Custom cakes, baked at home in Austin, Texas. Cakes shown on this site are previous work, not a menu.</p>
         </div>
         {!isPrivate && <nav aria-label="Footer">
@@ -84,6 +84,7 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
         </nav>}
         <div>
           <a href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a>
+          <small>{ingredientStatements.join(' ')}</small>
           <small>Enquiries are answered with availability and a quote.{!enquiryOpen && ' Online enquiries are not open yet.'}</small>
           <small>{!indexable && 'Development preview. '}Prices, flavours, sizes and fulfilment details are being confirmed with the baker.</small>
         </div>

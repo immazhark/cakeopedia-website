@@ -1,18 +1,17 @@
-// Copies ONLY the cleared Couture Atelier media and fonts from the frozen handover into public/.
-// The allowlist is the publication hold: minis photo/video (lettering unconfirmed, M3) and the tiered red-floral photo
-// (visible flags, M4) are deliberately absent. Usage: ATELIER_HANDOVER=<folder> node scripts/import-atelier-media.mjs
+// Copies the Couture Atelier media and fonts from the frozen handover into public/. All images and clips are owner-supplied and the owner
+// confirmed (2026-11-29) that every supplied asset is cleared for use. Usage: ATELIER_HANDOVER=<folder> node scripts/import-atelier-media.mjs
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
 const root = join(process.env.ATELIER_HANDOVER ?? '../Cakeopedia-Austin-Couture-Atelier-FROZEN-HANDOVER', 'prototype/assets');
-const images = ['blush-gold', 'blush-roses', 'red-roses', 'pink-roses', 'fruit', 'cut-blush'];
+const images = ['blush-gold', 'blush-roses', 'wedding', 'red-roses', 'pink-roses', 'fruit', 'minis', 'cut-blush'];
 const fonts = ['cormorant-garamond-latin-400-normal', 'cormorant-garamond-latin-500-normal', 'cormorant-garamond-latin-400-italic', 'jost-latin-400-normal', 'jost-latin-500-normal', 'pinyon-script-latin-400-normal'];
 mkdirSync('public/atelier/img', { recursive: true });
 mkdirSync('public/atelier/video', { recursive: true });
 mkdirSync('public/fonts', { recursive: true });
 for (const f of fonts) copyFileSync(join(root, 'fonts', `${f}.woff2`), `public/fonts/${f}.woff2`);
-for (const v of ['heorshe-loop.mp4', 'heorshe-poster.jpg']) copyFileSync(join(root, 'video', v), `public/atelier/video/${v}`);
+for (const v of ['heorshe-loop.mp4', 'heorshe-poster.jpg', 'minis-loop.mp4', 'minis-poster.jpg']) copyFileSync(join(root, 'video', v), `public/atelier/video/${v}`);
 for (const n of images) {
   const src = join(root, 'img', `${n}.webp`);
   const meta = await sharp(src).metadata();

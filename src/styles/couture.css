@@ -376,3 +376,5 @@ html.c-lock{overflow:hidden}
   .c-panel,.c-menu .c-sheet{transition:opacity .12s!important}
   .c-open::before{display:none}
 }
+
+.c-foot-logo{width:160px;height:160px;border-radius:50%;margin-bottom:6px}

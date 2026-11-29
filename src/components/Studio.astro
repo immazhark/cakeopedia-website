@@ -1,21 +1,23 @@
 ---
-// Studio chapter: a real muted loop with an always-visible play/pause. Starts only when motion is allowed (see scripts/studio.ts).
+// Studio chapter: real muted loops with an always-visible play/pause and a clip chooser. Starts only when motion is allowed (see scripts/studio.ts).
 import Icon from './Icon.astro';
-import { clip } from '../data/atelier';
+import { clips } from '../data/atelier';
 interface Props { page?: boolean }
 const { page = false } = Astro.props;
 const H = page ? 'h1' : 'h2';
+const c = clips[0];
 ---
-<div class="c-studio">
+<div class="c-studio" data-clips={JSON.stringify(clips)}>
   <div class="c-vid reveal">
-    <video id="studio-video" src={clip.src} poster={clip.poster} width="540" height="960" muted loop playsinline preload="metadata" aria-label={clip.title}></video>
+    <video id="studio-video" src={c.src} poster={c.poster} width="540" height="960" muted loop playsinline preload="metadata" aria-label={c.title}></video>
     <div class="c-vctl"><button class="c-ico" id="studio-play" type="button" aria-label="Play video"><Icon name="play" /></button></div>
   </div>
   <div class="c-stack reveal">
     <p class="c-eyebrow">The studio</p>
     <H class:list={[page ? 'c-hpage' : 'c-hsec']} id={page ? 'studio-h' : undefined}>Behind every cake.</H>
     <p class="c-lead">A glimpse into the making of our cakes.</p>
-    <p class="c-lead">{clip.title}. {clip.note}</p>
+    <div class="c-chips" role="group" aria-label="Choose a clip">{clips.map((k, i) => <button class="c-chip" type="button" data-clip={i} aria-pressed={i === 0}>{k.title}</button>)}</div>
+    <p class="c-lead" id="clip-note" style="min-height:28px">{c.note}</p>
   </div>
 </div>
 <script>import '../scripts/studio.ts';</script>

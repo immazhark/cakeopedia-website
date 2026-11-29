@@ -24,8 +24,12 @@ Wizard mapping: Style, Occasion, Inspiration, Review. Prototype designs are not 
 ## Storage policy (UI convenience only)
 `cka-saved`: approved design ids. `cka-draft`: step (restored max 3), design ids, another-idea, occasion, date, undecided, guests, not-decided. Restored data is re-validated and a draft can never land past an invalid earlier step. Never stored: notes, photos, name, contact, consent. All storage is try/catch with memory fallback. Logic is unit-tested in `tests/wizard-logic.test.ts`.
 
-## Media holds (owner decisions pending)
-Not shipped: `minis.webp`, `minis-loop.mp4`, `minis-poster.jpg` (lettering unconfirmed, M3); `wedding.webp` tiered red-floral (visibly shows a Texas flag and another flag, M4; owner to clear). Bow/"Samaa", Lego, "Huda" stay excluded. Shipped with a note: `fruit.webp` carries generic "Hajj Mubarak" lettering (owner to confirm happy to show); studio clip `heorshe-loop.mp4` inspected at 1 frame per second (4 s) and shows only generic "He or She" lettering. Legacy `/creations` media (including mini-cake boxes and a Texas-themed cake) predates this directive and still needs the owner provenance review listed in docs/media-plan.md. Guarded by `tests/atelier-output.test.mjs`.
+## Media, logo, story and facts (owner statement 2026-11-29)
+The owner confirmed that every supplied image, clip and asset is owner-provided and cleared. The earlier holds (minis photo and clip, tiered red-floral photo) are therefore released: 7 designs and 2 studio clips ship (scripts/import-atelier-media.mjs copies the frozen files; bow/Samaa, Lego and Huda stay out because they are not in the frozen set). Legacy /creations media is unchanged.
+Logo: the owner-supplied Cakeopedia Austin chef-hat script logo (same artwork as public/brand/badge-480.webp) is in the footer and in Organization structured data; the header keeps the frozen text wordmark.
+Founder story: the owner-brief draft copy (Hyderabad, lockdown experiments, Austin) is rendered as a text-only chapter on home and on /story with the stale draft note removed. No portrait or face is shown (none supplied).
+Business facts: home-baked custom baked goods (tagline "Custom baked goods"); not a government-licensed commercial bakery yet, so no licence, kitchen or finished-product certification claim is made; ingredients are kosher-certified and alcohol-free (src/data/business.ts wording). Open: the repo records withdrew a halal tagline and bar halal-certified claims; a plain "Halal" statement is not published until the owner confirms exact wording.
+Cake names: working titles remain. The final names are not in the repository or Downloads; they need to be supplied as a list mapped to the seven photos.
 
 ## Implementation phases (local branch `feat/couture-atelier-frozen`)
 - Phase 0 reconciliation: done. Baseline = main `ef00a3b` plus the uncommitted Cake Kit work, preserved in its own commit then superseded.
@@ -46,4 +50,4 @@ Not shipped: `minis.webp`, `minis-loop.mp4`, `minis-poster.jpg` (lettering uncon
 Real iPhone/Android/Safari/Firefox; screen readers; Lighthouse/LCP/INP/CLS field or lab numbers; software-keyboard overlap on real devices; video autoplay on real phones; fresh pixel-level comparison of every page and wizard state (390/1440 only partly reviewed); Turnstile with a real site key; staging cloud submission; font licence files (Cormorant Garamond, Jost, Pinyon Script are SIL OFL from the frozen subset, licence text not yet bundled); Edge-only emulation.
 
 ## Owner decisions still open
-Derived colours (forest, atelier, champagne); final logo; written media permissions and the held items above; founder story/portrait; business, allergen, privacy, cottage-food wording, response/lead times, delivery/pickup; cake names and occasion list; whether the Hajj Mubarak photo and the studio clip may be shown.
+Derived colours (forest, atelier, champagne); final cake names (not found in the repo); exact halal wording and any licence-status line; portrait (none supplied); allergen, privacy, lead-time and delivery wording; response time.

@@ -34,7 +34,7 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
   const c = await ctxFor(1440, 900), p = await c.newPage(); await p.goto(BASE + '/collections/'); await p.waitForTimeout(800);
   const opener = p.locator('[data-open="blush-roses"]'); await opener.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
   check(await p.evaluate(() => document.getElementById('detail').open && location.hash === '#cake-blush-roses'), 'detail opens with #cake-<id> history entry');
-  await p.keyboard.press('ArrowRight'); check((await p.textContent('#detail-title')) === 'Red roses', 'arrow key pages the detail');
+  await p.keyboard.press('ArrowRight'); check((await p.textContent('#detail-title')) === 'Tiered with red florals', 'arrow key pages the detail');
   await p.goBack(); await p.waitForTimeout(600);
   check(await p.evaluate(() => !document.getElementById('detail').open), 'browser Back closes the detail first');
   check(await p.evaluate(() => document.activeElement?.dataset.open === 'blush-roses'), 'focus returns to the opener');
