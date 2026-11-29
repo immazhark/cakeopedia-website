@@ -59,8 +59,4 @@
   /* motion: short, interruptible, off for reduced motion */
   --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
   --dur-1: 160ms; --dur-2: 420ms;
-  /* "frosting settling": overshoot-and-settle for things that land, a long ease-out for things that arrive */
-  --ease-ooze: cubic-bezier(0.2, 0.9, 0.25, 1.15); --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-3: 600ms; --dur-4: 1000ms;
-  --forest: var(--sage-deeper);
 }

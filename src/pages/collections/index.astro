@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Piece from '../../components/Piece.astro';
+import Detail from '../../components/Detail.astro';
+import { designById } from '../../data/atelier';
+const D = (id: string) => designById(id)!;
+---
+<Base title="Collections · Cakeopedia Austin" description="Previous Cakeopedia Austin creations: floral, gold leaf and fruit-topped celebration cakes. Save the designs you love and use them to start an enquiry." current="/collections/" image="/atelier/img/blush-gold.webp">
+  <div class="cx">
+    <section class="c-chap c-cream c-fill" aria-labelledby="c1"><div class="c-wrap">
+      <div class="c-chead reveal"><div class="c-stack"><p class="c-eyebrow">Collections</p><h1 class="c-hpage" id="c1">Find your inspiration.</h1></div><p class="c-lead">Explore previous creations and save the designs you love. These are past cakes, not a menu.</p></div>
+      <div class="c-look">
+        <Piece design={D('blush-gold')} cls="c-w c-c5" />
+        <Piece design={D('blush-roses')} cls="c-c4 c-off" />
+        <Piece design={D('red-roses')} cls="c-c3 c-off2" />
+        <Piece design={D('pink-roses')} cls="c-w c-c4" />
+        <Piece design={D('fruit-figs')} cls="c-c4 c-off" />
+      </div>
+      <div class="c-more"><a class="c-btn c-gold" href="/enquiry/">Design your cake</a></div>
+    </div></section>
+  </div>
+  <Detail />
+</Base>

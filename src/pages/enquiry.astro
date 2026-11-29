@@ -1,18 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
+import Wizard from '../components/Wizard.astro';
+import { enquiryOpen } from '../data/flags';
+import { INSTAGRAM_URL } from '../data/atelier';
 // Open in local dev, or in a build only when PUBLIC_ENQUIRY_FORM=on. Production stays closed until release gates pass.
-const open = import.meta.env.DEV || import.meta.env.PUBLIC_ENQUIRY_FORM === 'on';
 ---
-<Base title="Enquire · Cakeopedia Austin" description="Send an enquiry to Cakeopedia Austin about a custom celebration cake: your date, size, flavour and ideas. We reply with a personal quotation." current="/enquiry/">
-  {!open ? (
-    <div class="wrap page-head prose">
-      <p class="eyebrow">Enquire</p>
-      <h1>Online enquiries are opening soon</h1>
-      <p class="lede" style="margin-top:var(--space-3)">The short enquiry form is not live yet, so nothing typed on this site is sent anywhere. Please message Cakeopedia on Instagram for now.</p>
-      <div class="actions"><a class="btn" href="https://www.instagram.com/cakeopedia.austin/" rel="noopener">Message on Instagram</a><a class="btn btn--ghost" href="/creations/">Keep browsing</a></div>
-      <h2>When it opens</h2>
-      <p>The form will ask for your occasion, date, size and flavour ideas, and let you add up to three pictures from anywhere to show your vision. An enquiry is a request, not an order: the final design and price are agreed with you.</p>
+<Base title="Design your cake · Cakeopedia Austin" description="Send an enquiry to Cakeopedia Austin about a custom celebration cake: your style, date and ideas. We reply with availability and a quote." current="/enquiry/">
+  {!enquiryOpen ? (
+    <div class="cx">
+      <section class="c-chap c-cream c-fill" aria-labelledby="eq"><div class="c-wrap c-closedbox c-stack">
+        <p class="c-eyebrow">Design your cake</p>
+        <h1 class="c-hpage" id="eq">Online enquiries are opening soon</h1>
+        <p class="c-lead">The enquiry form is not live yet, so nothing typed on this site is sent anywhere. Please message Cakeopedia on Instagram for now.</p>
+        <div class="c-ctas" style="margin-top:28px"><a class="c-btn c-gold" href={INSTAGRAM_URL} rel="noopener">Message on Instagram</a><a class="c-link" href="/collections/">Keep browsing</a></div>
+        <h2 class="c-hname" style="padding-top:28px">When it opens</h2>
+        <p class="c-lead">The form will ask for your style, occasion, date and ideas, and let you add up to three pictures from anywhere to show your vision. An enquiry is a request, not an order: the final design and price are agreed with you.</p>
+      </div></section>
     </div>
-  ) : <EnquiryForm />}
+  ) : <Wizard />}
 </Base>

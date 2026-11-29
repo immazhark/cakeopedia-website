@@ -87,3 +87,6 @@ Evidence: docs/qa/visuals/phase-1/ (before-* from ef00a3b, after-*, probe-* inte
 | Dependency audit | 0 vulnerabilities, full and production tree (npm audit, 28 Nov 2026); the historical 3-high finding is not present now | |
 | Gates | astro check 0 errors; 289 unit tests; 10 build + 6 SEO tests (node scripts/verify-clean.mjs, hermetic). Note: plain `npm run verify` in this folder fails the home noindex test because a local gitignored .env.production turns the build into a production build | |
 Not done: Lighthouse, real device, real screen reader, 4x CPU / Slow 4G, gallery heading vs sticky header re-check, Whisk/RollingPin etc.
+
+## 2026-11-29 Frozen Couture Atelier status
+Implemented from the frozen prototype with corrections F1-F5, R1-R4, M1-M4. Evidence and UNVERIFIED list: docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md. Reproduce: `npm run dev` + `npm run dev:api`, then `node scripts/atelier-check.mjs`; screenshots via `scripts/atelier-capture.mjs` and `scripts/side-by-side.mjs`.

@@ -1,0 +1,4 @@
+---
+const steps = [['01', 'Share your idea', 'Choose a style, add your date and guest count, and send any inspiration.'], ['02', 'We reply', 'We reply with availability and a quote. Sending an enquiry does not book your date.'], ['03', 'Confirm together', 'If it is a fit, we confirm the details with you.']];
+---
+<div class="c-steps">{steps.map(([n, h, p]) => <div class="c-step reveal"><div class="c-n" aria-hidden="true">{n}</div><div><h3>{h}</h3><p>{p}</p></div></div>)}</div>

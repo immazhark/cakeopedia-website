@@ -1,0 +1,15 @@
+---
+// One design: photograph (opens the detail), heart toggle, name and what the photo shows.
+import Icon from './Icon.astro';
+import { srcsetOf, imageOf, type Design } from '../data/atelier';
+interface Props { design: Design; cls?: string; nodesc?: boolean; sizes?: string; hearts?: boolean }
+const { design: d, cls = '', nodesc = false, sizes = '(min-width: 1024px) 30vw, 50vw', hearts = true } = Astro.props;
+---
+<article class={`c-piece reveal ${cls}`} data-card={d.id}>
+  <button class="c-open" type="button" data-open={d.id} aria-label={`Open ${d.name}`}>
+    <img src={imageOf(d, 480)} srcset={srcsetOf(d)} sizes={sizes} width="1050" height="1400" alt={d.alt} style={`object-position:${d.pos}`} loading="lazy" decoding="async" />
+  </button>
+  {hearts && <button class="c-heart" type="button" data-heart={d.id} aria-pressed="false" aria-label={`Save ${d.name} to moodboard`}><Icon name="heart" /></button>}
+  <slot />
+  <div class="c-cap"><h3 class="c-hname">{d.name}</h3>{!nodesc && <p>{d.desc}</p>}</div>
+</article>
