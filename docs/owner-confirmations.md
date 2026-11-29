@@ -45,6 +45,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Add-ons (custom cakes) | Artificial flowers $15; fondant accents $20; acrylic topper $20 (size and availability). | CONFIRMED | repo |
 | Flavours | 12 custom-cake and six Celebration Cake flavours with descriptions, in business.ts. | CONFIRMED | repo |
 | Menu currency | Menus date from Jun-Aug 2024; she flags any change while reviewing /menu/. | AWAITING FINAL ACCEPTANCE | repo |
+| Rasmalai on vanilla cupcakes | A 2026-11-29 instruction asked to remove a Rasmalai "topping" from vanilla cupcakes. No record of a cupcake "topping" list exists in the repo or its history; `business.ts` lists Rasmalai only as a filling option, which the compliance note also treats as a filling. Left unchanged until the owner confirms which she means. | UNANSWERED | repo (searched docs and git history 2026-11-29) |
 | Narrow cupcake points | (a) Are caramel and chocolate ganache one filling or two? (b) With several dozen, may each dozen be a different flavour? | UNANSWERED | repo (owner-acceptance s.3) |
 
 ## 4. Ingredients and dietary

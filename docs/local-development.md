@@ -61,3 +61,6 @@ Sources: [Astro installation](https://docs.astro.build/en/install-and-setup/),
 
 The concept/recovery iteration is documented in [iteration two](iteration-two.md).
 The sender remains injected and offline; no public intake or scheduler is wired.
+
+## Local verify gotcha
+`astro build` loads the gitignored `.env.production`, which sets `PUBLIC_SITE_ENV=production`. That makes `tests/build.test.mjs` (which expects a noindex preview build) fail locally though CI passes. Run `PUBLIC_SITE_ENV=preview npm run verify` locally. Checked 2026-11-29: 302 unit, 10 build and 6 SEO tests pass that way.

@@ -60,3 +60,8 @@ browser-check-out/
 # Local per-environment Wrangler configs (name private operators)
 wrangler.staging.jsonc
 wrangler.production.jsonc
+
+# Local scratch output
+/sent
+staging-smoke-out/
+browser-check-out/
