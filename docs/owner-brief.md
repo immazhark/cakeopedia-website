@@ -22,6 +22,8 @@ Keep family medical details, private capacity notes and payment identifiers out 
 - Story/name/process may feature; do not assume face/portrait/kitchen permission.
   Preferred public baker name has not been supplied.
 
+> Decisions and open items are tracked only in [owner-confirmations.md](owner-confirmations.md); older "pending" wording below is historical.
+
 ## Story direction and draft
 
 Cakeopedia began with making homemade treats for family in Hyderabad. During lockdown,

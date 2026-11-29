@@ -1,0 +1,75 @@
+# Owner decision register (canonical)
+
+The one place that records what the owner has decided, what she has seen and approved, and what is genuinely still open. Read this before asking the owner anything. Do not create another register; update this one. Code is the source of truth for facts and prices: `src/data/business.ts`, `pricing.ts`, `catalogue.ts`, `serving.ts`, `faq.ts`.
+
+Later confirmed decisions supersede earlier provisional ones. A missing answer in the frozen design handover (`OWNER-CONFIRMATIONS.md` there) was written from incomplete context and does NOT mean the owner never answered. Do not send the old questionnaire.
+
+Status values: CONFIRMED (decided, do not ask), PARTIAL (decided in principle, a named detail open), AWAITING FINAL ACCEPTANCE (she approves it by reviewing the finished site), UNANSWERED.
+Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restated by the sponsor on 2026-11-29 from a cross-check of earlier owner conversations (26-27 Nov 2026) that is not itself in the repo; she can verify it at final acceptance.
+
+## 1. Identity and brand
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Name, tagline | Cakeopedia Austin; "Custom baked goods". No halal tagline. | CONFIRMED | repo (shared-context s.3), 26 Nov |
+| Contact | Public email contact@cakeopedia.com; Instagram @cakeopedia.austin (existing order channel); business mailbox is private operations. | CONFIRMED | repo, relayed 2026-11-29 |
+| Service area | North Austin, Texas. Private home address never published. | CONFIRMED | repo |
+| Brand palette | Sage #91AE8F, Butter Orange #FFB64F, Vanilla Cream #FFF9F0, Warm Beige #F3E5D5, Chocolate Brown #665447, White #FFFFFF. | CONFIRMED | repo, Library palette |
+| Derived Couture Atelier colours | Forest #0E1711, atelier #16241A, champagne #E9B764 derived from the palette. | AWAITING FINAL ACCEPTANCE | frozen design; she approves by reviewing the site |
+| Logo | Chef-hat script logo, "Custom baked goods", supplied by the owner and in use (footer, structured data, favicon). | AWAITING FINAL ACCEPTANCE | sponsor 2026-11-29 |
+| Owner portrait | No personal photograph; do not ask again unless she chooses to change this. | CONFIRMED | repo (owner-acceptance s.2) |
+| Founder story | Hyderabad homemade treats, lockdown recipe experiments, cakes for friends and college celebrations, orders, continuing in Austin. Text only. | AWAITING FINAL ACCEPTANCE (wording approval only) | repo (owner-brief); live on home and /story/ |
+| Portfolio titles | Photographed cakes carry accurate descriptive working titles (for example "Blush roses", "Fruit and figs"). Specific names are optional: she may supply them. These are portfolio titles, distinct from the actual product and flavour names in the menu. | CONFIRMED (optional names) | sponsor 2026-11-29 |
+
+## 2. Ordering and fulfilment (enquiry-led: no checkout, no automatic booking or payment)
+| Item | Decision (wording is qualified, never a guarantee) | Status | Source |
+|---|---|---|---|
+| Reply time | Generally the same or next weekday. | CONFIRMED | repo ("same or next day"), relayed 2026-11-29 ("weekday") |
+| Lead time | About two weeks' notice recommended; short-notice requests subject to availability. | CONFIRMED | repo |
+| Pickup | Usually weekends, generally 10 AM to 5 PM; timing may differ by agreement. Exact pickup address stays private. | CONFIRMED | relayed 2026-11-29; repo says "arranged personally" |
+| Delivery | Paid, depends on location, generally weekends. North Austin. | PARTIAL: exact ZIP codes/boundaries and charges or pricing method unanswered | repo, relayed 2026-11-29 |
+| Payment | Zelle, verified manually by the owner. No payment identifier is ever published. | CONFIRMED | repo |
+| Deposit | 50% advance confirms the order; remaining 50% due at least 48 hours before pickup or delivery. | CONFIRMED | repo, 26 Nov |
+| Rescheduling | At least seven days ahead, subject to approval. | CONFIRMED (final wording pending) | relayed 2026-11-29 |
+| Cancellation | If Cakeopedia cancels: full refund. If the customer cancels: no refund. No changes after confirmation. | PARTIAL: decision stands, public wording and legal review pending, so not published | repo, 26 Nov |
+| Inspiration pictures | Up to three, from any source; optional comments. | CONFIRMED | repo |
+
+## 3. Menu and pricing (do not ask again; she only flags changes at final acceptance)
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Custom four-layer round cakes | 6" $135, 7" $145, 8" $170, 9" $210, 10" $250 (starting prices). | CONFIRMED | repo pricing.ts |
+| Rasmalai surcharge | +$15, +$20, +$30, +$35, +$35. Tiered Rasmalai individually quoted. | CONFIRMED | repo |
+| Tiered cakes | An earlier conversation recorded two-tier 8+6 $250, 7+5 $220, mini 6+4 $180 and three-tier from $350. The code and the 26 Nov freeze treat every multi-tier cake as quote-only. Not changed and not published until she confirms these are current starting prices. | PARTIAL | relayed 2026-11-29 vs repo; `cakeStartingPrice` |
+| Celebration Cake | $75, 6", two layers, 8-10 servings, round or heart, six flavours, no fondant. | CONFIRMED | repo |
+| Cupcakes | $80 per dozen, minimum one dozen, one flavour per dozen, no topping or filling surcharge. | CONFIRMED | repo (27 Nov) |
+| Brownies | Box of nine $35; Fudge Delight Slab $40; topping upgrade +$10 per box or slab (Nutella, Lotus Biscoff, ganache). | CONFIRMED | repo |
+| Add-ons (custom cakes) | Artificial flowers $15; fondant accents $20; acrylic topper $20 (size and availability). | CONFIRMED | repo |
+| Flavours | 12 custom-cake and six Celebration Cake flavours with descriptions, in business.ts. | CONFIRMED | repo |
+| Menu currency | Menus date from Jun-Aug 2024; she flags any change while reviewing /menu/. | AWAITING FINAL ACCEPTANCE | repo |
+| Rasmalai on vanilla cupcakes | A 2026-11-29 instruction asked to remove a Rasmalai "topping" from vanilla cupcakes. No record of a cupcake "topping" list exists in the repo or its history; `business.ts` lists Rasmalai only as a filling option, which the compliance note also treats as a filling. Left unchanged until the owner confirms which she means. | UNANSWERED | repo (searched docs and git history 2026-11-29) |
+| Narrow cupcake points | (a) Are caramel and chocolate ganache one filling or two? (b) With several dozen, may each dozen be a different flavour? | UNANSWERED | repo (owner-acceptance s.3) |
+
+## 4. Ingredients and dietary
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Ingredient statements | Kosher-certified ingredients/products; alcohol-free ingredients. Always shown with their scope: ingredients only, not a certification of the finished cakes or the kitchen. | CONFIRMED | repo |
+| Special diets | No special dietary requests accepted; eggless, vegan and gluten-free cakes not offered. | CONFIRMED | repo |
+| Not claimed | Kosher or halal certification of kitchen, business or cakes; allergen-safe; healthy; preservative-free. | CONFIRMED | repo |
+| Allergens, cross-contact, storage, refrigeration | Product-specific allergen matrix, cross-contact handling, storage and shelf life. | UNANSWERED (owner/compliance) | repo |
+
+## 5. Legal, compliance, media, launch
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Texas cottage food | The business is home-based and not government-licensed yet; internal context only, never published. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), food handler training and label details are open; see compliance-texas-cottage-food.md. | UNANSWERED (owner/compliance) | repo; sponsor 2026-11-29 |
+| Privacy, retention, backups wording | Draft in privacy-backup-wording.md; nothing legal is published until approved. | AWAITING FINAL ACCEPTANCE | repo |
+| Photographs and clips | All shown photographs, clips and the logo are owner-supplied and cleared. Excluded and staying out: bow/Samaa, Lego, Huda items. To confirm at acceptance: lettering visible on the Mini cakes photo/clip and the flags on the tiered red-floral photo, and "Hajj Mubarak" on the fruit cake. | AWAITING FINAL ACCEPTANCE | sponsor 2026-11-29 (cleared); frozen handover (lettering notes) |
+| Commercial launch | Separate authorisations, each given on its own: production setup, DNS cutover, first backup and drill, opening public enquiries, search consoles. The commercial launch restriction stands. | UNANSWERED (owner) | repo (owner-acceptance s.4) |
+
+## 6. What the owner is actually asked (nothing else)
+1. Visual acceptance of the finished site, derived colours and logo.
+2. Delivery boundaries (ZIP codes) and delivery fees.
+3. Allergens, cross-contact, storage and Texas cottage-food matters.
+4. Confirmation of the lettering/flags listed under media above.
+5. The two cupcake points, changes to the displayed menu or the tiered starting prices, and approval of privacy and cancellation wording.
+
+## 7. Superseded records (kept for history; do not use their pending lists)
+`owner-questionnaire.md` (now a pointer), the pending lists in `content-status.md`, `shared-context-and-decisions.md` s.11, `owner-brief.md` and `business.ts` `pending`, and the frozen handover `OWNER-CONFIRMATIONS.md`.

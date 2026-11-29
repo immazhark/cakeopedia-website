@@ -87,10 +87,10 @@ try {
     }
     // Enquiry form by keyboard: Enter on the submit button with a blank form shows errors and moves focus to them.
     await kp.goto(BASE + '/enquiry/', { waitUntil: 'load' });
-    const submit = kp.getByRole('button', { name: /send|submit/i }).last();
+    const submit = kp.locator('#btn-next');
     await submit.focus(); await kp.keyboard.press('Enter');
     await kp.waitForTimeout(400);
-    const fe = await kp.evaluate(() => ({ invalid: document.querySelectorAll('[aria-invalid="true"]').length, focusOnField: !!document.activeElement?.matches('input,select,textarea,[aria-invalid="true"],.err,[role="alert"],[tabindex="-1"]') }));
+    const fe = await kp.evaluate(() => ({ invalid: [...document.querySelectorAll('[data-err]')].filter((e) => e.textContent.trim()).length + document.querySelectorAll('[aria-invalid="true"]').length, focusOnField: !!document.activeElement?.matches('input,select,textarea,[aria-invalid="true"],.err,[role="alert"],[tabindex="-1"]') }));
     check(fe.invalid > 0 && fe.focusOnField, `enquiry blank submit by keyboard: ${fe.invalid} invalid fields flagged, focus moved to a field/error`);
     check(kerrs.length === 0, 'no uncaught page errors in keyboard pass ' + kerrs.join(' | '));
     await kctx.close();
@@ -105,20 +105,24 @@ try {
     const fp = await fctx.newPage();
     const uploads = []; fp.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/uploads') uploads.push(!!r.headers()['x-bot-token']); });
     await fp.goto(BASE + '/enquiry/', { waitUntil: 'load' });
-    await fp.fill('#name', 'Browser Form'); await fp.fill('#contact', 'browser.form@example.com'); await fp.check('#undecided'); await fp.check('#privacy');
-    await fp.waitForTimeout(5000); // let the widget finish its challenge
+    const next = fp.locator('#btn-next');
+    await fp.click('[data-other]'); await next.click(); // step 1: "I have another idea"
+    await fp.locator('[data-occ]').first().click(); await fp.fill('#f-date', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); await next.click(); // step 2: occasion and date
+    await fp.waitForTimeout(5000); // step 3: let the security widget finish its challenge
     const first = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
-    await fp.setInputFiles('#pic-input', { name: 'one.png', mimeType: 'image/png', buffer: await pic('#e8a0b4') });
+    await fp.setInputFiles('#f-ph', { name: 'one.png', mimeType: 'image/png', buffer: await pic('#e8a0b4') });
     const r1 = await first.catch(() => null);
     if (!r1 || r1.status() === 403) console.log('SKIP enquiry with pictures: the test widget did not produce a token');
     else {
       check(r1.status() === 201 && uploads[0] === true, `first picture accepted (${r1.status()}) with the security token`);
       const second = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
-      await fp.setInputFiles('#pic-input', { name: 'two.png', mimeType: 'image/png', buffer: await pic('#91ae8f') });
+      await fp.setInputFiles('#f-ph', { name: 'two.png', mimeType: 'image/png', buffer: await pic('#91ae8f') });
       const r2 = await second.catch(() => null);
       check(r2?.status() === 201 && uploads[1] === false, `second picture accepted (${r2?.status()}) without a new token`);
+      await next.click(); // step 4: review and details
+      await fp.fill('#f-name', 'Browser Form'); await fp.fill('#f-contact', 'browser.form@example.com'); await fp.check('#f-ack');
       await fp.waitForTimeout(5000); // fresh token after the widget reset
-      await fp.click('#submit');
+      await next.click();
       await fp.waitForURL('**/enquiry-received/**', { timeout: 20000 }).then(() => check(true, 'enquiry with two pictures submits and reaches the thank-you page'), () => check(false, 'enquiry with two pictures submits: still on ' + fp.url()));
     }
     await fctx.close();

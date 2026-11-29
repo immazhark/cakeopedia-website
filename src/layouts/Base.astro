@@ -1,39 +1,44 @@
 ---
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/figtree';
 import '../styles/global.css';
+import '../styles/couture.css';
+import Icon from '../components/Icon.astro';
 import { SITE, INSTAGRAM } from '../site';
 import { bySlug, cover } from '../data/creations';
-import { businessEmail } from '../data/business';
+import { businessEmail, ingredientStatements, ingredientScopeShort } from '../data/business';
+import { enquiryOpen } from '../data/flags';
 interface Props { title: string; description: string; current?: string; image?: string; private?: boolean; noindex?: boolean; bakery?: boolean; ld?: object[] }
 const { title, description, current, image, private: isPrivate = false, noindex = false, bakery = false, ld = [] } = Astro.props;
 const indexable = import.meta.env.PUBLIC_SITE_ENV === 'production' && !isPrivate && !noindex;
 const canonical = new URL(Astro.url.pathname, SITE).href;
-// Pages without their own picture share the home page's real hero photo, so every shared link has a genuine image.
+// Pages without their own picture share a real photograph, so every shared link has a genuine image.
 const abs = new URL(image ?? cover(bySlug('vintage-piped-castle')).src, SITE).href;
 const isHome = Astro.url.pathname === '/';
-const crumbNames: Record<string, string> = { '/menu/': 'Menu', '/creations/': 'Creations', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Enquire', '/privacy/': 'Privacy' };
+const crumbNames: Record<string, string> = { '/menu/': 'Menu', '/creations/': 'Creations', '/collections/': 'Collections', '/studio/': 'Studio', '/saved/': 'Saved', '/how-it-works/': 'How it works', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Design your cake', '/privacy/': 'Privacy' };
 const pageName = crumbNames[Astro.url.pathname] ?? title.split(' · ')[0]!;
 const parent = ['/creations/', '/collections/'].some((d) => Astro.url.pathname.startsWith(d) && Astro.url.pathname !== d) ? [{ name: 'Creations', path: '/creations/' }] : [];
 // Trail follows the real page hierarchy; a page that supplies its own BreadcrumbList (FAQ) is left alone.
 const crumbs = isPrivate || noindex || isHome || ld.some((i) => (i as any)['@type'] === 'BreadcrumbList') ? null : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', path: '/' }, ...parent, { name: pageName, path: Astro.url.pathname }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) };
 // Only facts the owner approved: no street address, hours, prices or ratings. North Austin is the stated service area.
 const bakeryLd = { '@context': 'https://schema.org', '@type': 'Bakery', '@id': `${SITE}/#bakery`, name: 'Cakeopedia Austin', url: SITE + '/', description, email: businessEmail, areaServed: 'North Austin, Texas', sameAs: [INSTAGRAM], image: abs, parentOrganization: { '@id': `${SITE}/#org` } };
-const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Cakeopedia Austin', url: SITE + '/', email: businessEmail, sameAs: [INSTAGRAM] }; // no logo property until the owner approves a real logo asset: a cake photograph is not a logo
+const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Cakeopedia Austin', url: SITE + '/', email: businessEmail, logo: SITE + '/brand/badge-480.webp', sameAs: [INSTAGRAM] }; // owner-supplied logo, confirmed 2026-11-29
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Cakeopedia Austin', url: SITE + '/', publisher: { '@id': `${SITE}/#org` } };
-const nav = isPrivate ? [] : [['/menu/', 'Menu'], ['/creations/', 'Creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Care'], ['/story/', 'Story'], ['/enquiry/', 'Enquire']];
+const here = current ?? Astro.url.pathname;
+const active = (p: string) => here === p || (p === '/collections/' && here.startsWith('/creations/'));
+const nav = [['/collections/', 'Collections'], ['/studio/', 'Studio'], ['/how-it-works/', 'How it works'], ['/saved/', 'Saved']] as const;
+const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Design', 'design'], ['/saved/', 'Saved', 'heart'], ['/studio/', 'Studio', 'studio']] as const;
+const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Previews stay out of search; robots.txt and this tag flip only for a production build. -->
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" href="/brand/icon-64.png" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#91ae8f" />
+    <meta name="theme-color" content="#0E1711" />
     {indexable && <link rel="canonical" href={canonical} />}
     <meta property="og:site_name" content="Cakeopedia Austin" />
     <meta property="og:type" content="website" />
@@ -45,40 +50,63 @@ const nav = isPrivate ? [] : [['/menu/', 'Menu'], ['/creations/', 'Creations'], 
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={abs} />
-    {indexable && bakery && [bakeryLd, orgLd, siteLd].map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\u003c')} />)}
-    {indexable && crumbs && <script type="application/ld+json" set:html={JSON.stringify(crumbs).replace(/</g, '\u003c')} />}
-    {indexable && ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\u003c')} />)}
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {indexable && bakery && [bakeryLd, orgLd, siteLd].map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '<')} />)}
+    {indexable && crumbs && <script type="application/ld+json" set:html={JSON.stringify(crumbs).replace(/</g, '<')} />}
+    {indexable && ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '<')} />)}
     <title>{title}</title>
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href="/">Cakeopedia <span>Austin</span></a>
-        <nav aria-label="Main">
-          <ul class="nav">
-            {nav.map(([href, label]) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>)}
-          </ul>
+    <a class="c-skip" href="#main">Skip to content</a>
+    <header class="cx c-top">
+      <a class="c-brand" href="/"><b>Cakeopedia</b> <span>Austin</span></a>
+      {!isPrivate && <>
+        <nav class="c-dnav" aria-label="Primary">
+          {nav.map(([href, label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}</a>)}
+          <a class="c-btn c-line c-sm" href="/enquiry/" aria-current={active('/enquiry/') ? 'page' : undefined}>Design your cake</a>
         </nav>
-      </div>
+        <button class="c-ico c-menubtn" id="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog"><Icon name="menu" /></button>
+      </>}
     </header>
-    <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer">
-      <div class="wrap">
+    <main id="main" tabindex="-1" class:list={[!isPrivate && 'c-main-pad']}><slot /></main>
+    <footer class="cx c-ft">
+      <div class="c-wrap">
         <div>
-          <img class="foot-badge" src="/brand/badge-480.webp" width="480" height="480" alt="Cakeopedia Austin, custom baked goods" loading="lazy" decoding="async" />
-          <p><strong>Cakeopedia Austin</strong> is a small home bakery in Austin, Texas. Cakes shown on this site are previous work, not a menu.</p>
+          <img class="c-foot-logo" src="/brand/badge-320.webp" width="160" height="160" alt="Cakeopedia Austin, custom baked goods" loading="lazy" decoding="async" />
+          <p class="c-lead">Custom cakes, baked at home in Austin, Texas. The cakes in our galleries are previous work; the menu lists what we bake and its starting prices.</p>
         </div>
-        {!isPrivate && <nav aria-label="Footer"><p class="foot-h">Explore</p><ul class="foot-nav">{nav.map(([href, label]) => <li><a href={href}>{label}</a></li>)}<li><a href="/faq/">Questions</a></li><li><a href="/privacy/">Privacy</a></li></ul></nav>}
+        {!isPrivate && <nav aria-label="Footer">
+          <a href="/collections/">Collections</a><a href="/studio/">Studio</a><a href="/how-it-works/">How it works</a><a href="/enquiry/">Design your cake</a>
+          {more.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>}
         <div>
-          <p class="foot-h">Say hello</p>
-          <p><a href="https://www.instagram.com/cakeopedia.austin/" rel="noopener">@cakeopedia.austin on Instagram</a></p>
-          <p>Online enquiries are not open yet.</p>
+          <a href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a>
+          <small>{ingredientStatements.join(' ')} {ingredientScopeShort}</small>
+          <small>Enquiries are answered with availability and a quote.{!enquiryOpen && ' Online enquiries are not open yet.'}</small>
+          {!indexable && <small>Development preview.</small>}
         </div>
-        <p class="foot-note">{!indexable && "Development preview. "}Prices, flavours, sizes and fulfilment details are being confirmed with the baker.</p>
       </div>
     </footer>
+    {!isPrivate && <nav class="cx c-tabbar" aria-label="Primary mobile">
+      {tabs.map(([href, label, icon]) => <a href={href} class:list={[icon === 'design' && 'c-design']} aria-current={active(href) ? 'page' : undefined}>
+        {icon === 'design' ? <span class="c-ring"><Icon name={icon} /></span> : <Icon name={icon} />}<span>{label}</span>{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}
+      </a>)}
+    </nav>}
+    {!isPrivate && <dialog id="menu" class="cx c-menu" aria-label="Menu">
+      <div class="c-scrim"></div>
+      <div class="c-sheet">
+        <div class="c-sheet-head"><p class="c-eyebrow">Menu</p><button class="c-ico" type="button" data-menu-close aria-label="Close menu"><Icon name="close" /></button></div>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/studio/">Studio</a>
+        {more.map(([href, label]) => <a class="c-small" href={href}>{label}</a>)}
+        <a class="c-small" href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram</a>
+      </div>
+    </dialog>}
+    <div class="cx c-toast" id="toast" role="status" aria-live="polite"></div>
+    {!isPrivate && <script>import '../scripts/shell.ts';</script>}
     <script>
       // Reveal-on-scroll (content is already visible without JS or with reduced motion).
       // A block is revealed once its top edge is above the viewport bottom, so skipped blocks (End key, anchor jumps, fast scrolling)

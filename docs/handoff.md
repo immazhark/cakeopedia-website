@@ -307,3 +307,42 @@ Update: reduced-motion probe verified on home; matrix rows updated; pinch-zoom c
 Update: removed two redundant home section labels (Ordering, Our story); 4 remain. Tests 289. Remaining open items unchanged: field data, owner visual review, logo/favicon, uncommitted tree.
 Update: home image-delivery audit, no defect. Open: field data, owner visual review, logo/favicon, uncommitted tree.
 Update: logo integrated (header hat, footer badge, favicon); phone overlap fixed; pushed to PR #1 branch by owner request. Owner to confirm logo approval and rights.
+
+## 2026-11-28 — Staging redeploy of main ef00a3b (owner-authorised; staging only; nothing committed by this entry)
+- Built in the clean mirror (`STAGING_BUILD=1 node scripts/verify-clean.mjs`): astro check 0 errors, 289 unit tests, 10 build/production and 6 SEO tests pass, staging build 61 pages including public/brand/ (logo, hat, badge, icons). Deployed with `npx wrangler deploy --config wrangler.staging.jsonc` from the mirror: Worker cakeopedia-staging, Current Version ID d74f1f71-41d1-4763-adce-1b78be90e629, cron */5 unchanged.
+- Remote staging D1 `migrations list`: "No migrations to apply" (0019-0022 already in), so no database change was made. Production untouched.
+- Config values applied from wrangler.staging.jsonc: LIVE_ENABLED=0 (enquiries closed), NOTIFICATIONS_ENABLED=0, ADMIN_ENABLED=1. A deploy writes these, so if staging had LIVE_ENABLED=1 set manually before, it is back to 0 now.
+- Verified: unauthenticated GET of /, /brand/hat.png, /admin/, /health and /api/enquiries return 302 to Cloudflare Access. NOT verified: the page content behind Access (needs the owner's email login); the cron after this deploy; the logo rendering on the deployed site.
+- Rollback: `npx wrangler deployments list --config wrangler.staging.jsonc` then `npx wrangler rollback <version-id>` from the mirror (C:\Users\khana\AppData\Local\cakeopedia-build). Version that was live just before this deploy, per `wrangler deployments list`: 1c0ea07a-9242-4f4a-ba96-285688fabb33 (older handoff entries name 4d5ae2fb, but the list shows 1c0ea07a was the latest).
+
+## 2026-11-28 — Phase 1 Design Lab (branch feat/design-lab-phase-1, from main ef00a3b; NOTHING committed, pushed or deployed)
+- Task: master directive Phase 1 (docs/CAKEOPEDIA-MASTER-DIRECTIVE.md, supporting docs/CREATIVE-DIRECTION.md; both copied from Downloads, AGENTS.md points at them).
+- Changed: src/layouts/Base.astro (header, popover menu sheet, loader, footer box, transitions link), src/pages/index.astro (hero "The Batter", chooser "The Layers"; old tiles section removed), src/styles/{tokens,global,atelier,transitions}.css (old header/hero/tiles rules removed from global.css), src/components/cake-kit/* (new), src/pages/concepts/cake-kit.astro (internal preview), DESIGN.md, AGENTS.md, docs/qa/DESIGN-IMPLEMENTATION.md, scripts/design-capture.mjs, scripts/design-probe.mjs, docs/qa/visuals/phase-1/ (evidence, about 12 MB of PNG).
+- Checks: `node scripts/verify-clean.mjs` exit 0 (astro check 0 errors, 289 tests, 10 build + 6 SEO tests). npm audit: 0 vulnerabilities (full and prod). axe: none on home 390/1440, open menu, kit. Overflow 0 at 320-1440. Details and gaps in docs/qa/DESIGN-IMPLEMENTATION.md.
+- Not verified: transition frames, real slow-network loader, scroll-driven footer in-between frames, Lighthouse, real device/screen reader, scripts/browser-check.mjs (needs dev:api + local D1), :has()-less fallback, gallery/sticky-header re-check; the logo is still unconfirmed by the owner.
+- Local note: plain `npm run verify` here fails the home noindex test because gitignored .env.production makes builds production; use verify-clean.
+- Next: sponsor approval of the Design Lab look, then Phase 2 per directive. Untracked `sent` and `staging-smoke-out` folders left alone. A dev server (npm run dev, port 4321) may still be running from this session.
+
+## 2026-11-29 — Couture Atelier frozen implementation (branch feat/couture-atelier-frozen, from main ef00a3b; local commits only, nothing pushed or deployed)
+- Task: docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md. Superseded Cake Kit work preserved in the first commit, then replaced; baseline concept/menu-guide pages kept.
+- Changed: src/styles/couture.css; src/layouts/Base.astro (new shell); pages index, collections/index, saved, studio, how-it-works, enquiry, enquiry-received; components Icon, Piece, Detail, Studio, Steps, Wizard (old EnquiryForm removed, same Worker contract); src/scripts (shell, lookbook, saved, studio, wizard, wizard-logic, storage, icons); src/data/atelier.ts, flags.ts; public/atelier, public/fonts (allowlist import script); sitemap adds collections, studio, how-it-works; tests wizard-logic and atelier-output; scripts atelier-check, atelier-capture, side-by-side, import-atelier-media.
+- Checks: see the Evidence section of the directive file (astro check 0 errors, 299 tests, build/SEO/production/atelier output tests pass with `astro build --mode development`, 34 real-browser checks incl. a real local submission, npm audit 0).
+- Media: owner confirmed all supplied assets cleared; all 7 designs and 2 clips ship. Unverified: real devices, Lighthouse, screen readers, full pixel comparison. No provider, migration or backend contract change.
+- Next: owner visual review of screenshots; owner answers on the open list; pixel comparison of remaining pages; Lighthouse/real-device pass; run scripts/verify-clean.mjs from the committed tree.
+
+## 2026-11-29 (evening) — Impeccable critique, polish and owner-review pack (branch feat/couture-atelier-frozen; local commits only)
+- Critique (dual-agent) and fixes: see "Update 2026-11-29 (Impeccable critique and polish)" in docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md. Latest commits 491f460 and 03854e3. Sponsor decisions: headings stay label-free; menu prices stay public; owner reviews via a private screenshot-pack artifact (no deployment).
+- Checks: verify-clean exit 0 (299 unit, 10 build/production, 6 SEO), atelier-output 3/3, scripts/atelier-check.mjs 39 passes incl. a real local submission. Lighthouse lab (production build, `--disable-gpu`): SEO/a11y/best-practices 100, performance 88-100.
+- Open: final cake names; reply-time, lead-time, pickup/delivery and allergy wording from the owner; derived colours; portrait. Not deployed, not pushed. Ports: stale `wrangler dev` processes accumulate on repeated runs; stop them before `npm run dev:api` or the dev proxy (8787) hits a wedged worker.
+
+## 2026-11-29 (night) — owner context reconciliation
+- Canonical register: docs/owner-confirmations.md (CONFIRMED / PARTIAL / AWAITING FINAL ACCEPTANCE / UNANSWERED). owner-questionnaire.md is now a pointer; content-status, shared-context s.11, owner-brief and business.ts `pending` defer to it. Never re-ask CONFIRMED items.
+- Restored on the site with qualified wording: reply time (same or next weekday), notice (two weeks), pickup (weekends, about 10-5), paid delivery (location, generally weekends). Tiered starting prices from an earlier conversation are NOT published: code stays quote-only (PARTIAL in the register). Cancellation wording not published (legal review).
+
+## 2026-11-29 Phase 3 start (branch feat/couture-atelier-frozen, PR #2)
+- Branch pushed for the first time (was local-only, 211 files ahead of main). Added CI `npm audit` (clean locally) and gitleaks steps.
+- DONE: gitleaks finding was a synthetic test passphrase (tests/backup-run.test.ts:65); narrowly allowlisted in .gitleaks.toml.
+- DONE: browser-check enquiry flow rewritten for the wizard (blank-submit, two photo uploads, submit to thank-you); full `check:browser` passes locally 2026-11-29 (Chrome).
+- OPEN: Rasmalai-on-vanilla-cupcakes instruction cannot be reconciled from repo history (owner-confirmations s.3); `business.ts` unchanged.
+- Local verify needs `PUBLIC_SITE_ENV=preview` (local-development.md).
+- Not yet done this phase: Lighthouse before/after, WebKit/Firefox runs, frozen-design comparison, tiered-pricing publication, anything production-gated (untouched).

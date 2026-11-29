@@ -25,7 +25,7 @@ test('every indexable page: one h1, self canonical on the https origin with trai
     assert.match(canon ?? '', /^https:\/\/cakeopedia\.com\/([^?#.]*\/)?$/, `${f}: canonical ${canon}`);
     assert.equal(h.match(/property="og:url" content="([^"]*)"/)?.[1], canon, `${f}: og:url`);
     const img = h.match(/property="og:image" content="([^"]*)"/)?.[1] ?? '';
-    assert.match(img, /^https:\/\/cakeopedia\.com\/media\//, `${f}: og:image`);
+    assert.match(img, /^https:\/\/cakeopedia\.com\/(media|atelier\/img)\//, `${f}: og:image`);
     // CI has no photos by policy (SKIP_IMAGE_CHECK=1); local runs stay strict so a missing share image is caught before release.
     if (process.env.SKIP_IMAGE_CHECK !== '1') assert.ok(existsSync(join(prod, new URL(img).pathname)), `${f}: og:image file missing`);
     assert.match(h, /name="twitter:card" content="summary_large_image"/);
@@ -40,7 +40,8 @@ test('home carries Bakery, Organization and WebSite data with only confirmed fac
   assert.equal(by('Bakery').areaServed, 'North Austin, Texas');
   assert.equal(by('Organization').email, 'contact@cakeopedia.com');
   assert.deepEqual(by('Organization').sameAs, ['https://www.instagram.com/cakeopedia.austin/']);
-  assert.ok(!JSON.stringify(by('Organization')).includes('"logo"') && !JSON.stringify(by('Bakery')).includes('"logo"'), 'no logo property until a real logo is approved');
+  assert.equal(by('Organization').logo, 'https://cakeopedia.com/brand/badge-480.webp', 'owner-supplied logo (confirmed 2026-11-29)');
+  assert.ok(!JSON.stringify(by('Bakery')).includes('"logo"'));
   assert.doesNotMatch(JSON.stringify(b), /address|aggregateRating|review|priceRange|offers|"price"|telephone|openingHours/i);
 });
 

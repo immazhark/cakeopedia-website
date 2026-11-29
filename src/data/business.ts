@@ -61,6 +61,7 @@ export const addons: readonly Addon[] = [
 ];
 
 export const ingredientStatements = ['Made with kosher-certified ingredients.', 'Prepared using alcohol-free ingredients.'] as const;
+export const ingredientScopeShort = 'Ingredients only: not a certification of the finished cakes or the kitchen.';
 export const ingredientScope = 'These statements describe ingredients only; they are not a certification of the finished cakes or the kitchen. Eggless, vegan and gluten-free cakes are not offered.';
 
 // Reusable for the care page, confirmation emails and print. Durations the owner has not supplied are deliberately absent.
@@ -83,11 +84,19 @@ export const paymentTerms = [
   'Two weeks’ notice is recommended; short-notice orders are subject to availability.',
 ] as const;
 
-// Still open, and not core business facts: one place for the remaining decision register.
+// General fulfilment arrangements confirmed by the owner (docs/owner-confirmations.md, s.2). Qualified wording: arrangements, never guarantees.
+export const fulfilment = {
+  reply: 'We generally reply the same or next weekday.',
+  notice: 'Two weeks’ notice is recommended. Short-notice requests are possible subject to availability, so send an enquiry with your date and we will tell you.',
+  pickup: 'Pickup is usually on weekends, generally between 10 AM and 5 PM. The time can be adjusted when we agree your order.',
+  delivery: 'Delivery is available for an extra charge. It depends on your location and is generally on weekends. We serve North Austin and confirm whether we can reach you when we quote.',
+} as const;
+
+// Genuinely open items only; the canonical register with sources and statuses is docs/owner-confirmations.md.
 export const pending = [
-  'Current availability of each menu item (menus are dated Jun–Aug 2024)',
-  'Whether caramel and chocolate ganache are separate cupcake fillings',
-  'Delivery area detail (ZIP codes), delivery charges, pickup days, weekend availability',
-  'Final customer-facing policy wording and legal review (business email contact@cakeopedia.com is live and verified)',
+  'Menu currency: she flags any change to the displayed menu (menus are dated Jun–Aug 2024)',
+  'Whether caramel and chocolate ganache are separate cupcake fillings, and whether each dozen of a multi-dozen order may be a different flavour',
+  'Delivery boundaries (ZIP codes) and delivery charges or pricing method',
+  'Final privacy and cancellation wording and legal review (business email contact@cakeopedia.com is live and verified)',
   'Product-specific refrigeration, shelf life and allergen matrix; Texas cottage food: DSHS rules verified 27 Nov 2026 (docs/compliance-texas-cottage-food.md), owner to confirm TCS items, food handler training and label address versus DSHS number',
 ] as const;

@@ -1,0 +1,80 @@
+// Hearts, the cake detail sheet (own history entry, Esc, arrows, focus return) and the image-failure fallback.
+import { DRAFT_KEY, designs, imageOf, srcsetOf, designById } from '../data/atelier.ts';
+import { draftWithDesign } from './wizard-logic.ts';
+import { closeModal, getSaved, openModal, setSaved, store, toast } from './shell.ts';
+
+/** M1: an image can fail before any listener exists, so check the settled state first, then listen. */
+function watchImages() {
+  document.querySelectorAll<HTMLImageElement>('.c-open img').forEach((img) => {
+    const box = img.parentElement!;
+    const ok = () => box.classList.add('c-ld');
+    const fail = () => box.classList.add('c-ld', 'c-fail');
+    if (img.complete) { img.naturalWidth > 0 ? ok() : fail(); return; }
+    img.addEventListener('load', ok, { once: true }); img.addEventListener('error', fail, { once: true });
+  });
+}
+
+function syncHearts() {
+  const saved = getSaved();
+  document.querySelectorAll<HTMLElement>('[data-heart]').forEach((b) => b.setAttribute('aria-pressed', String(saved.includes(b.dataset.heart!))));
+}
+export function toggleSave(id: string) {
+  const saved = getSaved(); const i = saved.indexOf(id);
+  if (i > -1) saved.splice(i, 1); else saved.push(id);
+  setSaved(saved); syncHearts(); fillDetail();
+  toast(i > -1 ? 'Removed from your moodboard' : 'Saved to your moodboard');
+  document.querySelectorAll<HTMLElement>(`[data-heart="${id}"]`).forEach((b) => { b.classList.add('c-pop'); setTimeout(() => b.classList.remove('c-pop'), 220); });
+  document.dispatchEvent(new CustomEvent('cka:saved'));
+}
+
+const dlg = document.getElementById('detail') as HTMLDialogElement | null;
+let idx = 0, opener: HTMLElement | null = null;
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+function fillDetail() {
+  if (!dlg) return;
+  const d = designs[idx]!;
+  const img = $<HTMLImageElement>('detail-img');
+  img.src = imageOf(d); img.srcset = srcsetOf(d); img.sizes = '(min-width: 1024px) 55vw, 100vw'; img.alt = d.alt; img.style.objectPosition = d.pos;
+  $('detail-title').textContent = d.name; $('detail-desc').textContent = d.desc;
+  $('detail-count').textContent = `${idx + 1} of ${designs.length}`;
+  const h = $('detail-heart'); h.setAttribute('aria-pressed', String(getSaved().includes(d.id))); h.setAttribute('aria-label', `Save ${d.name} to moodboard`);
+}
+function show(id: string) {
+  if (!dlg) return;
+  const i = designs.findIndex((d) => d.id === id); if (i < 0) return;
+  idx = i; fillDetail();
+  if (!dlg.open) {
+    opener ??= document.activeElement as HTMLElement | null;
+    $('detail-info').classList.remove('c-exp'); $('detail-exp').setAttribute('aria-expanded', 'false');
+    openModal(dlg); $('detail-close').focus();
+  }
+}
+const pushed = () => (history.state as { cake?: string } | null)?.cake !== undefined;
+function hide() { if (dlg?.open) closeModal(dlg, () => { try { opener?.focus({ preventScroll: true }); } catch { /* opener gone */ } opener = null; }); }
+/** Back always closes the sheet first because the sheet owns a history entry. A deep link has none, so it replaces the hash instead. */
+function requestClose() { if (pushed()) history.back(); else { history.replaceState(null, '', location.pathname + location.search); hide(); } }
+function page(delta: number) { idx = (idx + delta + designs.length) % designs.length; fillDetail(); history.replaceState({ cake: designs[idx]!.id }, '', `#cake-${designs[idx]!.id}`); }
+
+document.addEventListener('click', (e) => {
+  const t = e.target as Element;
+  const open = t.closest<HTMLElement>('[data-open]');
+  if (open && dlg) { opener = open; history.pushState({ cake: open.dataset.open }, '', `#cake-${open.dataset.open}`); show(open.dataset.open!); return; }
+  const heart = t.closest<HTMLElement>('[data-heart]'); if (heart) toggleSave(heart.dataset.heart!);
+});
+if (dlg) {
+  dlg.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-dlg-close]')) requestClose(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); requestClose(); });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') page(-1); else if (e.key === 'ArrowRight') page(1); });
+  $('detail-prev').addEventListener('click', () => page(-1));
+  $('detail-next').addEventListener('click', () => page(1));
+  $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
+  $('detail-exp').addEventListener('click', (e) => { const on = $('detail-info').classList.toggle('c-exp'); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(on)); });
+  $('detail-enq').addEventListener('click', () => { store.set(DRAFT_KEY, draftWithDesign(store.get(DRAFT_KEY), designs[idx]!.id)); history.replaceState(null, '', location.pathname + location.search); });
+  const fromHash = () => { const m = /^#cake-([a-z0-9-]+)$/.exec(location.hash); if (m && designById(m[1]!)) show(m[1]!); else hide(); };
+  addEventListener('popstate', fromHash);
+  fromHash();
+}
+watchImages(); syncHearts();
+addEventListener('pageshow', syncHearts);
+document.addEventListener('cka:saved', syncHearts);

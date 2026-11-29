@@ -14,7 +14,6 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
 ---
 <Base title="Custom cake menu and prices · Cakeopedia Austin" description={`Custom cakes from ${formatMenuPrice(fromCents, 'fixed')}, Celebration Cakes at ${formatMenuPrice(cat.celebrationCents, 'fixed')}, ${count(availableFlavours.length)} flavours, cupcakes and brownies from Cakeopedia Austin.`} current="/menu/">
   <div class="wrap page-head prose">
-    <p class="eyebrow">The menu</p>
     <h1>Baked from scratch, made to your occasion</h1>
     <p class="answer" style="margin-top:var(--space-3)"><strong>In short:</strong> Custom cakes start at {money(fromCents, 'fixed')} (a {customCake.base.diameterIn}-inch, {count(customCake.base.layers)}-layer cake, about {customCake.base.servings} servings), Celebration Cakes are {money(cat.celebrationCents, 'fixed')}, and there are {count(availableFlavours.length)} custom-cake flavours, plus cupcakes ({money(cat.cupcakeDozenCents, 'fixed')} per dozen) and brownies. The final price is agreed in your quotation.</p>
     <p class="lede" style="margin-top:var(--space-3)">Choose a flavour, tell us the occasion, and we will agree the design and price with you.</p>
@@ -101,7 +100,7 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
   .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
   .price-line strong { font: 380 var(--step-3)/1 var(--font-display); color: var(--sage-deep); }
   .price-line span { color: var(--heading); }
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--bg-raised); border-top: 4px solid var(--brand-butter); margin-bottom: var(--space-3); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--bg-raised); border: 1px solid var(--border-soft); margin-bottom: var(--space-3); }
   .pair .price-line { flex-direction: column; margin: 0; gap: .2rem; }
   .flavours, .plain { list-style: none; padding: 0; margin: 0 0 var(--space-3); }
   .flavours li { display: grid; align-content: start; gap: .2rem; padding-block: .8rem; border-top: 1px solid var(--border); }

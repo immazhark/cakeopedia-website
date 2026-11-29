@@ -1,0 +1,100 @@
+---
+// Four-step consultation (Style, Occasion, Inspiration, Review) over the existing enquiry Worker. All markup is static; scripts/wizard.ts
+// only toggles visibility and state, so nothing is re-rendered under the keyboard user (F3). Fields mirror the Worker contract.
+import Icon from './Icon.astro';
+import { designs, imageOf, srcsetOf, occasions } from '../data/atelier';
+import { creations } from '../data/creations';
+import { defaultCatalogue } from '../data/catalogue';
+import { SIZES } from '../data/pricing';
+// Site key is public but environment-specific: Cloudflare's always-pass test key in dev only; a real key must be supplied at build.
+const testKey = '1x00000000000000000000AA';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? testKey : '');
+if (!siteKey || (!import.meta.env.DEV && /^[123]x/.test(siteKey))) throw new Error('Open enquiry form needs a real PUBLIC_TURNSTILE_SITE_KEY (test keys are dev-only).');
+const titles = Object.fromEntries(creations.map((c) => [c.slug, c.title]));
+const steps = ['Style', 'Occasion', 'Inspiration', 'Review'];
+---
+<div class="cx">
+  <section class="c-wiz c-cream" aria-label="Design your cake">
+    <div class="c-wiz-in" id="wiz" data-creations={JSON.stringify(titles)} data-sitekey={siteKey}>
+      <div id="wiz-main">
+        <div class="c-stepper" role="group" aria-label="Enquiry progress">
+          <p class="c-stepno" id="stepno">Step 1 of 4 · Style</p>
+          <div class="c-bars" aria-hidden="true">{steps.map(() => <span class="c-bar"></span>)}</div>
+        </div>
+        <form id="wiz-form" novalidate>
+          <!-- Step 1 -->
+          <section data-step="1" aria-labelledby="h-1">
+            <h1 id="h-1" tabindex="-1">Tell us what you have in mind.</h1>
+            <p class="c-lead">Choose designs you like, or tell us you have another idea. You can pick more than one.</p>
+            <div class="c-pickgrid" role="group" aria-label="Designs">
+              {designs.map((d) => <button class="c-pick" type="button" data-pick={d.id} aria-pressed="false">
+                <span class="c-pi"><img src={imageOf(d, 480)} srcset={srcsetOf(d)} sizes="(min-width: 1024px) 14vw, 45vw" width="480" height="600" alt="" style={`object-position:${d.pos}`} loading="lazy" decoding="async" /></span>
+                <span class="c-sv" data-saved-mark={d.id} hidden><Icon name="heart" size={14} /></span>
+                <span class="c-tick"><Icon name="check" size={18} /></span><span class="c-pn">{d.name}</span>
+              </button>)}
+            </div>
+            <div class="c-chips" style="margin-top:18px">
+              <button class="c-chip" type="button" data-other aria-pressed="false">I have another idea</button>
+              <button class="c-chip" type="button" id="creation-chip" aria-pressed="true" hidden></button>
+            </div>
+            <div data-err="style" tabindex="-1"></div>
+            <p class="c-hint" style="margin-top:18px;font-size:14px;color:var(--brown)">Prefer to chat first?</p>
+            <a class="c-link" href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">Message us on Instagram</a>
+          </section>
+
+          <!-- Step 2 -->
+          <section data-step="2" aria-labelledby="h-2" hidden>
+            <h1 id="h-2" tabindex="-1">When is your celebration?</h1>
+            <p class="c-lead">Choosing a date does not reserve it. We reply with availability.</p>
+            <div class="c-field"><span class="c-lbl" id="occ-l">Occasion</span><div class="c-chips" role="group" aria-labelledby="occ-l">{occasions.map((o) => <button class="c-chip" type="button" data-occ={o} aria-pressed="false">{o}</button>)}</div><div data-err="occ" tabindex="-1"></div></div>
+            <div class="c-field"><label for="f-date">Preferred date</label><input class="c-fi" type="date" id="f-date" /><p class="c-hint">About two weeks’ notice is recommended.</p><label class="c-chk"><input type="checkbox" id="f-und" /><span>I have not decided on a date yet</span></label><div data-err="date" tabindex="-1"></div></div>
+            <div class="c-field"><span class="c-lbl" id="g-l">Approximate guests</span>
+              <div class="c-stepper2" role="group" aria-labelledby="g-l"><button class="c-ico" type="button" data-g="-1" aria-label="Fewer guests" aria-disabled="true"><Icon name="minus" /></button><output id="gv" aria-live="polite">—</output><button class="c-ico" type="button" data-g="1" aria-label="More guests"><Icon name="plus" /></button></div>
+              <label class="c-chk"><input type="checkbox" id="f-ns" checked /><span>Not decided yet</span></label><div data-err="guests" tabindex="-1"></div></div>
+            <div class="c-field"><label for="f-notes">Anything else we should know?</label><textarea class="c-fi" id="f-notes" maxlength="1800" placeholder="Colours, cake wording, flavours, dietary or allergy needs."></textarea><div data-err="notes" tabindex="-1"></div></div>
+            <details class="c-more-details" id="more-details">
+              <summary>Optional details: pickup, size, flavour, add-ons, budget</summary>
+              <fieldset class="c-sec"><legend>Pickup or delivery</legend><div class="c-chips" role="group" aria-label="Pickup or delivery">
+                <button class="c-chip" type="button" data-ful="pickup" aria-pressed="false">Pickup</button><button class="c-chip" type="button" data-ful="delivery" aria-pressed="false">Delivery</button><button class="c-chip" type="button" data-ful="not-sure" aria-pressed="true">Not sure yet</button></div></fieldset>
+              <div class="c-field"><label for="f-size">Size</label><input class="c-fi" id="f-size" list="size-options" maxlength="100" aria-describedby="size-h" /><p class="c-hint" id="size-h">For example "6 inch" or "two tiers". Leave blank if you are not sure.</p><div data-err="size" tabindex="-1"></div></div>
+              <div class="c-field"><label for="f-flavour">Flavour ideas</label><input class="c-fi" id="f-flavour" list="flavour-options" maxlength="100" /><div data-err="flavour" tabindex="-1"></div></div>
+              <div class="c-field"><label for="f-addons">Add-ons or extras</label><input class="c-fi" id="f-addons" maxlength="200" aria-describedby="addons-h" /><p class="c-hint" id="addons-h">Separate with commas, for example "topper, extra flowers".</p><div data-err="addons" tabindex="-1"></div></div>
+              <div class="c-field"><label for="f-budget">Budget in US dollars</label><input class="c-fi" id="f-budget" type="number" inputmode="numeric" min="0" max="100000" step="1" /><div data-err="budget" tabindex="-1"></div></div>
+              <datalist id="size-options">{SIZES.map((d) => <option value={`${d} inch`} />)}</datalist><datalist id="flavour-options">{defaultCatalogue.flavours.map((f) => <option value={f.name} />)}</datalist>
+            </details>
+          </section>
+
+          <!-- Step 3 -->
+          <section data-step="3" aria-labelledby="h-3" hidden>
+            <h1 id="h-3" tabindex="-1">Show us what inspires you.</h1>
+            <p class="c-lead">Add up to three photos. This step is optional. Only add photos you are happy to share. They can come from anywhere; we create our own interpretation and agree the final design and price with you. Photos stay private and are used only to answer your enquiry.</p>
+            <div class="c-photos" id="photos" role="group" aria-label="Inspiration photos"><label class="c-ph c-add" id="photo-add" for="f-ph"><Icon name="img" /><span>Add photo</span></label></div>
+            <input class="c-sr" type="file" id="f-ph" accept="image/jpeg,image/png,image/webp" />
+            <p class="c-hint c-field" style="margin-top:10px;font-size:14px;color:var(--brown)" id="ph-count">0 of 3 added</p>
+            <div class="c-bot" id="bot3" hidden><p class="c-hint">A quick security check lets us accept your first photo.</p><div id="bot3-w" role="group" aria-label="Security check"></div></div>
+            <div data-err="photos" tabindex="-1" role="alert"></div>
+          </section>
+
+          <!-- Step 4 -->
+          <section data-step="4" aria-labelledby="h-4" hidden>
+            <h1 id="h-4" tabindex="-1">Review your enquiry.</h1>
+            <p class="c-lead">Add your details so we can reply. You can edit anything above first.</p>
+            <div id="sent-fail" tabindex="-1" role="alert"></div>
+            <div class="c-field"><label for="f-name">Name</label><input class="c-fi" id="f-name" autocomplete="name" maxlength="100" /><div data-err="name" tabindex="-1"></div></div>
+            <div class="c-field"><span class="c-lbl" id="kind-l">Best way to reach you</span><div class="c-chips" role="group" aria-labelledby="kind-l">
+              <button class="c-chip" type="button" data-kind="email" aria-pressed="true">Email</button><button class="c-chip" type="button" data-kind="phone" aria-pressed="false">Phone or text</button><button class="c-chip" type="button" data-kind="instagram" aria-pressed="false">Instagram</button></div></div>
+            <div class="c-field"><label for="f-contact" id="contact-l">Email address</label><input class="c-fi" id="f-contact" type="email" autocomplete="email" inputmode="email" maxlength="254" aria-describedby="contact-h" /><p class="c-hint" id="contact-h">We only use this to reply to your enquiry.</p><div data-err="contact" tabindex="-1"></div></div>
+            <label class="c-chk"><input type="checkbox" id="f-ack" /><span>I understand this is an enquiry, not a booking, and I agree that Cakeopedia may use these details to reply to my enquiry. <a href="/privacy/" style="text-decoration:underline">Privacy</a></span></label><div data-err="ack" tabindex="-1"></div>
+                        <div class="c-mobsum" id="sum-mobile"></div>
+            <div class="c-bot" id="bot4"><div id="bot4-w" role="group" aria-label="Security check"></div><div data-err="bot" tabindex="-1" role="alert"></div><button class="c-chip" type="button" id="bot-retry" hidden>Try the security check again</button></div>
+          </section>
+
+          <div class="c-actions"><button class="c-btn c-line" type="button" id="btn-back" hidden>Back</button><button class="c-btn c-gold" type="submit" id="btn-next">Continue</button></div>
+        </form>
+        <p class="c-sr" id="wiz-status" role="status" aria-live="polite"></p>
+      </div>
+      <aside class="c-sumside c-deskonly" aria-label="Enquiry summary" id="sum-side"></aside>
+    </div>
+  </section>
+</div>
+<script>import '../scripts/wizard.ts';</script>
