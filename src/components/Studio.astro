@@ -8,11 +8,11 @@ const H = page ? 'h1' : 'h2';
 const c = clips[0];
 ---
 <div class="c-studio" data-clips={JSON.stringify(clips)}>
-  <div class="c-vid reveal">
+  <div class:list={["c-vid", !page && "reveal"]}>
     <video id="studio-video" src={c.src} poster={c.poster} width="540" height="960" muted loop playsinline preload="metadata" aria-label={c.title}></video>
     <div class="c-vctl"><button class="c-ico" id="studio-play" type="button" aria-label="Play video"><Icon name="play" /></button></div>
   </div>
-  <div class="c-stack reveal">
+  <div class:list={["c-stack", !page && "reveal"]}>
     <p class="c-eyebrow">The studio</p>
     <H class:list={[page ? 'c-hpage' : 'c-hsec']} id={page ? 'studio-h' : undefined}>Behind every cake.</H>
     <p class="c-lead">A glimpse into the making of our cakes.</p>
