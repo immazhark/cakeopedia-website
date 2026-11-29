@@ -11,7 +11,7 @@ import { designs } from '../data/atelier';
       <div class="c-chead" style="margin-bottom:0"><div class="c-stack"><p class="c-eyebrow">Your moodboard</p><h1 class="c-hpage" id="sv1">Your favourites. Your inspiration.</h1></div></div>
       <noscript><p class="c-lead" style="margin-top:20px">Your saved designs need JavaScript. They never leave this device.</p></noscript>
       <div class="c-empty reveal" id="saved-empty" hidden><h2 class="c-hname">Nothing saved yet</h2><p class="c-lead">Save the designs you love. We’ll use them as a starting point for your cake.</p><div style="margin-top:22px"><a class="c-btn c-gold" href="/collections/">Explore collections</a></div></div>
-      <div id="saved-body" hidden>
+      <div id="saved-body" class="c-svwrap" hidden>
         <div class="c-look" style="margin-top:28px">
           {designs.map((d) => <Piece design={d} cls="c-c4" nodesc hearts={false}>
             <button class="c-sel" type="button" data-sel={d.id} aria-pressed="true"><i><Icon name="check" size={14} /></i>Use</button>

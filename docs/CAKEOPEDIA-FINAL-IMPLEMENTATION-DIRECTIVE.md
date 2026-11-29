@@ -47,7 +47,12 @@ Cake names: working titles remain. The final names are not in the repository or 
 - Screenshots side by side with the frozen set: home fold at 390 and 1440 match visually; detailed per-page pixel comparison beyond that is not done.
 
 ## UNVERIFIED (still gates before release)
-Real iPhone/Android/Safari/Firefox; screen readers; Lighthouse/LCP/INP/CLS field or lab numbers; software-keyboard overlap on real devices; video autoplay on real phones; fresh pixel-level comparison of every page and wizard state (390/1440 only partly reviewed); Turnstile with a real site key; staging cloud submission; font licence files (Cormorant Garamond, Jost, Pinyon Script are SIL OFL from the frozen subset, licence text not yet bundled); Edge-only emulation.
+Real iPhone/Android/Safari/Firefox; screen readers; Lighthouse/LCP/INP/CLS field or lab numbers; software-keyboard overlap on real devices; video autoplay on real phones; fresh pixel-level comparison of every page and wizard state (390/1440 only partly reviewed); Turnstile with a real site key; staging cloud submission; font licence files (Cormorant Garamond, Jost, Pinyon Script are SIL OFL from the frozen subset, OFL text now bundled at public/fonts/OFL-LICENSE.txt; upstream copyright lines still to be confirmed against the repositories); Edge-only emulation.
 
 ## Owner decisions still open
 Derived colours (forest, atelier, champagne); final cake names (not found in the repo); exact halal wording and any licence-status line; portrait (none supplied); allergen, privacy, lead-time and delivery wording; response time.
+
+## Update 2026-11-29 (second pass)
+- `node scripts/verify-clean.mjs` (clean mirror outside OneDrive) exit 0: astro check 0 errors, 299 unit tests, 10 build/production and 6 SEO tests pass. `scripts/atelier-check.mjs`: 36 browser checks pass (adds detail-panel geometry and pager legibility; both guard bugs found by side-by-side review: dialog and tab bar selectors that needed a nonexistent ancestor).
+- Side-by-side review against the frozen screenshots (390 and 1440): home fold, wizard steps 1, 2, 4, detail sheet (collapsed and expanded), menu sheet, saved, studio match in layout; desktop saved now has the selection bar above the grid as in the prototype. Remaining pages reviewed only at thumbnail scale: this is not a pixel-tolerance measurement.
+- Founder/halal/licence: "not yet licensed" is internal context only and is NOT published; the tagline stays "Custom baked goods" with no halal wording. Cake names are pending from the owner.
