@@ -1,0 +1,10 @@
+/* Cross-document page transition (public pages only; Base.astro does not load this for owner pages).
+   An arch "doorway" rises from the bottom edge and opens onto the next page. Browsers without View Transitions navigate normally.
+   Reduced motion: no transition at all. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vt-sink 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  ::view-transition-new(root) { animation: vt-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes vt-sink { to { transform: scale(0.97); opacity: 0.55; } }
+  @keyframes vt-rise { from { clip-path: ellipse(28% 0% at 50% 100%); } to { clip-path: ellipse(150% 150% at 50% 100%); } }
+}

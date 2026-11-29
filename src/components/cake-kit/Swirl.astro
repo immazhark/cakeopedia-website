@@ -1,0 +1,8 @@
+---
+// Piped swirl: four stacked, narrowing rings plus a tip. `.ring` elements are revealed one after another by the parent's CSS.
+const { cx, cy, class: cls } = Astro.props as { cx: number; cy: number; class?: string };
+---
+<g class={cls}>
+  {[[30, 0], [23, -9], [16, -17], [9, -24]].map(([rx, dy]) => <ellipse class="ring" cx={cx} cy={cy + dy!} rx={rx} ry="7" fill="var(--frost)" stroke="var(--line)" stroke-width="2" />)}
+  <path class="ring" d={`M${cx - 5} ${cy - 28} q5 -14 5 -14 q1 8 5 14 Z`} fill="var(--frost)" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" />
+</g>

@@ -2,6 +2,9 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
+import '../styles/atelier.css';
+import transitions from '../styles/transitions.css?url';
+import CakeBox from '../components/cake-kit/CakeBox.astro';
 import { SITE, INSTAGRAM } from '../site';
 import { bySlug, cover } from '../data/creations';
 import { businessEmail } from '../data/business';
@@ -49,6 +52,7 @@ const nav = isPrivate ? [] : [['/menu/', 'Menu'], ['/creations/', 'Creations'], 
     {indexable && crumbs && <script type="application/ld+json" set:html={JSON.stringify(crumbs).replace(/</g, '\u003c')} />}
     {indexable && ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\u003c')} />)}
     <title>{title}</title>
+    {!isPrivate && <link rel="stylesheet" href={transitions} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
@@ -56,15 +60,28 @@ const nav = isPrivate ? [] : [['/menu/', 'Menu'], ['/creations/', 'Creations'], 
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/">Cakeopedia <span>Austin</span></a>
-        <nav aria-label="Main">
-          <ul class="nav">
-            {nav.map(([href, label]) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>)}
-          </ul>
-        </nav>
+        {!isPrivate && <>
+          <nav class="nav-wide" aria-label="Main">
+            <ul class="nav">
+              {nav.map(([href, label]) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>)}
+            </ul>
+          </nav>
+          <a class="enq-pill" href="/enquiry/">Enquire</a>
+          <button class="menu-btn" type="button" popovertarget="menu" aria-label="Open menu"><span aria-hidden="true">Menu</span></button>
+          <nav id="menu" class="sheet" popover aria-label="Main menu">
+            <button class="sheet-close" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+            <ul>
+              {nav.slice(0, -1).map(([href, label]) => <li><a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a></li>)}
+              <li><a class="btn sheet-enq" href="/enquiry/">Enquire about a cake</a></li>
+            </ul>
+          </nav>
+        </>}
       </div>
     </header>
+    {!isPrivate && <div class="loader" id="loader" role="status" hidden><svg class="ck" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="l1"><rect x="14" y="76" width="92" height="30" rx="7" fill="var(--sponge)" stroke="var(--line)" stroke-width="2.4" /><rect x="16" y="88" width="88" height="6" fill="var(--filling)" /></g><g class="l2"><rect x="30" y="46" width="60" height="30" rx="7" fill="var(--sponge)" stroke="var(--line)" stroke-width="2.4" /><rect x="32" y="58" width="56" height="6" fill="var(--filling)" /></g><g class="l3"><rect x="44" y="20" width="32" height="26" rx="6" fill="var(--sponge)" stroke="var(--line)" stroke-width="2.4" /><path d="M44 28 h32 v6 q-4 10 -7 0 q-5 12 -9 0 q-5 10 -9 0 q-4 8 -7 -6 Z" fill="var(--frost)" stroke="var(--line)" stroke-width="2" /></g><circle class="l4" cx="60" cy="14" r="6" fill="var(--berry)" stroke="var(--line)" stroke-width="2" /></svg><span class="visually-hidden" id="loader-text"></span></div>}
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
+      {!isPrivate && <div class="the-box" aria-hidden="true"><CakeBox /></div>}
       <div class="wrap">
         <div>
           <img class="foot-badge" src="/brand/badge-480.webp" width="480" height="480" alt="Cakeopedia Austin, custom baked goods" loading="lazy" decoding="async" />
@@ -79,6 +96,23 @@ const nav = isPrivate ? [] : [['/menu/', 'Menu'], ['/creations/', 'Creations'], 
         <p class="foot-note">{!indexable && "Development preview. "}Prices, flavours, sizes and fulfilment details are being confirmed with the baker.</p>
       </div>
     </footer>
+    <script>
+      // Pending-navigation loader: shown only if a same-site link is still loading after 350 ms (a fast page never sees it), removed when the page is restored from history.
+      const loader = document.getElementById('loader');
+      if (loader) {
+        let timer = 0;
+        const hide = () => { clearTimeout(timer); loader.hidden = true; document.getElementById('loader-text')!.textContent = ''; };
+        addEventListener('pageshow', hide);
+        document.addEventListener('click', (e) => {
+          const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
+          if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+          const u = new URL(a.href);
+          if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+          clearTimeout(timer);
+          timer = window.setTimeout(() => { loader.hidden = false; document.getElementById('loader-text')!.textContent = 'Loading the next page'; }, 350);
+        });
+      }
+    </script>
     <script>
       // Reveal-on-scroll (content is already visible without JS or with reduced motion).
       // A block is revealed once its top edge is above the viewport bottom, so skipped blocks (End key, anchor jumps, fast scrolling)

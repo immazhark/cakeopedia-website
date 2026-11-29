@@ -1,0 +1,9 @@
+---
+// Bow with two tails, centred on cx.
+const { cx, cy, class: cls } = Astro.props as { cx: number; cy: number; class?: string };
+---
+<g class={cls} style={`transform-origin:${cx}px ${cy}px`}>
+  <path d={`M${cx} ${cy} q-28 -22 -26 2 q2 20 26 -2 Z M${cx} ${cy} q28 -22 26 2 q-2 20 -26 -2 Z`} fill="var(--filling)" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" />
+  <path d={`M${cx - 4} ${cy + 2} l-10 22 l8 -3 l3 7 Z M${cx + 4} ${cy + 2} l10 22 l-8 -3 l-3 7 Z`} fill="var(--filling)" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" />
+  <circle cx={cx} cy={cy} r="6" fill="var(--accent)" stroke="var(--line)" stroke-width="2" />
+</g>

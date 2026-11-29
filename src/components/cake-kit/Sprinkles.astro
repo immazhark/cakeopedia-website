@@ -1,0 +1,7 @@
+---
+const { w = 120, h = 60, class: cls } = Astro.props as { w?: number; h?: number; class?: string };
+const cols = ['var(--accent)', 'var(--filling)', 'var(--berry)', '#fff'];
+// fixed scatter, so every build is identical
+const dots = Array.from({ length: 22 }, (_, i) => ({ x: (i * 53) % w, y: (i * 37) % h, a: (i * 47) % 180, c: cols[i % 4]! }));
+---
+<g class={cls}>{dots.map((s) => <rect class="sprinkle" x={s.x} y={s.y} width="9" height="3.6" rx="1.8" fill={s.c} transform={`rotate(${s.a} ${s.x + 4.5} ${s.y + 1.8})`} />)}</g>

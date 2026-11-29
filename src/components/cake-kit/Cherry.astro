@@ -1,0 +1,8 @@
+---
+const { cx, cy, class: cls } = Astro.props as { cx: number; cy: number; class?: string };
+---
+<g class={cls}>
+  <path d={`M${cx} ${cy - 6} q4 -12 12 -14`} fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round" />
+  <circle cx={cx} cy={cy} r="8" fill="var(--berry)" stroke="var(--line)" stroke-width="2" />
+  <circle cx={cx - 3} cy={cy - 3} r="2" fill="#fff" opacity=".55" />
+</g>

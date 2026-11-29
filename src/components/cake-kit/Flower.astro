@@ -1,0 +1,8 @@
+---
+// Five-petal bloom; the parent's CSS scales `.flower` out from its centre.
+const { cx, cy, r = 14, class: cls } = Astro.props as { cx: number; cy: number; r?: number; class?: string };
+---
+<g class:list={['flower', cls]} style={`transform-origin:${cx}px ${cy}px`}>
+  {[0, 72, 144, 216, 288].map((a) => <ellipse cx={cx} cy={cy - r * 0.6} rx={r * 0.45} ry={r * 0.62} transform={`rotate(${a} ${cx} ${cy})`} fill="var(--petal, var(--berry))" stroke="var(--line)" stroke-width="1.6" />)}
+  <circle cx={cx} cy={cy} r={r * 0.28} fill="var(--accent)" stroke="var(--line)" stroke-width="1.6" />
+</g>
