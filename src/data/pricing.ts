@@ -3,17 +3,17 @@
 export const SIZES = [6, 7, 8, 9, 10] as const;
 export type Size = (typeof SIZES)[number];
 export const BASE_CENTS: Record<Size, number> = { 6: 13500, 7: 14500, 8: 17000, 9: 21000, 10: 25000 };
-export const RASMALAI_SURCHARGE_CENTS: Record<Size, number> = { 6: 1500, 7: 2000, 8: 3000, 9: 3500, 10: 3500 };
+// Rasmalai surcharges are no longer public (owner, 29 Nov 2026): the owner quotes them personally, so no amount lives in code.
 
 export type Quote = { kind: 'starting'; cents: number } | { kind: 'quote-required'; reason: string };
 const isSize = (d: unknown): d is Size => SIZES.includes(d as Size);
 
-/** Single-tier starting price. Multi-tier Rasmalai is deliberately quote-only: never extrapolate or multiply. */
-export function cakeStartingPrice(input: { tiers: readonly number[]; rasmalai: boolean }): Quote {
-  const { tiers, rasmalai } = input;
+/** Single-tier starting price (the plain base price; Rasmalai extras are quoted personally). */
+export function cakeStartingPrice(input: { tiers: readonly number[] }): Quote {
+  const { tiers } = input;
   if (!Array.isArray(tiers) || tiers.length < 1 || tiers.length > 3 || !tiers.every(isSize)) throw new RangeError('tiers');
   if (tiers.length > 1) return { kind: 'quote-required', reason: 'Multi-tier cakes are quoted personally.' };
-  return { kind: 'starting', cents: BASE_CENTS[tiers[0] as Size] + (rasmalai ? RASMALAI_SURCHARGE_CENTS[tiers[0] as Size] : 0) };
+  return { kind: 'starting', cents: BASE_CENTS[tiers[0] as Size] };
 }
 
 export const BROWNIE_TOPPING_CENTS = 1000; // once per box or slab, never per brownie or per topping

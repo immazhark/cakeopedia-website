@@ -2,6 +2,6 @@
 interface Props { level?: 2 | 3 }
 const { level = 3 } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
-const steps = [['01', 'Share your idea', 'Choose a style, add your date and guest count, and send any inspiration.'], ['02', 'We reply', 'We reply with availability and a quote. Sending an enquiry does not book your date.'], ['03', 'Confirm together', 'If it is a fit, we confirm the details with you.']];
+const steps = [['01', 'Share your idea', 'Tell us the date, servings, flavour and theme, and add any inspiration pictures.'], ['02', 'We reply', 'We reply with availability and a quote. Sending an enquiry does not book your date.'], ['03', 'Confirm together', 'If it is a fit, we confirm the details with you.']];
 ---
 <div class="c-steps">{steps.map(([n, h, p]) => <div class="c-step reveal"><div class="c-n" aria-hidden="true">{n}</div><div><H>{h}</H><p>{p}</p></div></div>)}</div>

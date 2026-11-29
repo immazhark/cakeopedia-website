@@ -8,7 +8,7 @@ import { runConfiguredMaintenance } from '../worker/maintenance-runtime.ts';
 function fixture(){
   const sql=new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys=ON;');
-  for(const file of ['0001_enquiries.sql','0002_outbox_leases.sql','0010_notification_snapshots.sql','0011_rate_windows.sql']){
+  for(const file of ['0001_enquiries.sql','0002_outbox_leases.sql','0003_uploads.sql','0012_upload_tombstones.sql','0010_notification_snapshots.sql','0011_rate_windows.sql']){
     sql.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   sql.prepare('INSERT INTO enquiries (id,submission_id,payload_hash,public_reference,created_at,payload_json) VALUES (?,?,?,?,?,?)')

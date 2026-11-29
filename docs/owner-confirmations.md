@@ -37,7 +37,10 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Item | Decision | Status | Source |
 |---|---|---|---|
 | Custom four-layer round cakes | 6" $135, 7" $145, 8" $170, 9" $210, 10" $250 (starting prices). | CONFIRMED | repo pricing.ts |
-| Rasmalai surcharge | +$15, +$20, +$30, +$35, +$35. Tiered Rasmalai individually quoted. | CONFIRMED | repo |
+| Rasmalai surcharge | SUPERSEDED 29 Nov 2026: no Rasmalai amount is shown or estimated publicly (old +$15/+$20/+$30/+$35/+$35 retired from code, menu, FAQ and owner price editor; legacy catalogue snapshots still load, the key is dropped). Rasmalai stays an available flavour; the menu ends with "Note: Additional charges apply to Rasmalai cakes." Price is in the owner's personal quotation. Existing quotes and orders are untouched. | CONFIRMED | owner, 29 Nov 2026 |
+| Inspiration categories | Exactly three: Floral, Custom Theme Cakes, Vintage Cakes (/collections/floral/, /custom-theme/, /vintage/). Old celebration and minis map to custom-theme with 301s via _redirects. | CONFIRMED | owner, 29 Nov 2026 |
+| Enquiry form | One simple form, no cake picker or creation reference: date, serving size, flavour (approved list + "Not sure yet"), theme (text), up to 3 optional pictures, comments, name, contact, privacy acknowledgement. Supersedes the four-step wizard, design picks, occasion, size, add-ons, budget and pickup fields. | CONFIRMED | owner, 29 Nov 2026 |
+| Owner enquiry email | The owner outbox email (to OWNER_EMAIL, via Resend) now carries the submitted details, a picture count and a link to /admin/#enquiry=<id>. Pictures are never attached or public. Still no automatic customer email. | CONFIRMED | owner, 29 Nov 2026 |
 | Tiered cakes | An earlier conversation recorded two-tier 8+6 $250, 7+5 $220, mini 6+4 $180 and three-tier from $350. The code and the 26 Nov freeze treat every multi-tier cake as quote-only. Not changed and not published until she confirms these are current starting prices. | PARTIAL | relayed 2026-11-29 vs repo; `cakeStartingPrice` |
 | Celebration Cake | $75, 6", two layers, 8-10 servings, round or heart, six flavours, no fondant. | CONFIRMED | repo |
 | Cupcakes | $80 per dozen, minimum one dozen, one flavour per dozen, no topping or filling surcharge. | CONFIRMED | repo (27 Nov) |

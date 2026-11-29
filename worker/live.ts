@@ -50,7 +50,7 @@ function build(env: Env, transport: typeof fetch): Live | null {
   // Optional deploy hook (a secret URL) that rebuilds the static site after the owner publishes. Absent: publishing still works and says so.
   const hook = env.CATALOGUE_REBUILD_HOOK;
   const rebuild = hook?.startsWith('https://') ? async () => (await fetch(hook, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(5000) })).ok : undefined;
-  const notify = env.RESEND_API_KEY && env.MAIL_FROM && env.OWNER_EMAIL ? { apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, owner: env.OWNER_EMAIL } : undefined;
+  const notify = env.RESEND_API_KEY && env.MAIL_FROM && env.OWNER_EMAIL ? { apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, owner: env.OWNER_EMAIL, ...(site ? { site: site.origin } : {}) } : undefined;
   // Owner-triggered manual email shares the notification switch: with NOTIFICATIONS_ENABLED off, drafts and history work but nothing can be sent.
   const apiKey = env.RESEND_API_KEY;
   const mail = env.NOTIFICATIONS_ENABLED === '1' && apiKey && env.MAIL_FROM && env.MAIL_REPLY_TO

@@ -43,6 +43,8 @@ export async function handleEnquiry(request: Request, deps: Dependencies): Promi
     // Limit replay traffic too. Origin is an abuse signal, never authentication.
     if (!await deps.allowRequest(request)) return response(429, { error: 'try_later' });
     const { enquiry, botToken } = validate(await readBody(request), deps.creationIds);
+    // The public form (29 Nov 2026) needs a date, a serving size, a flavour and a theme; the owner-entered path (admin) keeps the looser contract.
+    if (!enquiry.eventDate || enquiry.servings === null || !enquiry.flavour || !enquiry.theme) throw new InvalidInput();
     const hash = await fingerprint(enquiry);
     const previous = await deps.store.find(enquiry.submissionId);
     if (previous) {

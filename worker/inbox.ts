@@ -52,7 +52,7 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       const beforeId = url.searchParams.get('beforeId') ?? '￿';
       if (!Number.isFinite(beforeAt)) return out(400, { error: 'invalid_input' });
       const { results } = await db.prepare(`SELECT * FROM (SELECT e.id, e.public_reference AS reference, e.created_at AS createdAt,
-          json_extract(e.payload_json, '$.name') AS name, json_extract(e.payload_json, '$.occasion') AS occasion,
+          json_extract(e.payload_json, '$.name') AS name, json_extract(e.payload_json, '$.occasion') AS occasion, json_extract(e.payload_json, '$.theme') AS theme,
           json_extract(e.payload_json, '$.eventDate') AS eventDate, ${CURRENT} AS status,
           (SELECT count(*) FROM uploads u WHERE u.enquiry_id = e.id) AS pictures
         FROM enquiries e WHERE (e.created_at < ? OR (e.created_at = ? AND e.id < ?))) WHERE (? IS NULL OR status = ?)

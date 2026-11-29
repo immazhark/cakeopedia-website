@@ -5,7 +5,7 @@ import { createNotificationSender } from './notification-sender.ts';
 import { validateNotificationAddresses } from './notification-snapshot.ts';
 import { purgeRateWindows } from './rate-limit.ts';
 
-type Config=Readonly<{from:string;owner:string;apiKey:string}>;
+type Config=Readonly<{from:string;owner:string;apiKey:string;site?:string}>;
 type Gates=Parameters<typeof runMaintenance>[0];
 
 // Dependency composition for controlled integration tests and a future approved

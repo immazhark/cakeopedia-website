@@ -1,4 +1,9 @@
-# Current handoff — 25 November 2026
+# Current handoff — 29 November 2026
+
+## 29 Nov 2026 owner update (branch docs/security-review-2, uncommitted until pushed)
+Done: Rasmalai amounts removed and menu note added; three inspiration categories with 301s; single-page enquiry form (no cake picker); owner email with details and dashboard deep link. Checks: tsc worker, astro check, 300 node tests, preview and production builds with output tests, atelier-check, browser-check, responsive-check all clean locally; no cloud, staging or real-email verification done. Holds unchanged: production deploy, public intake, real notifications. Next: staging smoke with synthetic enquiry once authorised. Note: Cloudflare Access may drop the #enquiry= fragment on first login; the inbox is the fallback.
+
+# Earlier handoff — 25 November 2026
 
 Active primary development writer: ChatGPT, authorised by the sponsor. This is development coordination, not a transfer of GitHub account ownership or release authority.
 

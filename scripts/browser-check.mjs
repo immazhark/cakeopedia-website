@@ -57,7 +57,7 @@ try {
       const e = document.activeElement; if (!e || e === document.body) return null;
       const again = window.__last === e; window.__last = e; // native video/date controls take several Tab stops inside one element
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
-      return { again, tag: e.tagName, id: e.id, cls: e.className, text: (e.textContent || '').trim().slice(0, 30), ring: !!e.closest('#bot') /* third-party Turnstile draws its own focus UI */ || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0), onscreen: r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && r.width > 0 };
+      return { again, tag: e.tagName, id: e.id, cls: e.className, text: (e.textContent || '').trim().slice(0, 30), ring: !!e.closest('#bot4') /* third-party Turnstile draws its own focus UI */ || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0), onscreen: r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && r.width > 0 };
     });
     for (const path of ['/', '/creations/', '/story/', '/enquiry/', '/collections/floral/', '/menu/', '/faq/', '/size-guide/', '/cake-care/']) {
       await kp.goto(BASE + path, { waitUntil: 'load' });
@@ -106,9 +106,9 @@ try {
     const uploads = []; fp.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/uploads') uploads.push(!!r.headers()['x-bot-token']); });
     await fp.goto(BASE + '/enquiry/', { waitUntil: 'load' });
     const next = fp.locator('#btn-next');
-    await fp.click('[data-other]'); await next.click(); // step 1: "I have another idea"
-    await fp.locator('[data-occ]').first().click(); await fp.fill('#f-date', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); await next.click(); // step 2: occasion and date
-    await fp.waitForTimeout(5000); // step 3: let the security widget finish its challenge
+    // One simple form: no cake picker. Fill the details first (the first touch also starts the security widget).
+    await fp.fill('#f-date', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); await fp.fill('#f-servings', '24'); await fp.selectOption('#f-flavour', 'Not sure yet'); await fp.fill('#f-theme', 'Pink floral browser check');
+    await fp.waitForTimeout(5000); // let the security widget finish its challenge
     const first = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
     await fp.setInputFiles('#f-ph', { name: 'one.png', mimeType: 'image/png', buffer: await pic('#e8a0b4') });
     const r1 = await first.catch(() => null);
@@ -119,7 +119,6 @@ try {
       await fp.setInputFiles('#f-ph', { name: 'two.png', mimeType: 'image/png', buffer: await pic('#91ae8f') });
       const r2 = await second.catch(() => null);
       check(r2?.status() === 201 && uploads[1] === false, `second picture accepted (${r2?.status()}) without a new token`);
-      await next.click(); // step 4: review and details
       await fp.fill('#f-name', 'Browser Form'); await fp.fill('#f-contact', 'browser.form@example.com'); await fp.check('#f-ack');
       await fp.waitForTimeout(5000); // fresh token after the widget reset
       await next.click();

@@ -10,10 +10,9 @@ export interface Faq { id: string; q: string; a: string }
 export function buildFaq(cat: Catalogue): Faq[] {
   const sizes = Object.keys(cat.baseCents).sort((a, b) => Number(a) - Number(b));
   const cheapest = sizes.map((d) => `${d}-inch ${usd(cat.baseCents[d]!)}`).join(', ');
-  const rasmalai = sizes.map((d) => `${d}-inch ${usd(cat.baseCents[d]! + cat.rasmalaiCents[d]!)}`).join(', ');
   const singles = configs.filter((c) => c.kind === 'single').map((c) => `${label(c)}: about ${c.servings}`).join('; ');
   return [
-    { id: 'price', q: 'How much does a custom cake cost?', a: `Custom cakes start at ${cheapest} for a single-tier, four-layer cake. Rasmalai Cakes start at ${rasmalai}. Two- and three-tier cakes are quoted personally. The final price depends on size, flavour, design and add-ons, and you receive a personal quotation before anything is confirmed.` },
+    { id: 'price', q: 'How much does a custom cake cost?', a: `Custom cakes start at ${cheapest} for a single-tier, four-layer cake. Additional charges apply to Rasmalai cakes and are included in your personal quotation. Two- and three-tier cakes are quoted personally. The final price depends on size, flavour, design and add-ons, and you receive a personal quotation before anything is confirmed.` },
     { id: 'servings', q: 'How many people does a cake serve?', a: `For single-tier, four-layer cakes: ${singles}. Two- and three-tier cakes serve more; the size guide helps you choose from your guest count.` },
     { id: 'celebration', q: 'What is a Celebration Cake?', a: `A smaller six-inch, two-layer cake for ${usd(cat.celebrationCents)}, serving about 8 to 10, round or heart-shaped. You choose a colour, pearl sprinkles and a personalised message or coin topper. Flavours: ${cat.celebrationFlavours.filter((f) => !cat.pausedCelebrationFlavours.includes(f)).join(', ')}. There is no fondant work.` },
     { id: 'notice', q: 'How far ahead should I order?', a: fulfilment.notice },

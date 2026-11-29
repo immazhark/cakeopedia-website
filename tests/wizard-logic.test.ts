@@ -1,97 +1,49 @@
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { validate } from '../worker/contract.ts';
-import { creationSlugs } from '../worker/creation-slugs.ts';
-import { blankState, buildPayload, canEnter, draftWithDesign, firstInvalidStep, restoreDraft, serializeDraft, validateStep, type WizardState } from '../src/scripts/wizard-logic.ts';
-import { createStore, parseSaved } from '../src/scripts/storage.ts';
+import { blankState, buildPayload, NOT_SURE, validate, type FormState } from '../src/scripts/wizard-logic.ts';
+import { validate as workerValidate } from '../worker/contract.ts';
 
-const TODAY = '2026-12-01';
-const valid = (over: Partial<WizardState> = {}): WizardState => ({ ...blankState(), sel: ['blush-roses'], occasion: 'Birthday', date: '2027-01-15', name: 'Test Person', contact: 'test@example.com', ack: true, ...over });
-const SID = '3f2b8c1e-7a4d-4e5b-9c6a-1d2e3f4a5b6c';
+const TODAY = '2026-12-01', FLAVOURS = ['Classic Vanilla', 'Rasmalai Cake'];
+const valid = (over: Partial<FormState> = {}): FormState => ({ ...blankState(), date: '2027-01-15', servings: '20', flavour: 'Rasmalai Cake', theme: 'Pink floral baby shower', name: 'Test Customer', contact: 'test@example.invalid', ack: true, ...over });
 
-test('F1: a step can only be entered when every earlier step is valid', () => {
-  const s = blankState();
-  assert.equal(canEnter(s, 1, TODAY), true);
-  assert.equal(canEnter(s, 2, TODAY), false, 'step 2 needs a style');
-  assert.equal(canEnter(s, 4, TODAY), false, 'Edit/URL cannot jump 1 -> 4');
-  const ok = valid();
-  assert.equal(canEnter(ok, 4, TODAY), true);
-  assert.equal(canEnter({ ...ok, occasion: '' }, 4, TODAY), false);
+test('a complete simple form has no errors, with or without photos or comments', () => {
+  assert.deepEqual(validate(valid(), FLAVOURS, TODAY), {});
+  assert.deepEqual(validate(valid({ photos: 3, notes: 'Gold accents' }), FLAVOURS, TODAY), {});
 });
 
-test('F2: a restored draft can never reach a later step than its first invalid step', () => {
-  const raw = JSON.stringify({ step: 3, sel: [], other: false, occasion: 'Birthday', date: '2027-01-15' });
-  assert.equal(restoreDraft(raw, blankState(), TODAY).step, 1, 'no style chosen, so back to step 1');
-  const half = JSON.stringify({ step: 3, sel: ['blush-gold'], occasion: '', date: '' });
-  assert.equal(restoreDraft(half, blankState(), TODAY).step, 2);
-  const full = JSON.stringify({ step: 4, sel: ['blush-gold'], occasion: 'Birthday', date: '2027-01-15', notsure: true });
-  assert.equal(restoreDraft(full, blankState(), TODAY).step, 3, 'restored step is capped at 3');
+test('no cake selection, occasion or technical field is required; "Not sure yet" is a valid flavour', () => {
+  assert.deepEqual(validate(valid({ flavour: NOT_SURE }), FLAVOURS, TODAY), {});
+  const keys = Object.keys(blankState()).sort();
+  assert.deepEqual(keys, ['ack', 'contact', 'date', 'flavour', 'kind', 'name', 'notes', 'photos', 'servings', 'theme']);
 });
 
-test('F2: restored drafts are re-validated: unknown ids, past dates, junk and malformed JSON are dropped', () => {
-  const s = restoreDraft(JSON.stringify({ sel: ['nope', 'blush-gold', 7], occasion: '<script>', date: '2020-01-01', guests: -4, notsure: false, step: 'x' }), blankState(), TODAY);
-  assert.deepEqual(s.sel, ['blush-gold']);
-  assert.equal(s.occasion, '');
-  assert.equal(s.date, '');
-  assert.equal(s.notsure, true);
-  assert.equal(s.step, 1);
-  for (const bad of ['{', 'null', '[]', '"x"', '42', null]) assert.deepEqual(restoreDraft(bad, blankState(), TODAY), blankState());
+test('every required answer is reported at once, in page order', () => {
+  assert.deepEqual(Object.keys(validate(blankState(), FLAVOURS, TODAY)), ['date', 'servings', 'flavour', 'theme', 'name', 'contact', 'ack']);
 });
 
-test('privacy: the draft never contains notes, photos, name, contact or consent', () => {
-  const stored = serializeDraft(valid({ notes: 'allergic to nuts', name: 'Real Name', contact: 'a@b.co' }));
-  assert.doesNotMatch(stored, /allergic|Real Name|a@b\.co|ack|photos|notes|contact|name/);
+test('date: must exist and not be in the past; servings: whole number 1 to 10000; theme and flavour bounded', () => {
+  assert.ok(validate(valid({ date: '2026-11-30' }), FLAVOURS, TODAY).date);
+  assert.ok(validate(valid({ date: '2027-02-30' }), FLAVOURS, TODAY).date);
+  assert.equal(validate(valid({ date: TODAY }), FLAVOURS, TODAY).date, undefined);
+  for (const bad of ['0', '-3', '2.5', 'abc', '10001', '']) assert.ok(validate(valid({ servings: bad }), FLAVOURS, TODAY).servings, bad);
+  assert.ok(validate(valid({ flavour: 'Mystery' }), FLAVOURS, TODAY).flavour);
+  assert.ok(validate(valid({ theme: 'x'.repeat(301) }), FLAVOURS, TODAY).theme);
+  assert.ok(validate(valid({ notes: 'x'.repeat(2001) }), FLAVOURS, TODAY).notes);
+  assert.ok(validate(valid({ photos: 4 }), FLAVOURS, TODAY).photos);
 });
 
-test('full-payload validation: send is blocked on any invalid required step, and step 3 only bounds photos', () => {
-  assert.equal(firstInvalidStep(valid(), TODAY), null);
-  assert.equal(firstInvalidStep(valid({ sel: [] }), TODAY), 1);
-  assert.equal(firstInvalidStep(valid({ date: '' }), TODAY), 2);
-  assert.equal(firstInvalidStep(valid({ photos: 4 }), TODAY), 3);
-  assert.equal(firstInvalidStep(valid({ contact: 'not-an-email' }), TODAY), 4);
-  assert.equal(firstInvalidStep(valid({ ack: false }), TODAY), 4);
-  assert.deepEqual(Object.keys(validateStep(valid({ date: '2025-01-01' }), 2, TODAY)), ['date']);
+test('contact formats per method', () => {
+  assert.ok(validate(valid({ contact: 'nope' }), FLAVOURS, TODAY).contact);
+  assert.equal(validate(valid({ kind: 'phone', contact: '(512) 555-0100' }), FLAVOURS, TODAY).contact, undefined);
+  assert.ok(validate(valid({ kind: 'phone', contact: '12' }), FLAVOURS, TODAY).contact);
+  assert.equal(validate(valid({ kind: 'instagram', contact: '@cakeopedia.austin' }), FLAVOURS, TODAY).contact, undefined);
 });
 
-test('optional fields are validated when supplied', () => {
-  assert.ok(validateStep(valid({ budget: '12.5' }), 2, TODAY).budget);
-  assert.ok(validateStep(valid({ addons: 'a,b,c,d,e,f,g,h,i' }), 2, TODAY).addons);
-  assert.ok(validateStep(valid({ notsure: false, guests: 0 }), 2, TODAY).guests);
-  assert.ok(validateStep(valid({ notes: 'x'.repeat(2001) }), 2, TODAY).notes);
-  assert.deepEqual(validateStep(valid({ budget: '250', size: '6 inch', addons: 'topper, extra flowers' }), 2, TODAY), {});
-});
-
-test('contact validation matches the Worker for each contact route', () => {
-  for (const [kind, ok, bad] of [['email', 'a@b.co', 'a@b'], ['phone', '(512) 555-0100', '12345'], ['instagram', '@cake.opedia', 'no spaces']] as const) {
-    assert.equal(validateStep(valid({ kind, contact: ok }), 4, TODAY).contact, undefined, `${kind} ok`);
-    assert.ok(validateStep(valid({ kind, contact: bad }), 4, TODAY).contact, `${kind} bad`);
-  }
-});
-
-test('the payload built from a valid wizard is accepted by the real Worker validator', () => {
-  const s = valid({ sel: ['blush-gold', 'red-roses'], other: true, notes: 'Pink please', size: '6 inch', flavour: 'Rasmalai', addons: 'topper, flowers', budget: '200', notsure: false, guests: 12, fulfilment: 'pickup', creation: 'blush-rose-marble' });
-  const { enquiry } = validate(buildPayload(s, SID, [], 'tok'), creationSlugs);
-  assert.equal(enquiry.servings, 12);
-  assert.equal(enquiry.budgetCents, 20000);
-  assert.deepEqual(enquiry.creationIds, ['blush-rose-marble']);
-  assert.match(enquiry.notes!, /^Designs I like: Blush and gold leaf, Red roses\.\n\nPink please$/);
-  const undecided = buildPayload(valid({ undecided: true, date: '' }), SID, [], 'tok');
-  assert.equal(validate(undecided, creationSlugs).enquiry.dateUndecided, true);
-});
-
-test('"Enquire about this design" keeps earlier choices, adds the design once and lands on step 2', () => {
-  const first = draftWithDesign(null, 'blush-gold');
-  const again = restoreDraft(draftWithDesign(first, 'blush-gold'), blankState(), TODAY);
-  assert.deepEqual(again.sel, ['blush-gold']);
-  assert.equal(draftWithDesign(null, 'not-a-design').includes('not-a-design'), false);
-  assert.equal(JSON.parse(first).step, 2);
-});
-
-test('storage falls back to memory when the browser blocks it, and saved ids are sanitised', () => {
-  const blocked = createStore(() => { throw new Error('blocked'); });
-  blocked.set('k', 'v'); assert.equal(blocked.get('k'), 'v'); blocked.del('k'); assert.equal(blocked.get('k'), null);
-  const known = (id: string) => id === 'a' || id === 'b';
-  assert.deepEqual(parseSaved('["a","b","a","zzz",3]', known), ['a', 'b']);
-  assert.deepEqual(parseSaved('{', known), []);
-  assert.deepEqual(parseSaved(null, known), []);
+test('the payload is accepted by the Worker contract and sends no cake selection', () => {
+  const p = buildPayload(valid({ notes: '  ' }), '3f0c1c52-8f3e-4a7e-9f5b-0d2d6e8e6a11', [], 'tok');
+  const { enquiry } = workerValidate(p, new Set());
+  assert.equal(enquiry.theme, 'Pink floral baby shower');
+  assert.equal(enquiry.servings, 20); assert.equal(enquiry.eventDate, '2027-01-15'); assert.equal(enquiry.flavour, 'Rasmalai Cake');
+  assert.deepEqual(enquiry.creationIds, []); assert.equal(enquiry.notes, null);
+  assert.equal('creationIds' in p, false);
 });

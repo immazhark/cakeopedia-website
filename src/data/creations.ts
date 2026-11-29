@@ -3,8 +3,15 @@ import manifest from './media-manifest.json';
 // Previous work only: nothing here is a menu product. No prices, flavours, sizes or servings are
 // stated because none are owner-approved. Alt text and notes describe only what the photo shows.
 // `confirm` lists provenance questions for the owner (shown in docs/media-plan.md, never on the page).
-export type Category = 'floral' | 'vintage' | 'celebration' | 'minis';
-export const categories: Record<Category, string> = { floral: 'Floral', vintage: 'Vintage', celebration: 'Celebrations', minis: 'Mini cakes' };
+// Exactly three inspiration categories (owner, 29 Nov 2026). The retired /collections/celebration/ and /collections/minis/ redirect to custom-theme (astro.config.mjs).
+export type Category = 'floral' | 'custom-theme' | 'vintage';
+export const categories: Record<Category, string> = { floral: 'Floral', 'custom-theme': 'Custom Theme Cakes', vintage: 'Vintage Cakes' };
+export const categoryTitle = (k: Category) => (categories[k].endsWith('Cakes') ? categories[k] : `${categories[k]} cakes`);
+export const categoryBlurb: Record<Category, { line: string; cover: string }> = {
+  floral: { line: 'Roses, blooms and garden colour, piped or placed by hand.', cover: 'pink-rose-crown' },
+  'custom-theme': { line: 'A colour, a hobby, a milestone: a cake built around your idea.', cover: 'balloon-he-or-she' },
+  vintage: { line: 'Scalloped piping, borders and keepsake detail in the classic style.', cover: 'vintage-fig-cross-stitch' },
+};
 
 export interface Creation {
   slug: string;
@@ -33,20 +40,20 @@ export const creations: Creation[] = [
   { slug: 'texas-hearts-three-tier', title: 'Ribbed tiers and red roses', cats: ['floral'], alt: 'Three-tier cake with ribbed white tiers, red and white flowers and small heart decorations', focus: '50% 40%' },
   { slug: 'gold-leaf-garden', title: 'Gold leaf and garden flowers', cats: ['floral'], alt: 'Two-tier cake with a soft peach finish, gold leaf and pink and white flowers', confirm: 'Studio-style backdrop differs from the other photos; confirm date and place before calling it Austin work.' },
   { slug: 'vintage-fig-cross-stitch', title: 'Cross-stitch and figs', cats: ['vintage', 'floral'], alt: 'Square cream cake with piped borders, a green cross-stitch pattern and figs on the corners' },
-  { slug: 'blue-and-yellow-anniversary', title: 'Blue and yellow anniversary set', cats: ['celebration'], alt: 'Tall cake with a blue and yellow marbled panel, white roses and greenery, beside two small cakes and iced cookies' },
-  { slug: 'polka-dot-roses', title: 'Polka dots and roses', cats: ['celebration'], alt: 'White buttercream cake with black polka dots, two dark red roses and a gold Happy Birthday topper' },
-  { slug: 'red-bow-birthday', title: 'Red cake with a white bow', cats: ['celebration'], alt: 'Deep red cake topped with a large white fondant bow and a gold Happy Birthday topper' },
-  { slug: 'balloon-he-or-she', title: 'Hot-air balloon reveal cake', cats: ['celebration'], alt: 'White cake with gold He or She lettering, two hot-air balloon toppers and pink and blue spheres',
+  { slug: 'blue-and-yellow-anniversary', title: 'Blue and yellow anniversary set', cats: ['custom-theme'], alt: 'Tall cake with a blue and yellow marbled panel, white roses and greenery, beside two small cakes and iced cookies' },
+  { slug: 'polka-dot-roses', title: 'Polka dots and roses', cats: ['custom-theme'], alt: 'White buttercream cake with black polka dots, two dark red roses and a gold Happy Birthday topper' },
+  { slug: 'red-bow-birthday', title: 'Red cake with a white bow', cats: ['custom-theme'], alt: 'Deep red cake topped with a large white fondant bow and a gold Happy Birthday topper' },
+  { slug: 'balloon-he-or-she', title: 'Hot-air balloon reveal cake', cats: ['custom-theme'], alt: 'White cake with gold He or She lettering, two hot-air balloon toppers and pink and blue spheres',
     video: { slug: 'balloon-reveal', caption: 'A slow look around the cake. Silent clip.' } },
-  { slug: 'blue-rainbow-pair', title: 'Blue rainbow pair', cats: ['celebration'], alt: 'Two small white cakes with blue icing details and a blue rainbow arch' },
-  { slug: 'festive-orange-and-green', title: 'Orange and green drape cake', cats: ['celebration'], alt: 'Square orange cake with a green fondant drape and colourful piped details beside a Cakeopedia Austin sign' },
-  { slug: 'mini-cake-box-sign', title: 'Mini cakes with the Cakeopedia sign', cats: ['minis'], alt: 'Pink mini cakes in clear boxes beside a navy Cakeopedia sign',
+  { slug: 'blue-rainbow-pair', title: 'Blue rainbow pair', cats: ['custom-theme'], alt: 'Two small white cakes with blue icing details and a blue rainbow arch' },
+  { slug: 'festive-orange-and-green', title: 'Orange and green drape cake', cats: ['custom-theme'], alt: 'Square orange cake with a green fondant drape and colourful piped details beside a Cakeopedia Austin sign' },
+  { slug: 'mini-cake-box-sign', title: 'Mini cakes with the Cakeopedia sign', cats: ['custom-theme'], alt: 'Pink mini cakes in clear boxes beside a navy Cakeopedia sign',
     video: { slug: 'mini-cakes-packing', caption: 'Mini cakes lined up and boxed. Silent clip.' } },
   { slug: 'purple-butterfly-garden', title: 'Purple butterflies and garden blooms', cats: ['floral'], alt: 'Purple buttercream cake covered in paper butterflies and blue and purple flowers, in front of a Cakeopedia Austin letterboard sign', focus: '50% 35%' },
   { slug: 'pink-roses-on-ribbed-white', title: 'Piped pink roses on ribbed white', cats: ['floral'], alt: 'White cake with a vertical ribbed finish, scattered piped pink roses and a round pink plaque reading Happy Birthday' },
   { slug: 'pink-roses-ribbed-cream', title: 'Pink rose crown on ribbed cream', cats: ['floral'], alt: 'Cream cake with a vertical ribbed finish and a pale pink base, topped with a crown of pink roses' },
-  { slug: 'black-and-gold-roses', title: 'Black cake with gold roses', cats: ['floral', 'celebration'], alt: 'Smooth black cake decorated with gold roses and leaves, on a table of green leaves and roses' },
-  { slug: 'tuxedo-pension-cake', title: 'Tuxedo cake with a bow tie', cats: ['celebration'], alt: 'Two-tier cake with a white tuxedo-front top tier with gold buttons and a black bow tie, and a black base tier with gold script lettering' },
+  { slug: 'black-and-gold-roses', title: 'Black cake with gold roses', cats: ['floral'], alt: 'Smooth black cake decorated with gold roses and leaves, on a table of green leaves and roses' },
+  { slug: 'tuxedo-pension-cake', title: 'Tuxedo cake with a bow tie', cats: ['custom-theme'], alt: 'Two-tier cake with a white tuxedo-front top tier with gold buttons and a black bow tie, and a black base tier with gold script lettering' },
   { slug: 'sage-geometric-florals', title: 'Sage geometry with soft florals', cats: ['floral'], alt: 'Sage green cake with a geometric cream pattern, cream roses, greenery and dried pampas grass on the top' },
 ];
 

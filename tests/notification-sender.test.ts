@@ -12,7 +12,7 @@ const config={from:'sender@example.invalid',owner:'owner@example.invalid',apiKey
 function fixture(kind='email', role='customer') {
   const sql=new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys=ON;');
-  for(const file of ['0001_enquiries.sql','0002_outbox_leases.sql','0010_notification_snapshots.sql']) {
+  for(const file of ['0001_enquiries.sql','0002_outbox_leases.sql','0003_uploads.sql','0012_upload_tombstones.sql','0010_notification_snapshots.sql']) {
     sql.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
   sql.prepare('INSERT INTO enquiries (id,submission_id,payload_hash,public_reference,created_at,payload_json) VALUES (?,?,?,?,?,?)')
@@ -80,5 +80,20 @@ test('sender refuses transport when remaining lease time is insufficient',async(
     const result=await createNotificationSender(db,config,async()=>{calls++;throw Error('unexpected');},()=>now)(event,'cakeopedia/event');
     assert.deepEqual(result,{kind:'reconcile',reason:'insufficient_send_window'});
     assert.equal(calls,0);
+  }finally{sql.close();}
+});
+
+test('owner email carries the submitted enquiry and a picture count read from the database, frozen before the first attempt',async()=>{
+  const {sql,db}=fixture('email','owner');let sent='';
+  sql.prepare('UPDATE enquiries SET payload_json=?').run(JSON.stringify({name:'Sam',contact:{kind:'email',value:'customer@example.invalid'},eventDate:'2027-01-15',servings:20,flavour:'Rasmalai Cake',theme:'Pink floral',notes:'Gold please'}));
+  sql.prepare("INSERT INTO uploads (id,submission_id,object_key,content_type,bytes,created_at,enquiry_id) VALUES ('u1','sub','k1','image/jpeg',10,0,'e'),('u2','sub','k2','image/jpeg',10,0,'e')").run();
+  sql.prepare('UPDATE uploads SET deleted_at=1 WHERE id=?').run('u2'); // a removed picture is not counted
+  try {
+    const report=await runDueNotifications(db,createNotificationSender(db,{...config,site:'https://cakeopedia.com'},async(_u,init)=>{sent=String(init!.body);return new Response('{"id":"p"}',{status:200});},()=>1000),()=>1000);
+    assert.equal(report.accepted,1);
+    const p=JSON.parse(sent);
+    assert.deepEqual(p.to,[config.owner]);
+    for(const s of ['Theme: Pink floral','Serving size: 20','Flavour: Rasmalai Cake','Gold please','Inspiration pictures: 1 ','https://cakeopedia.com/admin/#enquiry=e'])assert.ok(p.text.includes(s),s);
+    assert.equal(sql.prepare('SELECT payload FROM notification_snapshots').get()?.payload,sent);
   }finally{sql.close();}
 });

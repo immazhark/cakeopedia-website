@@ -266,8 +266,11 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 
 /* wizard */
 .c-wiz{background:var(--cream);color:var(--forest);min-height:calc(100vh - var(--hdr))}
-.c-wiz-in{max-width:1240px;margin:0 auto;padding:28px var(--m) calc(var(--tab) + 40px + env(safe-area-inset-bottom))}
-@media (min-width:1024px){.c-wiz-in{display:grid;grid-template-columns:7fr 5fr;gap:80px;padding:64px var(--m) 96px;align-items:start}}
+.c-wiz-in{max-width:680px;margin:0 auto;padding:28px var(--m) calc(var(--tab) + 40px + env(safe-area-inset-bottom))}
+@media (min-width:1024px){.c-wiz-in{padding:64px var(--m) 96px}}
+.cx .c-opt{font-weight:400;color:var(--brown);font-size:14px}
+.cx select.c-fi{appearance:auto}
+.cx .c-eqsub{margin-top:40px;padding-top:24px;border-top:1px solid var(--line-l)}
 .c-stepper{margin-bottom:24px}
 .cx .c-stepno{margin-bottom:10px;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--brown)}
 .c-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
