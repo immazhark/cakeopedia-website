@@ -8,7 +8,7 @@ test('all owner-cleared media is shipped and listed: seven designs, two studio c
   for (const f of ['blush-gold', 'blush-roses', 'wedding', 'red-roses', 'pink-roses', 'fruit', 'minis', 'cut-blush']) assert.ok(existsSync(new URL(`atelier/img/${f}.webp`, dist)), f);
   for (const f of ['minis-loop.mp4', 'minis-poster.jpg', 'heorshe-loop.mp4', 'heorshe-poster.jpg']) assert.ok(existsSync(new URL(`atelier/video/${f}`, dist)), f);
   assert.equal((read('collections/index.html').match(/data-open=/g) ?? []).length, 7);
-  assert.match(read('index.html'), /brand\/badge-480\.webp/);
+  assert.match(read('index.html'), /brand\/badge-320\.webp/);
 });
 
 test('every Atelier page has one h1, a skip link, a labelled primary nav and no inline prototype copy', () => {
