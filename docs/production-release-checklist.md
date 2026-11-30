@@ -11,11 +11,11 @@ Nothing here has been run against production. Each step needs the owner's explic
 1. `node scripts/verify-clean.mjs` green (hermetic: no .env files) from the exact commit to release; record commit and test counts.
 2. Production Turnstile secret, `RATE_SECRET` (64 hex), `RESEND_API_KEY` set as Worker secrets on the production Worker (names only in logs; `wrangler secret put`).
 3. DONE 27 Nov 2026 (owner): production Access application for /admin and /admin/* (public site unrestricted); AUD in the gitignored production config. Still to verify live after the Worker is deployed, `ACCESS_AUD`/issuer/operators filled in the gitignored `wrangler.production.jsonc`. Verify: unauthenticated 302, forged JWT 401, non-operator 403 (use `scripts/staging-smoke.mjs` MODE=closed with BASE set).
-4. D1 production: Time Travel bookmark, then `wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc` (0001-0020). Verify tables with `/admin/api/health`.
+4. D1 production: Time Travel bookmark, then `wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc` (all pending migrations; the tracked sequence includes 0022_erasure_ledger.sql). Verify tables with `/admin/api/health`.
 5. Production site build: `PUBLIC_SITE_ENV=production`, real `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_ENQUIRY_FORM` stays off until launch.
 
 ## 2. First production deploy (closed)
-`LIVE_ENABLED=0`, `ADMIN_ENABLED=1`, `NOTIFICATIONS_ENABLED=0`, `RETENTION_DAYS` unset, cleanup switches 1. Deploy to `workers.dev` first, run smoke MODE=closed + PUBLISH, confirm 503 on public writes.
+`LIVE_ENABLED=0`, `ADMIN_ENABLED=1`, `NOTIFICATIONS_ENABLED=0`, `RETENTION_DAYS` unset, cleanup switches 1. Keep `workers_dev=false` and `preview_urls=false`; do not enable an alternate public host to smoke-test production. Verify the candidate on protected staging first. After separately authorized custom-domain attachment, run closed-mode production smoke tests and confirm 503 on public writes. Keep production unpublished until publication/indexing is explicitly authorized: the current production build is indexable by design, so use a protected preview for any earlier review.
 
 ## 3. Domain attachment and TLS
 1. Owner approves replacing the placeholder A/AAAA records (values saved).
@@ -26,7 +26,7 @@ Nothing here has been run against production. Each step needs the owner's explic
 6. Check live responses: `curl -sI https://cakeopedia.com/` for HSTS, nosniff, frame-ancestors, no X-Robots-Tag noindex; robots.txt and sitemap; `/health` shows intake false.
 
 ## 4. Launch (explicit owner authorisation only)
-Set `PUBLIC_ENQUIRY_FORM=on`, rebuild, `LIVE_ENABLED=1`; enable `NOTIFICATIONS_ENABLED=1` only after one synthetic owner-only delivery on production is confirmed in the inbox. Submit one synthetic enquiry end to end (Turnstile, picture, owner view, erase).
+Before opening public intake, complete commercial/legal and owner acceptance, including the draft privacy review and an explicit mailbox retention/deletion procedure for full enquiry emails. Verify the latest form, notification and authenticated picture link with synthetic data on protected staging. A real owner notification on production is a separate authorization: use a controlled synthetic-only test and verify the recipient, then return to closed configuration if public launch is not authorized. Only after release approval set `PUBLIC_ENQUIRY_FORM=on`, rebuild, enable `LIVE_ENABLED=1` and the approved notification capability. Submit one authorized synthetic enquiry end to end (Turnstile, picture, owner view, erase); confirm the mailbox copy is handled according to the approved deletion procedure. Never enable automatic customer email.
 
 ## 5. Rollback
 - Intake: `LIVE_ENABLED=0` + redeploy (owner area, catalogue and cleanup keep running).
