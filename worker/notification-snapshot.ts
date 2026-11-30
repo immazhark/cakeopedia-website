@@ -35,7 +35,15 @@ export function notificationSnapshot(config: Config, role: 'owner' | 'customer',
   if (role === 'customer' && contact.kind !== 'email') return { kind: 'skip', reason: 'non_email_contact' };
   const from = address(config.from);
   const to = [address(role === 'owner' ? config.owner : contact.value)];
-  if (role === 'owner' && detail) return { kind: 'send', payload: JSON.stringify({ from, to, ...ownerMessage(config, reference, contact, detail) }) };
+  if (role === 'owner' && detail) {
+    const { subject, text, html } = ownerMessage(config, reference, contact, detail);
+    const rich = JSON.stringify({ from, to, subject, text, html });
+    // Preserve every submitted field and the dashboard link even when HTML escaping
+    // or multibyte text would exceed the immutable snapshot/transport byte limit.
+    const payload = new TextEncoder().encode(rich).byteLength <= 16_384
+      ? rich : JSON.stringify({ from, to, subject, text });
+    return { kind: 'send', payload };
+  }
   const subject = role === 'owner' ? 'New Cakeopedia enquiry' : 'Your Cakeopedia enquiry';
   const text = role === 'owner'
     ? `A new enquiry has been received. Reference: ${reference}. Review it in the private owner dashboard.`
