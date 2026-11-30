@@ -19,4 +19,5 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('cka:saved', render);
 addEventListener('pageshow', render);
+addEventListener('storage', render);
 render();
