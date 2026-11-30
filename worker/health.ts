@@ -8,8 +8,8 @@ export const EXPECTED_TABLES = ['enquiries', 'enquiry_references', 'notification
 export interface Health {
   oldestPendingOutboxAgeMs: number | null;
   oldestQueuedCommunicationAgeMs: number | null;
-  failedCommunications: number;
-  pendingUploadSessions: number;
+  failedCommunications: number | null;
+  pendingUploadSessions: number | null;
   lastCatalogueRebuild: { version: number; status: string; attempts: number } | null;
   maintenance: { job: string; state: string; ageMs: number; failures: number; sinceOkMs: number | null }[];
   tablesPresent: number;
@@ -19,19 +19,18 @@ export interface Health {
 const age = (now: number, t: number | null | undefined) => (t == null ? null : Math.max(0, now - t));
 
 export async function collectHealth(db: AdminDb, now: number): Promise<Health> {
-  const one = async <T>(sql: string) => (await db.prepare(sql).first<T>()) ?? ({} as T);
-  const outbox = await one<{ t: number | null }>("SELECT MIN(next_attempt_at) AS t FROM notification_outbox WHERE state = 'pending'"); // outbox_due(state, next_attempt_at)
-  // shortcut: no index on communications(state); the table holds only owner-sent messages, add (state, created_at) if it grows large
-  const q = await one<{ t: number | null }>("SELECT MIN(created_at) AS t FROM communications WHERE state = 'queued'");
-  const failed = await one<{ n: number }>("SELECT COUNT(*) AS n FROM communications WHERE state = 'failed'");
-  const sessions = await one<{ n: number }>('SELECT COUNT(*) AS n FROM upload_sessions'); // purged daily, so small
-  const rebuild = await one<{ version: number; status: string; attempts: number } | undefined>('SELECT version, status, attempts FROM catalogue_rebuilds ORDER BY version DESC LIMIT 1');
-  const jobs = (await db.prepare('SELECT job, last_state AS state, last_run_at AS at, last_ok_at AS ok, failures FROM maintenance_runs ORDER BY job LIMIT 12').all<{ job: string; state: string; at: number; ok: number | null; failures: number }>()).results;
-  const names = (await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all<{ name: string }>()).results.map((r) => r.name);
-  const missingTables = EXPECTED_TABLES.filter((t) => !names.includes(t));
+  const names = (await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all<{ name: string }>()).results.map(r=>r.name);
+  const available=new Set(names), missingTables=EXPECTED_TABLES.filter(t=>!available.has(t));
+  const one = async <T>(table:string,sql:string):Promise<T|null> => available.has(table) ? await db.prepare(sql).first<T>() : null;
+  const outbox = await one<{t:number|null}>('notification_outbox',"SELECT MIN(next_attempt_at) AS t FROM notification_outbox WHERE state = 'pending'");
+  const q = await one<{t:number|null}>('communications',"SELECT MIN(created_at) AS t FROM communications WHERE state = 'queued'");
+  const failed = await one<{n:number}>('communications',"SELECT COUNT(*) AS n FROM communications WHERE state = 'failed'");
+  const sessions = await one<{n:number}>('upload_sessions','SELECT COUNT(*) AS n FROM upload_sessions');
+  const rebuild = await one<{version:number;status:string;attempts:number}>('catalogue_rebuilds','SELECT version, status, attempts FROM catalogue_rebuilds ORDER BY version DESC LIMIT 1');
+  const jobs = available.has('maintenance_runs') ? (await db.prepare('SELECT job, last_state AS state, last_run_at AS at, last_ok_at AS ok, failures FROM maintenance_runs ORDER BY job LIMIT 12').all<{job:string;state:string;at:number;ok:number|null;failures:number}>()).results : [];
   return {
-    oldestPendingOutboxAgeMs: age(now, outbox.t), oldestQueuedCommunicationAgeMs: age(now, q.t),
-    failedCommunications: Number(failed.n ?? 0), pendingUploadSessions: Number(sessions.n ?? 0),
+    oldestPendingOutboxAgeMs: age(now, outbox?.t), oldestQueuedCommunicationAgeMs: age(now, q?.t),
+    failedCommunications: failed === null ? null : Number(failed.n), pendingUploadSessions: sessions === null ? null : Number(sessions.n),
     lastCatalogueRebuild: rebuild?.version == null ? null : { version: rebuild.version, status: rebuild.status, attempts: rebuild.attempts },
     maintenance: jobs.map((j) => ({ job: j.job, state: j.state, ageMs: Math.max(0, now - j.at), failures: j.failures, sinceOkMs: j.ok == null ? null : Math.max(0, now - j.ok) })),
     tablesPresent: EXPECTED_TABLES.length - missingTables.length, missingTables,
@@ -44,14 +43,20 @@ export interface StorageReport { ok: boolean; bucketObjects: number; trackedRows
 /** Compares the private bucket with the uploads table. Keys are random object names, never customer data; at most 5 per category are returned.
  *  Bounded: 20 pages of 1000 objects and 50,000 rows; if either bound is hit the report throws rather than claiming a clean result. */
 export async function reconcileStorage(db: AdminDb, bucket: StorageBucket, maxPages = 20): Promise<StorageReport> {
-  const keys = new Set<string>();
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new Error('storage_listing_incomplete');
+  const keys = new Set<string>(), cursors = new Set<string>();
   let cursor: string | undefined;
   for (let page = 0; ; page++) {
     if (page >= maxPages) throw new Error('storage_listing_incomplete');
     const r = await bucket.list(cursor === undefined ? { limit: 1000 } : { limit: 1000, cursor });
-    for (const o of r.objects) keys.add(o.key);
-    if (!r.truncated || !r.cursor) break;
-    cursor = r.cursor;
+    if (!Array.isArray(r.objects) || r.objects.length > 1000 || typeof r.truncated !== 'boolean') throw new Error('storage_listing_incomplete');
+    for (const o of r.objects) {
+      if (!o || typeof o.key !== 'string' || !o.key || keys.has(o.key)) throw new Error('storage_listing_incomplete');
+      keys.add(o.key);
+    }
+    if (!r.truncated) break;
+    if (typeof r.cursor !== 'string' || !r.cursor || cursors.has(r.cursor)) throw new Error('storage_listing_incomplete');
+    cursor = r.cursor; cursors.add(cursor);
   }
   const { results } = await db.prepare('SELECT object_key AS k, deleted_at IS NOT NULL AS gone, ready_at IS NOT NULL AS ready FROM uploads LIMIT 50001').all<{ k: string; gone: number; ready: number }>();
   if (results.length > 50_000) throw new Error('storage_rows_incomplete');
