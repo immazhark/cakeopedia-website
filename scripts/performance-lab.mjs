@@ -1,0 +1,65 @@
+// Repeatable local browser lab, not Lighthouse, production traffic, or field CWV.
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+const origin = 'http://127.0.0.1:4322';
+const dir = 'performance-evidence';
+mkdirSync(dir,{recursive:true});
+const profile = { viewport:{width:390,height:844}, deviceScaleFactor:2, cpuSlowdown:4, latencyMs:150, downloadBytesPerSecond:200000, uploadBytesPerSecond:93750, samples:3, observationMs:6000 };
+const report = { commit:process.env.GITHUB_SHA??'local', mode:'built preview; cold browser cache; normal motion; CDP throttled Chrome; no external requests; fixed six-second observation after load; no interaction/INP claim; legacy photos may be absent', profile, browser:null, cases:[], complete:false };
+const median = values => [...values].sort((a,b)=>a-b)[Math.floor(values.length/2)];
+const browser=await chromium.launch({channel:'chrome'});
+report.browser=browser.version();
+try {
+  for(const path of ['/','/collections/','/studio/','/menu/','/enquiry/']){
+    const samples=[];
+    for(let sample=0;sample<profile.samples;sample++){
+      const context=await browser.newContext({viewport:profile.viewport,deviceScaleFactor:profile.deviceScaleFactor,isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'});
+      const page=await context.newPage();
+      const session=await context.newCDPSession(page);
+      const failed=[], media=[], errors=[];
+      page.on('pageerror',e=>errors.push(String(e)));
+      page.on('response',r=>{const url=new URL(r.url());if(url.origin===origin && r.status()>=400) failed.push({path:url.pathname,status:r.status()});});
+      page.on('request',r=>{const url=new URL(r.url());if(/\.mp4$/i.test(url.pathname))media.push(url.pathname);});
+      try{
+        await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+        await session.send('Network.enable');
+        await session.send('Network.setCacheDisabled',{cacheDisabled:true});
+        await session.send('Emulation.setCPUThrottlingRate',{rate:profile.cpuSlowdown});
+        await session.send('Network.emulateNetworkConditions',{offline:false,latency:profile.latencyMs,downloadThroughput:profile.downloadBytesPerSecond,uploadThroughput:profile.uploadBytesPerSecond,connectionType:'cellular4g'});
+        await page.addInitScript(()=>{
+          const m=window.lab={lcp:null,lcpElement:null,cls:0,longTaskMs:0,blockingMs:0};
+          let first=null,last=null,sum=0;
+          new PerformanceObserver(list=>{for(const e of list.getEntries()){m.lcp=e.startTime;m.lcpElement=e.element?.tagName??null;}}).observe({type:'largest-contentful-paint',buffered:true});
+          new PerformanceObserver(list=>{for(const e of list.getEntries()){if(e.hadRecentInput)continue;if(first===null||e.startTime-last>=1000||e.startTime-first>=5000){first=e.startTime;sum=0;}sum+=e.value;last=e.startTime;m.cls=Math.max(m.cls,sum);}}).observe({type:'layout-shift',buffered:true});
+          new PerformanceObserver(list=>{for(const e of list.getEntries()){m.longTaskMs+=e.duration;m.blockingMs+=Math.max(0,e.duration-50);}}).observe({type:'longtask',buffered:true});
+        });
+        const response=await page.goto(origin+path,{waitUntil:'load',timeout:45000});
+        assert.equal(response?.status(),200,path);
+        await page.waitForTimeout(profile.observationMs);
+        const metrics=await page.evaluate(()=>{
+          const entries=performance.getEntriesByType('resource');
+          const nav=performance.getEntriesByType('navigation')[0];
+          return {...window.lab, bytes:Math.round((nav?.transferSize??0)+entries.reduce((n,e)=>n+e.transferSize,0)), resources:entries.length, overflow:document.documentElement.scrollWidth-innerWidth, heroDecoded:document.querySelector('.c-stage img')?.naturalWidth??null, enquiryOpen:!!document.querySelector('#wiz-form'), elapsed:performance.now()};
+        });
+        const result={sample:sample+1,...metrics,failed,media,errors};
+        samples.push(result);
+        assert.ok(Number.isFinite(metrics.lcp)&&metrics.lcp>0,path+': observed LCP');
+        assert.equal(metrics.overflow,0,path+': no horizontal overflow');
+        assert.deepEqual(errors,[],path+': no uncaught errors');
+        assert.deepEqual(media,[],path+': no offscreen MP4 request');
+        assert.deepEqual(failed.filter(f=>!f.path.startsWith('/media/')),[],path+': no unexpected failed assets');
+        if(path==='/')assert.ok(metrics.heroDecoded>0,'hero decoded');
+        if(path==='/enquiry/')assert.equal(metrics.enquiryOpen,false,'closed preview; no intake');
+        console.log('SAMPLE '+path+' '+JSON.stringify(result));
+      } finally {await context.close();}
+    }
+    const summary=Object.fromEntries(['lcp','cls','blockingMs','bytes'].map(k=>[k,median(samples.map(s=>s[k]))]));
+    report.cases.push({path,samples,median:summary,completeMedia:samples.every(s=>s.failed.length===0)});
+    console.log('MEDIAN '+path+' '+JSON.stringify(summary));
+  }
+  report.complete=true;
+} finally {
+  await browser.close();
+  writeFileSync(dir+'/observations.json',JSON.stringify(report,null,2)+'\n');
+}
