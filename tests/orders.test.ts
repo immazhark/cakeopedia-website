@@ -34,7 +34,7 @@ const call = (path: string, method = 'GET', body?: object, jwt: string | null = 
 }), spy as unknown as InboxDb, cfg, () => 7000, inboxBucket, rebuildHook);
 // Fault injection: run a competing operation once, immediately before the first statement matching `match`.
 let race: { match: RegExp; run: () => Promise<unknown> } | null = null;
-const wrap = (st: any, sql: string): any => new Proxy(st, { get: (t, k) => k === 'bind' ? (...a: unknown[]) => wrap(t.bind(...a), sql) : k === 'sql' ? sql : k === 'run' ? async () => { await fire(sql); return t.run(); } : k === 'first' ? async () => { await fire(sql); return t.first(); } : Reflect.get(t, k) });
+const wrap = (st: any, sql: string): any => new Proxy(st, { get: (t, k) => k === 'bind' ? (...a: unknown[]) => wrap(t.bind(...a), sql) : k === 'sql' ? sql : k === 'run' ? async () => { await fire(sql); return t.run(); } : k === 'first' ? async () => { await fire(sql); return t.first(); } : k === 'all' ? async () => { await fire(sql); return t.all(); } : Reflect.get(t, k) });
 async function fire(sql: string) { const r = race; if (r && r.match.test(sql)) { race = null; await r.run(); } }
 const spy = { prepare: (sql: string) => wrap(db.prepare(sql), sql), batch: (s: any[]) => (async () => { for (const x of s) await fire(x.sql); return db.batch(s); })() };
 const json = async <T = Record<string, unknown>>(r: Response) => (await r.json()) as T;
@@ -369,14 +369,47 @@ test('retention erases old closed enquiries only; open, confirmed and recent one
   assert.deepEqual(await purgeExpiredEnquiries(spy as never, bucket, now, 90), { erased: 0, failed: 0 });
 });
 
-test('erase: an order confirmed after the status check is not erased (the whole batch aborts)', async () => {
-  const { id, ref } = await seedPersonal(); const deleted: string[] = [];
-  inboxBucket = { get: async () => null, delete: async (k) => { deleted.push(k); } };
-  race = { match: /DELETE FROM uploads WHERE enquiry_id/, run: () => call(url(id, 'status'), 'POST', { status: 'confirmed', expected: 'new' }) };
-  assert.deepEqual(await json(await call(url(id, 'erase'), 'POST', { confirmReference: ref })), { error: 'order_active' });
-  assert.equal(JSON.parse((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE id = ?').bind(id).first<{ p: string }>())!.p).name, 'Real Person'); // contact details intact
-  assert.equal((await db.prepare('SELECT count(*) AS n FROM uploads WHERE enquiry_id = ?').bind(id).first<{ n: number }>())!.n, 1); // batch rolled back
-  inboxBucket = undefined;
+test('erase: confirmation winning before picture tombstoning preserves both the contact and pictures', async () => {
+  const {id,ref}=await seedPersonal(), deleted:string[]=[];
+  inboxBucket={get:async()=>null,delete:async k=>{deleted.push(k);}};
+  try{
+    let confirmStatus=0;
+    race={match:/UPDATE uploads SET deleted_at/,run:async()=>{confirmStatus=(await call(url(id,'status'),'POST',{status:'confirmed',expected:'new'})).status;}};
+    assert.deepEqual(await json(await call(url(id,'erase'),'POST',{confirmReference:ref})),{error:'order_active'});
+    assert.equal(confirmStatus,200);
+    assert.deepEqual(deleted,[]);
+    assert.equal(await status(id),'confirmed');
+    const pic=await db.prepare('SELECT deleted_at AS d FROM uploads WHERE enquiry_id=?').bind(id).first<{d:number|null}>();
+    assert.deepEqual(pic,{d:null});
+    assert.match((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE id=?').bind(id).first<{p:string}>())!.p,/Real Person/);
+  }finally{race=null;inboxBucket=undefined;}
+});
+test('erase: a confirmation arriving after picture tombstoning cannot revive the order', async()=>{
+  const {id,ref,key}=await seedPersonal(), deleted:string[]=[];
+  let confirmStatus=0, conflict:unknown;
+  inboxBucket={get:async()=>null,delete:async k=>{
+    const result=await call(url(id,'status'),'POST',{status:'confirmed',expected:'new'});
+    confirmStatus=result.status;conflict=await json(result);deleted.push(k);
+  }};
+  try{
+    assert.equal((await call(url(id,'erase'),'POST',{confirmReference:ref})).status,200);
+    assert.equal(confirmStatus,409);assert.deepEqual(conflict,{error:'erasure_in_progress'});
+    assert.deepEqual(deleted,[key]);
+    assert.equal(await status(id),'closed');
+    assert.deepEqual(await json(await call(url(id,'status'),'POST',{status:'confirmed',expected:'closed'})),{error:'enquiry_erased'});
+    assert.equal(await status(id),'closed');
+  }finally{inboxBucket=undefined;}
+});
+test('retention: a closed enquiry reopened before the final erasure batch remains intact',async()=>{
+  const id=await seed();
+  await call(url(id,'status'),'POST',{status:'closed',expected:'new'});
+  race={match:/UPDATE enquiries AS e SET payload_hash = NULL/,run:()=>call(url(id,'status'),'POST',{status:'replied',expected:'closed'})};
+  try{
+    const report=await purgeExpiredEnquiries(spy as never,undefined,400*86400000,90);
+    assert.ok(report.failed>=1);
+    assert.equal(await status(id),'replied');
+    assert.match((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE id=?').bind(id).first<{p:string}>())!.p,/Synthetic Order/);
+  }finally{race=null;}
 });
 test('owner picture route does not serve a picture whose erasure has started', async () => {
   const { id, key } = await seedPersonal();
