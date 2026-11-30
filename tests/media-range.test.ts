@@ -40,3 +40,25 @@ test('production entry routes Atelier video ranges even while intake and admin r
   const denied = await entry.fetch(new Request('https://x.test/api/enquiries', { method: 'POST' }), { ASSETS: assets });
   assert.equal(denied.status, 503);
 });
+
+
+test('a resumed video uses partial bytes only with a matching strong If-Range validator',async()=>{
+  for(const [validator,etag,status] of [['"current"','"current"',206],['"old"','"current"',200],['W/"current"','"current"',200],['"current"','W/"current"',200],['"old"',null,200],['Sun, 06 Nov 1994 08:49:37 GMT','"current"',200]] as const){
+    const asset={fetch:async()=>new Response(data,{headers:{'Content-Type':'video/mp4',...(etag?{ETag:etag}:{})}})};
+    const r=await serveWithRanges(new Request('https://x.test/atelier/video/clip.mp4',{headers:{Range:'bytes=0-1','If-Range':validator}}),asset);
+    assert.equal(r.status,status,validator);
+    assert.equal((await r.arrayBuffer()).byteLength,status===206?2:100);
+    assert.equal(r.headers.get('Content-Range'),status===206?'bytes 0-1/100':null);
+  }
+});
+test('asset cache preconditions are forwarded without forwarding the range itself',async()=>{
+  const asset={fetch:async(r:Request)=>{
+    assert.equal(r.headers.get('If-None-Match'),'W/"current"');
+    assert.equal(r.headers.get('Range'),null);
+    assert.equal(r.headers.get('If-Range'),null);
+    return new Response(null,{status:304,headers:{ETag:'"current"'}});
+  }};
+  const r=await serveWithRanges(new Request('https://x.test/atelier/video/clip.mp4',{headers:{Range:'bytes=0-1','If-None-Match':'W/"current"','If-Range':'"current"'}}),asset);
+  assert.equal(r.status,304);
+  assert.equal((await r.arrayBuffer()).byteLength,0);
+});
