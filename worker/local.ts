@@ -2,6 +2,7 @@
 // Bot check and throttling are stubs here; real Turnstile and distributed limits are release gates.
 import { creationSlugs as creationIds } from './creation-slugs.ts';
 import { handleEnquiry } from './enquiries.ts';
+import { handlePublicCatalogue } from './catalogue.ts';
 import { EnquiryStore, type Database } from './store.ts';
 import type { AccessConfig, Jwk } from './auth.ts';
 import { handleInbox, type PrivateBucket } from './inbox.ts';
@@ -38,6 +39,7 @@ export default {
     const url = new URL(request.url);
     if (env.LOCAL_DEV !== '1' || !['localhost', '127.0.0.1'].includes(url.hostname)) return Response.json({ error: 'intake_not_enabled' }, { status: 503 });
     if (url.pathname.startsWith('/admin/api/')) return devAdmin(request, env);
+    if (url.pathname === '/api/catalogue') return handlePublicCatalogue(request, env.DB);
     const uploads = { db: env.DB, bucket: env.UPLOADS, origin, allowRequest, verifyBot: async (token: string) => token === 'XXXX.DUMMY.TOKEN.XXXX' };
     if (url.pathname === '/api/uploads') return handleUpload(request, uploads);
     if (url.pathname.startsWith('/api/uploads/')) return handleUploadDelete(request, url.pathname.slice('/api/uploads/'.length), uploads);
