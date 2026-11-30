@@ -218,6 +218,41 @@ try {
     finally { await c.close(); }
   }
 
+  // Gallery history and moodboard: all interactions remain local, no enquiry submission.
+  {
+    const c = await browser.newContext({ viewport: {width:390,height:844}, reducedMotion:'reduce' });
+    const p = await c.newPage();
+    try {
+      await p.goto(BASE + '/story/');
+      await p.goto(BASE + '/collections/#cake-blush-gold');
+      await p.locator('#detail[open]').waitFor();
+      await p.locator('#detail-next').click();
+      check(new URL(p.url()).hash === '#cake-blush-roses', 'deep-linked gallery can page through designs');
+      await p.locator('#detail-close').click();
+      await p.locator('#detail[open]').waitFor({state:'hidden'});
+      check(new URL(p.url()).pathname === '/collections/' && !new URL(p.url()).hash, 'closing a paged deep link stays on the collection');
+      if(new URL(p.url()).pathname !== '/collections/') await p.goto(BASE+'/collections/');
+      const card=p.locator('[data-open="blush-gold"]');
+      await card.focus();await p.keyboard.press('Enter');await p.locator('#detail[open]').waitFor();
+      await p.locator('#detail-next').click();
+      await p.keyboard.press('Escape');await p.locator('#detail[open]').waitFor({state:'hidden'});
+      check(await card.evaluate(e=>e===document.activeElement), 'normal gallery close restores opener focus');
+      await p.goForward();await p.locator('#detail[open]').waitFor();
+      check(await p.locator('#detail-title').textContent()==='Blush roses', 'forward restores the paged gallery state');
+      await p.goBack();await p.locator('#detail[open]').waitFor({state:'hidden'});
+      const saved=await c.newPage();
+      await saved.goto(BASE+'/saved/');
+      await p.bringToFront();
+      const heart=p.locator('[data-heart="blush-gold"]');
+      await heart.click();
+      await saved.locator('[data-card="blush-gold"]:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects a save from another tab'),()=>check(false,'moodboard reflects a save from another tab'));
+      await heart.click();
+      await saved.locator('#saved-empty:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects removal from another tab'),()=>check(false,'moodboard reflects removal from another tab'));
+      await saved.close();
+    } catch(e) {check(false,'gallery journey: '+e.message);}
+    finally {await c.close();}
+  }
+
   // 2. Owner journey at 390px: prices, enquiries and calendar.
   const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
