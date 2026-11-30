@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { handleEnquiry, type Dependencies } from '../worker/enquiries.ts';
+import { validate, fingerprint } from '../worker/contract.ts';
 import { EnquiryStore, type Database } from '../worker/store.ts';
 import entry from '../worker/index.ts';
 
@@ -141,4 +142,32 @@ test('contact routes, fulfilment, add-ons and budget validate and normalise', as
   await handleEnquiry(request(normal), deps());
   const stored = JSON.parse((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE submission_id = ?').bind(normal.submissionId).first<{ p: string }>())!.p);
   assert.deepEqual([stored.contact.value, stored.addons], ['5125550100', ['a', 'b']]);
+});
+
+
+test('public date validation uses Austin midnight and does not consume the bot token on a past date', async () => {
+  const body = input({ eventDate: '2028-02-29' });
+  const beforeMidnight = Date.parse('2028-03-01T05:59:59Z');
+  const afterMidnight = Date.parse('2028-03-01T06:00:00Z');
+  const denied = input({ eventDate: '2028-02-29' });
+  const first = await handleEnquiry(request(body), { ...deps(), now: () => beforeMidnight });
+  assert.equal(first.status, 201);
+  const rejected = await handleEnquiry(request(denied), { ...deps(), now: () => afterMidnight, verifyBot: async () => { throw Error('must not be consumed'); } });
+  assert.equal(rejected.status, 400);
+  assert.equal(await count('enquiries', denied.submissionId), 0);
+  const replay = await handleEnquiry(request(body), { ...deps(), now: () => afterMidnight, verifyBot: async () => { throw Error('must not be consumed twice'); } });
+  assert.equal(replay.status, 200);
+  assert.deepEqual(await replay.json(), await first.json());
+});
+
+test('an already saved legacy enquiry remains replayable after the public form requires more fields', async () => {
+  const body = input({ eventDate: null, dateUndecided: true, servings: null, flavour: null, theme: null });
+  const { enquiry } = validate(body, deps().creationIds);
+  const saved = await deps().store.save(enquiry, await fingerprint(enquiry));
+  const result = await handleEnquiry(request(body), { ...deps(), verifyBot: async () => { throw Error('must not be consumed twice'); } });
+  assert.equal(result.status, 200);
+  assert.equal((await result.json() as { reference: string }).reference, saved.receipt.reference);
+  const newBody = { ...body, submissionId: crypto.randomUUID() };
+  assert.equal((await handleEnquiry(request(newBody), deps())).status, 400);
+  assert.equal(await count('enquiries', newBody.submissionId), 0);
 });
