@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/couture.css';
 import Icon from '../components/Icon.astro';
 import { SITE, INSTAGRAM } from '../site';
+import { serializeJsonLd } from '../data/json-ld';
 import { bySlug, cover } from '../data/creations';
 import { businessEmail, ingredientStatements, ingredientScopeShort } from '../data/business';
 import { enquiryOpen } from '../data/flags';
@@ -53,9 +54,9 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
     <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
-    {indexable && bakery && [bakeryLd, orgLd, siteLd].map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '<')} />)}
-    {indexable && crumbs && <script type="application/ld+json" set:html={JSON.stringify(crumbs).replace(/</g, '<')} />}
-    {indexable && ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '<')} />)}
+    {indexable && bakery && [bakeryLd, orgLd, siteLd].map((item) => <script type="application/ld+json" set:html={serializeJsonLd(item)} />)}
+    {indexable && crumbs && <script type="application/ld+json" set:html={serializeJsonLd(crumbs)} />}
+    {indexable && ld.map((item) => <script type="application/ld+json" set:html={serializeJsonLd(item)} />)}
     <title>{title}</title>
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
