@@ -178,6 +178,45 @@ try {
     } finally { releaseUpload(); await c.close(); }
   }
 
+  // Studio media: use real approved tracked MP4 files. No simulated playback.
+  for (const policy of ['normal', 'reduced', 'save-data']) {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: policy === 'reduced' ? 'reduce' : 'no-preference' });
+    if (policy === 'save-data') await c.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } }));
+    const p = await c.newPage(), requests = [];
+    p.on('request', r => { if (/\/atelier\/video\/[^/]+\.mp4$/.test(new URL(r.url()).pathname)) requests.push(new URL(r.url()).pathname); });
+    try {
+      await p.goto(BASE + '/', { waitUntil: 'load' });
+      const video = p.locator('#studio-video'), play = p.locator('#studio-play');
+      await video.waitFor();
+      check(requests.length === 0 && await video.getAttribute('src') === null, 'studio ' + policy + ': no off-screen MP4 request or source');
+      await video.scrollIntoViewIfNeeded();
+      if (policy === 'normal') {
+        await p.waitForFunction(() => { const v = document.getElementById('studio-video'); return !v.paused && v.currentTime > 0; }, null, { timeout: 12000 });
+        check(requests.length > 0, 'studio normal: visible clip starts automatically');
+      } else {
+        await p.waitForTimeout(500);
+        check(requests.length === 0 && await video.evaluate(v => v.paused), 'studio ' + policy + ': no video transfer on scroll');
+        await play.click();
+        await p.waitForFunction(() => { const v = document.getElementById('studio-video'); return !v.paused && v.currentTime > 0; }, null, { timeout: 12000 });
+        check(requests.length > 0, 'studio ' + policy + ': explicit play works');
+      }
+      await play.click();
+      await p.waitForFunction(() => document.getElementById('studio-video').paused);
+      await p.evaluate(() => scrollTo(0,0));
+      await video.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(500);
+      check(await video.evaluate(v => v.paused), 'studio ' + policy + ': explicit pause survives re-entry');
+      const before = requests.length;
+      await p.locator('[data-clip="1"]').click();
+      await p.waitForTimeout(500);
+      check(await video.evaluate(v => v.paused) && requests.length === before && await video.getAttribute('src') === null, 'studio ' + policy + ': paused clip selection does not transfer video');
+      await play.click();
+      await p.waitForFunction(() => { const v = document.getElementById('studio-video'); return !v.paused && v.currentSrc.includes('heorshe-loop.mp4') && v.currentTime > 0; }, null, { timeout: 12000 });
+      check(await play.getAttribute('aria-label') === 'Pause video', 'studio ' + policy + ': selected clip plays with correct accessible control');
+    } catch (e) { check(false, 'studio ' + policy + ': ' + e.message); }
+    finally { await c.close(); }
+  }
+
   // 2. Owner journey at 390px: prices, enquiries and calendar.
   const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
