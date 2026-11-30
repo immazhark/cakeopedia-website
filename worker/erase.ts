@@ -7,7 +7,7 @@ import { CURRENT, out, readBounded, uuid, type AdminDb } from './admin-common.ts
 export interface EraseBucket { delete(key: string): Promise<void> }
 const ERASED_PAYLOAD = JSON.stringify({ name: 'Erased customer', contact: { kind: 'erased', value: '' }, erased: true });
 
-export type EraseResult = { ok: true; alreadyErased: boolean } | { ok: false; error: 'not_found' | 'confirmation_mismatch' | 'order_active' | 'erase_incomplete' };
+export type EraseResult = { ok: true; alreadyErased: boolean } | { ok: false; error: 'not_found' | 'confirmation_mismatch' | 'order_active' | 'status_changed' | 'erase_incomplete' };
 
 // `confirmReference` is checked only when given (the owner types it; the retention job has no one to ask).
 export async function eraseEnquiry(db: AdminDb, id: string, actor: string, t: number, bucket?: EraseBucket, confirmReference?: unknown, requireConfirm = true): Promise<EraseResult> {
@@ -15,15 +15,19 @@ export async function eraseEnquiry(db: AdminDb, id: string, actor: string, t: nu
   if (!row) return { ok: false, error: 'not_found' };
   if (requireConfirm && confirmReference !== row.ref) return { ok: false, error: 'confirmation_mismatch' };
   if (row.status === 'confirmed') return { ok: false, error: 'order_active' }; // the contact details are still needed to fulfil it: close it first
-  const { results: pics } = await db.prepare('UPDATE uploads SET deleted_at = COALESCE(deleted_at, ?) WHERE enquiry_id = ? RETURNING object_key AS key').bind(t, id).all<{ key: string }>();
+  if (!requireConfirm && row.status !== 'closed') return { ok: false, error: 'status_changed' }; // retention never erases a reopened enquiry
+  const eligible = requireConfirm ? `${CURRENT} <> 'confirmed'` : `${CURRENT} = 'closed'`;
+  // Atomically mark attached pictures only while the enquiry is eligible. Status mutations
+  // reciprocally reject tombstoned pictures, so neither operation can invalidate the other.
+  const { results: pics } = await db.prepare(`UPDATE uploads SET deleted_at = COALESCE(deleted_at, ?) WHERE enquiry_id = ? AND EXISTS (SELECT 1 FROM enquiries e WHERE e.id = uploads.enquiry_id AND ${eligible}) RETURNING object_key AS key`).bind(t, id).all<{ key: string }>();
   if (pics.length > 0) {
     if (!bucket) return { ok: false, error: 'erase_incomplete' };
     for (const p of pics) { try { await bucket.delete(p.key); } catch { return { ok: false, error: 'erase_incomplete' }; } }
   }
   const eid = crypto.randomUUID();
   try { await db.batch([
-    // Guard: if the order became confirmed after the status check above, this violates NOT NULL and aborts the whole batch, so a confirmed order's contact details are never wiped.
-    db.prepare("UPDATE enquiries AS e SET payload_hash = NULL WHERE e.id = ? AND " + CURRENT + " = 'confirmed'").bind(id),
+    // If eligibility changed before the tombstone (or there were no pictures), fail the entire transaction.
+    db.prepare(`UPDATE enquiries AS e SET payload_hash = NULL WHERE e.id = ? AND NOT (${eligible})`).bind(id),
     db.prepare('DELETE FROM uploads WHERE enquiry_id = ?').bind(id),
     db.prepare("UPDATE notification_snapshots SET kind = 'skip', payload = NULL WHERE event_id IN (SELECT id FROM notification_outbox WHERE enquiry_id = ?)").bind(id),
     db.prepare("UPDATE notification_outbox SET state = 'failed' WHERE enquiry_id = ? AND state <> 'sent'").bind(id),
@@ -37,6 +41,7 @@ export async function eraseEnquiry(db: AdminDb, id: string, actor: string, t: nu
   ]); } catch (err) {
     const now = await db.prepare(`SELECT ${CURRENT} AS status FROM enquiries e WHERE e.id = ?`).bind(id).first<{ status: string }>();
     if (now?.status === 'confirmed') return { ok: false, error: 'order_active' };
+    if (!requireConfirm && now?.status !== 'closed') return { ok: false, error: 'status_changed' };
     throw err;
   }
   return { ok: true, alreadyErased: row.erased === 1 };
@@ -58,7 +63,7 @@ export async function routeErase(request: Request, db: AdminDb, actor: string, n
   if (r.ok) return out(200, { erased: true, alreadyErased: r.alreadyErased });
   if (r.error === 'not_found') return out(404, { error: 'not_found' });
   if (r.error === 'confirmation_mismatch') return out(400, { error: 'confirmation_mismatch' });
-  if (r.error === 'order_active') return out(409, { error: 'order_active' });
+  if (r.error === 'order_active' || r.error === 'status_changed') return out(409, { error: r.error });
   return out(503, { error: 'erase_incomplete', retry: true });
 }
 

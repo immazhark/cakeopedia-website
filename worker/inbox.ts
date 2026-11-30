@@ -86,10 +86,15 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       // for confirmation, the quote and owner-recorded deposit still hold at that instant (never inferred from a payment).
       const eid = crypto.randomUUID();
       const ins = await db.prepare(`INSERT INTO enquiry_events (id, enquiry_id, status, created_at, actor, note)
-        SELECT ?1, e.id, ?2, ?3, ?4, ?5 FROM enquiries e WHERE e.id = ?6 AND ${CURRENT} = ?7 AND (?2 <> 'confirmed' OR (${CONFIRM_OK('e.id')}))`)
+        SELECT ?1, e.id, ?2, ?3, ?4, ?5 FROM enquiries e WHERE e.id = ?6 AND ${CURRENT} = ?7 AND json_extract(e.payload_json, '$.erased') IS NULL
+        AND NOT EXISTS (SELECT 1 FROM uploads u WHERE u.enquiry_id = e.id AND u.deleted_at IS NOT NULL)
+        AND (?2 <> 'confirmed' OR (${CONFIRM_OK('e.id')}))`)
         .bind(eid, b.status, now(), op.email, note, id, b.expected).run();
       if (!changed(ins)) {
-        const now2 = await db.prepare(`SELECT ${CURRENT} AS s FROM enquiries e WHERE e.id = ?`).bind(id).first<{ s: Status }>();
+        const now2 = await db.prepare(`SELECT ${CURRENT} AS s, json_extract(e.payload_json, '$.erased') AS erased,
+          EXISTS (SELECT 1 FROM uploads u WHERE u.enquiry_id=e.id AND u.deleted_at IS NOT NULL) AS erasing FROM enquiries e WHERE e.id = ?`).bind(id).first<{ s: Status; erased: number|null; erasing: number }>();
+        if (now2?.erased === 1) return out(409,{error:'enquiry_erased'});
+        if (now2?.erasing === 1) return out(409,{error:'erasure_in_progress'});
         if (now2?.s !== b.expected) return out(409, { error: 'status_changed', current: now2?.s });
         return out(409, { error: await confirmBlocker(db, id) ?? 'status_changed' });
       }

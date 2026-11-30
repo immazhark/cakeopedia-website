@@ -6,7 +6,7 @@ import type { AccessConfig } from '../worker/auth.ts';
 import { defaultCatalogue, parseCatalogue } from '../src/data/catalogue.ts';
 import { handlePublicCatalogue } from '../worker/catalogue.ts';
 import { handleInbox, type InboxDb } from '../worker/inbox.ts';
-import { purgeExpiredEnquiries, retentionDays } from '../worker/erase.ts';
+import { eraseEnquiry, purgeExpiredEnquiries, retentionDays } from '../worker/erase.ts';
 
 const ISS = 'https://synthetic.cloudflareaccess.invalid', AUD = 'a', ORIGIN = 'https://admin.example.invalid', OWNER = 'owner@example.invalid', NOW = 1_800_000_000;
 const b64u = (b: ArrayBuffer | string) => Buffer.from(typeof b === 'string' ? b : new Uint8Array(b)).toString('base64url');
@@ -405,8 +405,7 @@ test('retention: a closed enquiry reopened before the final erasure batch remain
   await call(url(id,'status'),'POST',{status:'closed',expected:'new'});
   race={match:/UPDATE enquiries AS e SET payload_hash = NULL/,run:()=>call(url(id,'status'),'POST',{status:'replied',expected:'closed'})};
   try{
-    const report=await purgeExpiredEnquiries(spy as never,undefined,400*86400000,90);
-    assert.ok(report.failed>=1);
+    assert.deepEqual(await eraseEnquiry(spy as never,id,'retention',400*86400000,undefined,undefined,false),{ok:false,error:'status_changed'});
     assert.equal(await status(id),'replied');
     assert.match((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE id=?').bind(id).first<{p:string}>())!.p,/Synthetic Order/);
   }finally{race=null;}
