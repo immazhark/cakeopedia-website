@@ -175,9 +175,14 @@ async function send() {
   if (!botToken) { ensureBot(); botMsg('Please complete the security check before sending.', !widget); $('bot4').scrollIntoView({ block: 'center' }); return; }
   const body = buildPayload(s, submissionId, photos.map((p) => p.id), botToken);
   submissionAttempted = true;
-  busy = true; syncPhotoControls(); setNextLabel(); $('btn-next').setAttribute('aria-disabled', 'true'); status.textContent = 'Sending…';
+  busy = true;
+  // Prevent edits to the submitted snapshot while its receipt is still uncertain.
+  // The live status and failure message are outside the disabled fieldset.
+  $<HTMLFieldSetElement>('wiz-controls').disabled = true;
+  form.setAttribute('aria-busy','true');
+  syncPhotoControls(); setNextLabel(); $('btn-next').setAttribute('aria-disabled', 'true'); status.textContent = 'Sending…';
   try {
-    const res = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
     if (res.ok) {
       const reference = (res.status === 200 || res.status === 201) ? receiptReference(await res.json().catch(() => null)) : null;
       if (!reference) {
@@ -200,7 +205,12 @@ async function send() {
   } catch {
     resetBot();
     failBox('We could not confirm that your enquiry arrived.', 'The connection dropped. Your details are still here. Please try again in a moment; sending twice is safe.');
-  } finally { busy = false; syncPhotoControls(); $('btn-next').removeAttribute('aria-disabled'); setNextLabel(); status.textContent = ''; }
+  } finally {
+    busy = false;
+    $<HTMLFieldSetElement>('wiz-controls').disabled = false;
+    form.removeAttribute('aria-busy');
+    syncPhotoControls(); $('btn-next').removeAttribute('aria-disabled'); setNextLabel(); status.textContent = '';
+  }
 }
 
 // ---------- events ----------
