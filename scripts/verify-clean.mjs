@@ -17,7 +17,7 @@ const lock = join(src, 'package-lock.json'), stamp = join(dest, 'node_modules', 
 if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== readFileSync(lock, 'utf8')) { run('npm ci', dest); copyFileSync(lock, stamp); }
 // Hermetic by design: gitignored .env files are never mirrored, so the default build is a closed, non-indexable preview and every
 // built-output test runs against exactly what CI sees. Builds meant for deployment use scripts/stage-env.mjs (below), never this pipeline.
-const cmds = process.argv.length > 2 ? [process.argv.slice(2).join(' ')] : ['npm run check', 'npm test', 'npm run build', 'node --test tests/build.test.mjs tests/production-output.test.mjs', 'node --test tests/seo-output.test.mjs'];
+const cmds = process.argv.length > 2 ? [process.argv.slice(2).join(' ')] : ['npm run verify'];
 for (const c of cmds) run(c, dest);
 // Deployable staging build, only after everything above passed: STAGING_BUILD=1 copies the gitignored staging env and Worker config into the mirror.
 if (process.env.STAGING_BUILD === '1') {
