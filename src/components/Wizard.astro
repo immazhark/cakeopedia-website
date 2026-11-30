@@ -16,7 +16,9 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
       <h1 id="eq-h">Tell us about your cake.</h1>
       <p class="c-lead">A few details are enough. We reply with availability and a personal quotation; sending this does not book your date.</p>
       <div id="sent-fail" tabindex="-1" role="alert"></div>
-      <form id="wiz-form" novalidate>
+      <p id="form-unavailable" class="c-hint" role="status">If the form is not available, please enable JavaScript or <a href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">message us on Instagram</a> instead. No enquiry has been sent.</p>
+      <form id="wiz-form" novalidate method="post">
+        <fieldset id="wiz-controls" disabled aria-label="Cake enquiry details">
         <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" aria-describedby="date-h" /><p class="c-hint" id="date-h">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>
         <div class="c-field"><label for="f-servings">Serving size</label><input class="c-fi" id="f-servings" type="number" inputmode="numeric" min="1" max="10000" step="1" required aria-describedby="serv-h" /><p class="c-hint" id="serv-h">Number of guests, or roughly how many servings.</p><div data-err="servings"></div></div>
         <div class="c-field"><label for="f-flavour">Flavour</label><select class="c-fi" id="f-flavour" required><option value="" selected disabled>Choose a flavour</option>{flavours.map((f) => <option value={f}>{f}</option>)}<option value="Not sure yet">Not sure yet</option></select><div data-err="flavour"></div></div>
@@ -35,6 +37,7 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
         <label class="c-chk"><input type="checkbox" id="f-ack" /><span>I understand this is an enquiry, not a booking, and I agree that Cakeopedia may use these details to reply to me. <a href="/privacy/" style="text-decoration:underline">Privacy</a></span></label><div data-err="ack"></div>
         <div class="c-bot" id="bot4"><div id="bot-w" role="group" aria-label="Security check"></div><div data-err="bot" role="alert"></div><button class="c-chip" type="button" id="bot-retry" hidden>Try the security check again</button></div>
         <div class="c-actions"><button class="c-btn c-gold" type="submit" id="btn-next">Send enquiry</button></div>
+        </fieldset>
       </form>
       <p class="c-sr" id="wiz-status" role="status" aria-live="polite"></p>
       <p class="c-hint" style="margin-top:14px">Prefer to chat first? <a class="c-link" href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">Message us on Instagram</a></p>

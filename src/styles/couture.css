@@ -391,3 +391,8 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx .c-field:has(#f-ph:focus-visible) #photo-add{outline:2px solid var(--forest);outline-offset:3px}
 .cx #photo-add[hidden],.cx #photo-cancel[hidden]{display:none}
 .cx #photo-add[aria-disabled=true],.cx .c-rm:disabled{cursor:not-allowed}
+
+/* Native disabled fieldset prevents incomplete/script-blocked forms collecting personal details. */
+#wiz-controls{border:0;margin:0;padding:0;min-inline-size:0}
+#form-unavailable{margin-top:16px}
+#form-unavailable[hidden]{display:none}

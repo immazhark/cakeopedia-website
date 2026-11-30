@@ -245,4 +245,7 @@ async function refreshFlavours() {
     else apply();
   } catch { /* Offline, unavailable, or invalid: the approved static choices remain usable. */ }
 }
+// Enable input only after validation, security, upload and submit handlers are attached.
+$<HTMLFieldSetElement>('wiz-controls').disabled = false;
+$('form-unavailable').hidden = true;
 void refreshFlavours();
