@@ -1,6 +1,17 @@
-# Operations runbook (draft, nothing here has been run against production)
+# Operations runbook (closed deployments; launch gated)
 
-Status: written from the code, not from a live system. No provider account was inspected (Wrangler is not logged in on the development machine) and nothing is deployed. Every step marked **UNVERIFIED** must be exercised once, with its result recorded in docs/handoff.md, before live intake. Secrets are never written in this repository; this file names them only.
+**Current status — 30 November 2026:** The staging and closed production Workers exist. Read-only provider checks have confirmed their configuration, not application runtime or authenticated access. Production custom-domain attachment, publication, live intake and notifications remain separately gated. Earlier statements below describing the initial local foundation are historical; use [production release checklist](production-release-checklist.md), [backup operations](backup-operations.md) and the latest dated [handoff](handoff.md) for current authority and evidence. Never repeat a provisioning or migration operation solely because a historical entry says it is pending. Secrets and private resource identifiers must not be copied into this public repository.
+
+| Provider observation, 30 Nov (read-only) | Result |
+|---|---|
+| D1 bindings | Present and distinct in staging and production |
+| R2 upload bindings | Present and distinct; both managed r2.dev domains disabled, no custom domains attached |
+| Access configuration | Distinct audiences, same issuer; separate applications and two email allow rules per environment from preceding inspection |
+| Worker capability variables | Both LIVE_ENABLED=0, NOTIFICATIONS_ENABLED=0, ADMIN_ENABLED=1 |
+| Cleanup | Both RATE_CLEANUP_ENABLED=1, UPLOAD_CLEANUP_ENABLED=1; RETENTION_DAYS absent |
+| Schedules | Exactly one five-minute cron per Worker |
+
+These are provider configuration observations, not proof that JWT denial, storage reconciliation, cleanup execution, remote migrations or backup recovery work. The protected smoke test remains pending. See the release checklist for current version IDs and DNS gates.
 
 ## 1. Launch gate (all must stay true until the owner authorises launch)
 
@@ -15,21 +26,21 @@ Status: written from the code, not from a live system. No provider account was i
 |---|---|---|
 | Static site | Astro build, served by Workers Static Assets (docs/service-register.md; hosting setup itself not verified) | astro.config.mjs, `npm run build` |
 | Worker | enquiry intake, uploads, owner API, scheduled jobs | worker/index.ts, worker/live.ts |
-| D1 | enquiries, quotes, payments, uploads, catalogue | migrations/0001 to 0018 |
+| D1 | enquiries, quotes, payments, uploads, catalogue, maintenance and erasure ledger | tracked migrations (including 0022) |
 | R2 | private pictures, never public | binding `UPLOADS` |
 | Cloudflare Access | owner login (JWT checked in the Worker, issuer pinned) | worker/auth.ts |
 | Turnstile | bot check on submit and on the first upload | worker/turnstile.ts |
-| Resend | owner and customer notifications | worker/notification-sender.ts, worker/notification-scheduler.ts |
+| Resend | Owner notification and explicitly owner-triggered manual email; no automatic customer email at intake | worker/notification-sender.ts, worker/notification-scheduler.ts, worker/communications.ts |
 
-`wrangler.local.jsonc` (local emulator, test data) is the only working config. `wrangler.production.example.jsonc` is a template with placeholder IDs and no secrets (closed by default, only `/api/*`, `/admin/api/*` and `/health` run the Worker first, one 5-minute cron). A dry-run deploy of it validated and bundled offline (215 static files, six bindings); a test keeps it in step with the settings the Worker reads. Copying it to `wrangler.jsonc` with real resource IDs needs account access and is a precondition for the steps below. Note `/admin/` pages are static assets, so only the Cloudflare Access policy on `/admin/*` protects them; the Worker protects `/admin/api/*`.
+`wrangler.local.jsonc` is the emulator config. The tracked production template has placeholder IDs; the actual staging and production configs are gitignored operator files. Worker-first routes include `/api/*`, `/admin/api/*`, `/health`, `/media/video/*` and `/atelier/video/*`. Reconcile existing private configs against the release checklist rather than recreating resources. Static `/admin/` pages rely on the Cloudflare Access application; the Worker independently authorizes `/admin/api/*`.
 
 ## 3. Before first live use (UNVERIFIED unless marked)
 
-1. Cloudflare Access application covers `/admin/*` and `/admin/api/*`; the policy lists only the owner; `ACCESS_AUD` and `ACCESS_ISSUER` match it. Check: an unauthenticated request to `/admin/api/enquiries` is refused, a wrong-audience token is refused.
+1. Cloudflare Access application covers `/admin/*` and `/admin/api/*`; the policy permits only approved operators; `ACCESS_AUD` and `ACCESS_ISSUER` match it. Check: an unauthenticated request to `/admin/api/enquiries` is refused, a wrong-audience token is refused.
 2. Turnstile widget hostnames list the production domain only; `TURNSTILE_SECRET` is the rotated secret.
-3. R2 bucket has no public access and no custom domain. Check: an object URL returns 403/404 without Worker mediation.
+3. R2 bucket configuration checked 30 Nov: managed public domains disabled and no custom domains in either environment. Actual object access denial and authenticated storage reconciliation remain runtime checks.
 4. D1: apply migrations in order (`wrangler d1 migrations apply`), then confirm `ready_at` (0015), catalogue tables (0016) `upload_sessions` (0017) and its `client` column (0018) exist.
-5. Schedule: one cron trigger on the Worker. With the three switches on, each run sends due notifications, clears rate windows and purges orphaned uploads and expired upload sessions. Confirm one run in logs.
+5. Schedule: one five-minute cron per Worker verified 30 Nov. Cleanup switches are on; notifications remain off. Confirm successful maintenance execution via protected health/logs, without enabling notifications.
 6. Resend: sending domain verified; send one test message to the owner before enabling `NOTIFICATIONS_ENABLED`.
 7. Spending: confirm plan limits and that no billing is attached (AGENTS.md: no purchases without authority).
 8. Edge rate limiting: add a Cloudflare rate-limiting rule on `/api/*` (the Worker limits per client and has an attempts cap, but a volumetric flood is best stopped before it reaches the Worker). UNVERIFIED.
@@ -37,11 +48,11 @@ Status: written from the code, not from a live system. No provider account was i
 
 ## 4. Release
 
-1. Pull request green: `verify` (type check, 193+ tests, build, built-output tests) and `browser` (Chrome: layout, keyboard, axe, owner journey) jobs. Merge only on the owner's instruction.
-2. Build with `PUBLIC_SITE_ENV=production` (indexable, canonical URLs, sitemap, no concept routes).
-3. Apply new migrations **before** deploying the Worker that needs them. Migrations are additive; never edit an applied one.
-4. Deploy Worker, then site. Smoke test: home, `/menu/`, `/faq/`, `/robots.txt`, `/sitemap.xml`, owner login, one test enquiry (then erase it from the owner view).
-5. Record commit, time, migrations applied and results in docs/handoff.md.
+1. Verify all applicable CI jobs on the exact PR head; merge only under existing repository integration authority. CI is not publication permission.
+2. Use the protected staging candidate first. Run `node scripts/staging-smoke.mjs` (default closed mode) from an approved operator browser, plus strict original-media and physical-device review. Positive staging tests and mail tests require their separate explicit opt-ins. No customer-facing write is a prerequisite for closed-mode acceptance.
+3. Before any separately approved deployment, record exact Git revision, build environment, artifact identity and prior Worker version; run local release preflight on that same artifact. Apply only pending migrations before the Worker that requires them; never edit an applied migration or repeat a deployment merely to obtain evidence.
+4. Follow [production release checklist](production-release-checklist.md) for closed production, DNS, TLS, publication and indexing. The production build is indexable by design, so do not attach it publicly before publication approval. Do not submit a live enquiry or enable mail until separately authorized. Run closed-mode checks only after approved domain attachment.
+5. Record deployed version, commit, time, migration results and runtime evidence in the handoff; no credentials or customer data in the record.
 
 ## 5. Rollback
 
@@ -67,12 +78,13 @@ Status: written from the code, not from a live system. No provider account was i
 - **Record a payment:** only after seeing the Zelle payment arrive; the system never infers receipt.
 - **Balance due:** shown on the order as 48 hours before pickup or delivery, Chicago time; later quotes show the rush message.
 
-## 8. Known gaps
+## 8. Current known gaps (30 November 2026)
 
-- No production Wrangler config, no provider verification, no scheduled off-account backup (the encrypted export tool exists), no monitoring or alerting; the retention job is built but off until the owner sets a period.
-- Upload challenge not yet exercised against real Turnstile.
-- No automatic customer email: the owner decided (26 Nov 2026) that the unverified customer address is never emailed at intake; only the owner notification is queued. The customer sender code remains for a future owner-triggered message.
-- Business email contact@cakeopedia.com is approved but not provisioned, and is not published.
+- Protected staging runtime, full original-media, physical-device and owner visual acceptance remain outstanding. Production version-to-Git identity and domain attachment remain unverified.
+- Real Turnstile and authorized positive staging journey require separate execution; both intake and notifications remain off.
+- Production backup, restore and scheduling remain gated; [backup operations](backup-operations.md) records the newer completed synthetic staging drill, actual retention procedure and remaining steps. Do not follow superseded 35-day deletion estimates in historical notes below; the normal configured backup lifecycle documented there is about 70 days.
+- No automatic customer email at intake. The explicit owner-triggered manual message feature is implemented; sending remains gated.
+- The public contact address is approved and Cloudflare Email Routing exists; end-to-end delivery and sender behavior must be checked under their applicable authorization.
 
 ## Off-account backup destination: recommendation (needs owner approval; nothing is sent anywhere until approved)
 - Recommended: a free Backblaze B2 bucket (S3-compatible, 10 GB free; confirm current plan before relying on it) in an account the owner controls, separate from Cloudflare, so one account compromise or lock-out cannot take both the data and its backups.
