@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { checkOrigin } from '../scripts/check-media-origin.mjs';
+import { mediaAuditTarget, mediaAuditHeaders } from '../scripts/media-audit-target.mjs';
 
 test('origin check passes good files and reports 404, wrong type, redirect and empty body', async () => {
   const routes = {
@@ -44,4 +45,49 @@ test('media origin gate detects videos whose HEAD passes but partial-content del
     assert.ok(f.some(x => x.includes('wrong.mp4')));
     assert.ok(!f.some(x => x.includes('good.mp4')));
   } finally { await new Promise(ok => srv.close(ok)); }
+});
+
+async function withServer(fn) {
+  const requests = [];
+  const srv = createServer((q, r) => { requests.push({path:q.url, token:q.headers['cf-access-client-secret']}); r.writeHead(200, {'content-type':'image/webp','content-length':'12'}); r.end(); });
+  await new Promise(ok => srv.listen(0,'127.0.0.1',ok));
+  try { await fn(`http://127.0.0.1:${srv.address().port}`,requests); }
+  finally { await new Promise(ok => srv.close(ok)); }
+}
+test('Access headers never reach an unapproved local target', async () => {
+  await withServer(async (base,requests) => {
+    await assert.rejects(checkOrigin(base,['/media/img/cake.webp'],{'CF-Access-Client-Id':'synthetic-id','CF-Access-Client-Secret':'synthetic-secret'}),/credentials.*staging/i);
+    assert.equal(requests.length,0);
+  });
+});
+test('absolute, protocol-relative and traversal media paths abort before any request', async () => {
+  await withServer(async (base,requests) => {
+    for (const bad of [base+'/media/img/cake.webp',base.replace('http:','')+'/media/img/cake.webp','/media/../brand/cake.webp','/media/img/cake.webp?x=1']) {
+      await assert.rejects(checkOrigin(base,['/media/img/good.webp',bad]),/unsafe media path/i);
+    }
+    assert.equal(requests.length,0);
+  });
+});
+test('ordinary local media audit still works', async () => {
+  await withServer(async (base,requests) => {
+    assert.deepEqual(await checkOrigin(base,['/media/img/cake.webp']),[]);
+    assert.equal(requests.length,1);
+    assert.equal(requests[0].token,undefined);
+  });
+});
+test('approved target policy and paired credentials fail closed without disclosing inputs', () => {
+  const staging = 'https://cakeopedia-staging.mazharkhan-it.workers.dev';
+  const path = '/atelier/img/cake-480.webp';
+  assert.deepEqual(mediaAuditTarget(staging,[path],true),{origin:staging,paths:[path]});
+  assert.equal(mediaAuditTarget('https://cakeopedia.com',[path]).origin,'https://cakeopedia.com');
+  for (const base of ['https://cakeopedia.com.evil.invalid','https://evil.invalid','http://cakeopedia.com',staging+'/admin',staging+'?x=private-marker','https://user:private-marker@cakeopedia.com']) {
+    assert.throws(()=>mediaAuditTarget(base,[path]),e=>!e.message.includes('private-marker'));
+  }
+  assert.throws(()=>mediaAuditTarget('https://cakeopedia.com',[path],true),/credentials.*staging/i);
+  assert.throws(()=>mediaAuditTarget(staging,[]),/No media references/);
+  assert.throws(()=>mediaAuditTarget(staging,['/media/%2e%2e/brand/cake.webp']),/unsafe media path/i);
+  assert.deepEqual(mediaAuditHeaders({}),{});
+  assert.throws(()=>mediaAuditHeaders({CF_ACCESS_CLIENT_ID:'synthetic-id'}),/Both Access/);
+  assert.throws(()=>mediaAuditHeaders({CF_ACCESS_CLIENT_SECRET:'synthetic-secret'}),/Both Access/);
+  assert.deepEqual(mediaAuditHeaders({CF_ACCESS_CLIENT_ID:'synthetic-id',CF_ACCESS_CLIENT_SECRET:'synthetic-secret'}),{'CF-Access-Client-Id':'synthetic-id','CF-Access-Client-Secret':'synthetic-secret'});
 });
