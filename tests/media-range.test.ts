@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { serveWithRanges } from '../worker/media-range.ts';
+import entry from '../worker/index.ts';
 
 const data = Uint8Array.from({ length: 100 }, (_, i) => i);
 let seen: Request | undefined;
@@ -27,4 +28,15 @@ test('unsatisfiable ranges are 416; malformed or multi ranges fall back to the w
 test('a missing asset passes through untouched', async () => {
   const r = await serveWithRanges(new Request('https://x.test/media/video/none.mp4'), { fetch: async () => new Response('nope', { status: 404 }) });
   assert.equal(r.status, 404);
+});
+
+test('production entry routes Atelier video ranges even while intake and admin remain closed', async () => {
+  for (const path of ['/media/video/a.mp4', '/atelier/video/minis-loop.mp4', '/atelier/video/heorshe-loop.mp4']) {
+    const result = await entry.fetch(new Request('https://x.test' + path, { headers: { Range: 'bytes=0-1' } }), { ASSETS: assets });
+    assert.equal(result.status, 206, path);
+    assert.equal(result.headers.get('Content-Range'), 'bytes 0-1/100', path);
+    assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [0, 1], path);
+  }
+  const denied = await entry.fetch(new Request('https://x.test/api/enquiries', { method: 'POST' }), { ASSETS: assets });
+  assert.equal(denied.status, 503);
 });

@@ -1,5 +1,6 @@
 // Verifies media availability on a running origin (local static server, staging or production): HEAD every
 // legacy, Atelier and brand media URL the built HTML/CSS references; each must answer 200 with the right content-type and a non-zero length.
+// MP4 clips additionally must serve an exact two-byte GET range; a HEAD alone cannot establish Safari playback support.
 // Usage: BASE=https://example.com node scripts/check-media-origin.mjs   (reads references from ./dist, or DIST=<dir>)
 // A redirect (for example to a login page) is a failure, not followed. For a site behind Cloudflare Access, set
 // CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (a service token) so requests can pass.
@@ -19,6 +20,18 @@ export async function checkOrigin(base, urls, headers = {}) {
         if (r.status !== 200) failures.push(`${u}: HTTP ${r.status}${r.status >= 300 && r.status < 400 ? ' redirect (login page or wrong path?)' : ''}`);
         else if (type !== want) failures.push(`${u}: content-type ${type || 'none'}, expected ${want}`);
         else if (len !== null && Number(len) === 0) failures.push(`${u}: empty body`);
+        else if (want === 'video/mp4') {
+          const probe = await fetch(new URL(u, base), { method: 'GET', redirect: 'manual', headers: { ...headers, Range: 'bytes=0-1', 'Accept-Encoding': 'identity' }, signal: AbortSignal.timeout(15000) });
+          const contentRange = /^bytes 0-1\/([1-9]\d*)$/.exec(probe.headers.get('content-range') ?? '');
+          const total = Number(contentRange?.[1]);
+          const correct = probe.status === 206 && Number.isSafeInteger(total) && total >= 2 &&
+            (len === null || Number(len) === total) && probe.headers.get('accept-ranges') === 'bytes' &&
+            probe.headers.get('content-length') === '2' && (probe.headers.get('content-type') ?? '').split(';')[0].trim() === want;
+          if (!correct) {
+            await probe.body?.cancel().catch(() => undefined);
+            failures.push(`${u}: invalid video byte-range response (HTTP ${probe.status})`);
+          } else if ((await probe.arrayBuffer()).byteLength !== 2) failures.push(`${u}: video range body is not two bytes`);
+        }
       } catch (e) { failures.push(`${u}: ${e.cause?.code ?? e.message}`); }
     }
   }));

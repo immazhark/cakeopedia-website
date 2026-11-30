@@ -17,7 +17,7 @@ function run({ config = {}, output = 'closed', robots = 'production' }: { config
       NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
     d1_databases: [{ binding: 'DB', database_id: 'synthetic-prod' }],
     r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }],
-    assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] },
+    assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'] },
     ...config,
   };
   try {
@@ -67,4 +67,10 @@ test('wrong D1 or R2 binding names and absent Worker API routing are rejected', 
     const r = run({ config });
     assert.equal(r.status, 1, r.stdout + r.stderr);
   }
+});
+
+test('a candidate with only the legacy video route cannot pass Atelier video release preflight', () => {
+  const r = run({ config: { assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] } } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL.*video|FAIL.*Worker routes/i);
 });

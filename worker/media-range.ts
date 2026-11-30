@@ -1,5 +1,5 @@
 // Static assets on Workers answer Range requests with the whole file and no Accept-Ranges header. iOS Safari will not play an MP4 without
-// byte-range support, so /media/video/* is served through this helper: single-range 206 responses, 416 for unsatisfiable ranges.
+// byte-range support, so legacy and Atelier video routes are served through this helper: single-range 206 responses, 416 for unsatisfiable ranges.
 // shortcut: reads the whole clip into memory (check-media caps clips at 1.5 MB); switch to streaming slices if clips ever grow past a few MB.
 export interface AssetFetcher { fetch(request: Request): Promise<Response> }
 
