@@ -51,3 +51,21 @@ test('owner enquiry email (29 Nov 2026): details in the body, escaped HTML, dash
   const noLink = notificationSnapshot(config, 'owner', reference, email, detail);
   assert.ok(noLink.kind === 'send' && !JSON.parse(noLink.payload).text.includes('http'));
 });
+
+
+test('maximum-length owner enquiry details fit the immutable snapshot and transport byte limits without losing text', () => {
+  for (const notes of ['"'.repeat(2000), '&'.repeat(2000), '界'.repeat(2000)]) {
+    const detail = { id: '0f0c1c52-8f3e-4a7e-9f5b-0d2d6e8e6a11', createdAt: Date.UTC(2026, 11, 1, 18), pictures: 3,
+      payload: { name: '界'.repeat(100), eventDate: '2027-01-15', servings: 10000, flavour: '界'.repeat(100), theme: '界'.repeat(300), notes } };
+    const result = notificationSnapshot({ ...config, site: 'https://cakeopedia.com' }, 'owner', reference, email, detail);
+    assert.equal(result.kind, 'send');
+    if (result.kind !== 'send') return;
+    assert.ok(new TextEncoder().encode(result.payload).byteLength <= 16384, 'snapshot and transport cap');
+    const p = JSON.parse(result.payload);
+    assert.ok(p.text.includes(notes), 'all customer comments retained');
+    assert.ok(p.text.includes(detail.payload.theme), 'all theme text retained');
+    assert.ok(p.text.includes('/admin/#enquiry=' + detail.id));
+    assert.deepEqual(p.to, [config.owner]);
+    assert.ok(!('attachments' in p));
+  }
+});
