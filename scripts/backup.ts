@@ -15,7 +15,7 @@ import { REQUIRED_TABLES, checkRestore, decryptBackup, encryptBackup } from './b
 
 const [command, a, b] = process.argv.slice(2);
 // the passphrase comes from the Windows-DPAPI store (node scripts/backup-passphrase.ts set); BACKUP_PASSPHRASE is still honoured but discouraged (environment variables are visible to the account)
-const passphrase = process.env.BACKUP_PASSPHRASE ?? ((command === 'upload' || command === 'download') ? '' : (readPassphrase() ?? ''));
+const passphrase = process.env.BACKUP_PASSPHRASE ?? (command === 'download' ? '' : (readPassphrase() ?? ''));
 const fail = (m: string): never => { console.error(m); process.exit(1); };
 const needKey = () => { if (passphrase.length === 0) fail('No backup passphrase: run node scripts/backup-passphrase.ts set (or set BACKUP_PASSPHRASE, at least 20 characters).'); };
 
@@ -44,7 +44,10 @@ if (command === 'export' && a) {
   console.log('Restore check passed: every required table is present and the integrity check is ok.');
 } else if (command === 'upload' && a && b) {
   const raw = readFileSync(a);
-  if (a.endsWith('.sql') || /INSERT INTO|CREATE TABLE|PRAGMA/i.test(raw.subarray(0, 4096).toString('latin1'))) fail('Refusing to upload plain SQL: it contains customer data. Upload the encrypted .ckbak file.');
+  // Authenticate the full AES-GCM envelope before loading credentials or making a request.
+  needKey();
+  try { if (a.endsWith('.sql')) throw new Error('plain extension'); const plain = decryptBackup(raw, passphrase); plain.fill(0); }
+  catch { fail('Refusing to upload: encrypted backup authentication failed.'); }
   // credentials: the environment (BACKUP_S3_*) if set, otherwise the writer key file saved by scripts/b2-keys.ts
   const t = process.env.BACKUP_S3_ENDPOINT ? { endpoint: process.env.BACKUP_S3_ENDPOINT, region: process.env.BACKUP_S3_REGION ?? fail('Set BACKUP_S3_REGION.'), bucket: process.env.BACKUP_S3_BUCKET ?? fail('Set BACKUP_S3_BUCKET.'), accessKeyId: process.env.BACKUP_S3_KEY_ID ?? fail('Set BACKUP_S3_KEY_ID.'), secretAccessKey: process.env.BACKUP_S3_SECRET ?? fail('Set BACKUP_S3_SECRET.'), prefix: '' } : loadCreds(credsPath('writer'));
   if (t.prefix && !b.startsWith(t.prefix)) fail('Object key must start with ' + t.prefix);

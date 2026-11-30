@@ -62,3 +62,6 @@ Every restore must go through this before the restored data is used:
 4. node scripts/reapply-erasures.ts --dump restore.sql --ledger erasure-ledger.txt --out restore-reerased.sql . It appends idempotent anonymising statements (same effect as the owner Erase action; payments, amounts and dates are kept), loads the result into a scratch database, and refuses to write unless every ledger enquiry present in the backup comes out erased and the integrity check passes.
 5. Import restore-reerased.sql (never restore.sql) into the new database. Restore customer pictures only for uploads rows that remain in that database: erased enquiries lose their upload rows, so their pictures are not restored.
 6. Delete restore.sql, restore-reerased.sql, db.ckbak, the ledger files and the reader key file (node scripts/b2-reader-import.ts --remove).
+
+
+Backup upload security: the CLI authenticates the complete AES-GCM envelope with the existing passphrase before loading the writer credentials or making a request. A renamed plaintext file, forged magic header, damaged ciphertext or wrong passphrase fails closed. All signed backup requests require an HTTPS endpoint without embedded credentials, query or fragment. No plaintext or passphrase is uploaded.

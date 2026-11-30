@@ -23,12 +23,19 @@ export function signV4(i: SignInput): Record<string, string> {
 }
 
 export interface UploadTarget { endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string }
+/** Credentials and signed payloads must never use an ambiguous or non-TLS endpoint. */
+export function requireHttpsEndpoint(endpoint: string): string {
+  let url: URL;
+  try { url = new URL(endpoint); } catch { throw new Error('A valid HTTPS endpoint is required.'); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.href.includes('?') || url.href.includes('#')) throw new Error('A plain HTTPS endpoint without embedded credentials, query or fragment is required.');
+  return url.href.replace(/\/$/, '');
+}
 const amz = (now: number) => new Date(now).toISOString().replace(/[-:]|\.\d{3}/g, '');
 
 /** PUT one object (path-style URL). Throws on any non-2xx so a scheduler can never mistake a failed upload for a backup. Never logs the body or keys. */
 export async function putObject(t: UploadTarget, key: string, body: Uint8Array, now: number, fetchImpl: typeof fetch = fetch): Promise<{ etag: string | null }> {
   if (!/^[A-Za-z0-9._\/-]{1,200}$/.test(key) || key.includes('..')) throw new Error('Unsafe object key.');
-  const url = `${t.endpoint.replace(/\/$/, '')}/${t.bucket}/${key}`;
+  const url = `${requireHttpsEndpoint(t.endpoint)}/${t.bucket}/${key}`;
   const headers = signV4({ method: 'PUT', url, headers: { 'content-type': 'application/octet-stream' }, payloadSha256: sha256(body), region: t.region, accessKeyId: t.accessKeyId, secretAccessKey: t.secretAccessKey, amzDate: amz(now) });
   const res = await fetchImpl(url, { method: 'PUT', headers, body: new Blob([body as BlobPart]), redirect: 'manual', signal: AbortSignal.timeout(120_000) });
   if (res.status < 200 || res.status >= 300) throw new Error(`Backup upload failed with HTTP ${res.status}.`);
