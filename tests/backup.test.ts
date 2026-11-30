@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -71,4 +71,25 @@ test('a failed synthetic export cannot leave a plaintext dump or an encrypted su
     assert.deepEqual(readdirSync(scratch),[],'plain temporary export removed');
     assert.ok(!readdirSync(dir).includes('invalid.ckbak'));
   } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('reapply refuses to overwrite either the source dump or an existing recovery candidate',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'cake-recovery-output-'));
+  try{
+    const dump=join(dir,'original.sql'), ledger=join(dir,'ledger.txt'), out=join(dir,'restored.sql');
+    const sql="CREATE TABLE enquiries(public_reference TEXT,payload_json TEXT);";
+    writeFileSync(dump,sql);writeFileSync(ledger,'# no synthetic erasures\n');writeFileSync(out,'existing candidate');
+    const cli=fileURLToPath(new URL('../scripts/reapply-erasures.ts',import.meta.url));
+    for(const destination of [dump,out]){
+      const result=spawnSync(process.execPath,[cli,'--dump',dump,'--ledger',ledger,'--out',destination],{encoding:'utf8',timeout:15000});
+      assert.equal(result.status,1);
+    }
+    assert.equal(readFileSync(dump,'utf8'),sql);
+    assert.equal(readFileSync(out,'utf8'),'existing candidate');
+    const fresh=join(dir,'fresh.sql');
+    const result=spawnSync(process.execPath,[cli,'--dump',dump,'--ledger',ledger,'--out',fresh],{encoding:'utf8',timeout:15000});
+    assert.equal(result.status,0,result.stdout+result.stderr);
+    assert.match(readFileSync(fresh,'utf8'),/Erasures re-applied/);
+  }finally{rmSync(dir,{recursive:true,force:true});}
 });
