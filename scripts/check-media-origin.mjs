@@ -1,5 +1,5 @@
 // Verifies media availability on a running origin (local static server, staging or production): HEAD every
-// /media/ URL the built pages reference; each must answer 200 with the right content-type and a non-zero length.
+// legacy, Atelier and brand media URL the built HTML/CSS references; each must answer 200 with the right content-type and a non-zero length.
 // Usage: BASE=https://example.com node scripts/check-media-origin.mjs   (reads references from ./dist, or DIST=<dir>)
 // A redirect (for example to a login page) is a failure, not followed. For a site behind Cloudflare Access, set
 // CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (a service token) so requests can pass.

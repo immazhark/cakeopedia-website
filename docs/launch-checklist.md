@@ -18,6 +18,7 @@ The owner decision register (`owner-confirmations.md`) is canonical; the 29 Nove
 3. Provider values only the owner can hold: production Turnstile and Resend secrets, `wrangler login` on the backup PC, Bitwarden recovery items (done), optional healthcheck account.
 
 ## 3. Release steps (summary; commands in `production-release-checklist.md`)
+Before any authorized deployment, run `npm run check:release` against the exact closed production build with approved media present. This combines production preflight and the local media gate, including legacy, Atelier, brand and CSS assets. CI uses synthetic data and does not certify the complete private media inventory.
 Preflight (`node scripts/prod-preflight.mjs dist`) -> secrets -> migrations (Time Travel bookmark first) -> closed production deploy -> Access probe -> domain + TLS/HSTS -> first backup + restore drill -> schedule -> owner acceptance -> open form and intake -> one live synthetic enquiry -> notifications on -> Search Console/Bing.
 
 ## 4. Deferred (approved later-phase or optional; not launch scope)
