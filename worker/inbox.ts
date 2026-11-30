@@ -18,7 +18,10 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
   if (!op.ok) return op.response;
   const url = new URL(request.url);
   try {
-    if (url.pathname === '/admin/api/health' && request.method === 'GET') return out(200, await collectHealth(db, now())); // counts and ages only
+    if (url.pathname === '/admin/api/health' && request.method === 'GET') {
+      const report = await collectHealth(db, now());
+      return out(report.missingTables.length ? 503 : 200, report); // counts and ages only; missing schema is not healthy
+    }
     if (url.pathname === '/admin/api/health/storage' && request.method === 'GET') { // bucket vs uploads table; counts and random object keys only
       const listable = bucket as unknown as Partial<StorageBucket> | undefined;
       if (!listable?.list) return out(503, { error: 'storage_not_listable' });
