@@ -11,7 +11,7 @@ const median = values => [...values].sort((a,b)=>a-b)[Math.floor(values.length/2
 const browser=await chromium.launch({channel:'chrome'});
 report.browser=browser.version();
 try {
-  for(const path of ['/','/collections/','/studio/','/menu/','/enquiry/']){
+  for(const path of ['/','/collections/','/menu/','/enquiry/']){
     const samples=[];
     for(let sample=0;sample<profile.samples;sample++){
       const context=await browser.newContext({viewport:profile.viewport,deviceScaleFactor:profile.deviceScaleFactor,isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'});
@@ -47,8 +47,7 @@ try {
         assert.ok(Number.isFinite(metrics.lcp)&&metrics.lcp>0,path+': observed LCP');
         assert.equal(metrics.overflow,0,path+': no horizontal overflow');
         assert.deepEqual(errors,[],path+': no uncaught errors');
-        if(path!=='/studio/') assert.deepEqual(media,[],path+': no offscreen MP4 request');
-        else assert.ok(media.every(p=>p==='/atelier/video/minis-loop.mp4'),path+': only the visible first clip may load');
+        assert.deepEqual(media,[],path+': no offscreen MP4 request');
         assert.deepEqual(failed.filter(f=>!f.path.startsWith('/media/')),[],path+': no unexpected failed assets');
         if(path==='/'){assert.ok(metrics.heroDecoded>0,'hero decoded');assert.deepEqual(heroRequests,['/atelier/img/cut-blush-448.webp'],'one matching mobile hero preload, no duplicate original');}
         if(path==='/enquiry/')assert.equal(metrics.enquiryOpen,false,'closed preview; no intake');

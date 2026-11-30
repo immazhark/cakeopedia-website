@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import InspirationCategories from '../components/InspirationCategories.astro';
-import Studio from '../components/Studio.astro';
 import Steps from '../components/Steps.astro';
 import Detail from '../components/Detail.astro';
 import { ingredientStatements, ingredientScopeShort } from '../data/business';
@@ -24,9 +23,9 @@ const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-hei
           <img src="/atelier/img/cut-blush.webp" srcset={heroSet} sizes={heroSizes} width="574" height="900" fetchpriority="high" decoding="async" alt="Two-tier blush cake with gold leaf and decorative flowers on a gold board" />
         </div>
         <div class="c-htxt">
-          <h1 id="h1">A cake designed <span class="c-script">for you.</span></h1>
+          <h1 id="h1">A cake for <span class="c-script">every occasion.</span></h1>
           <p class="c-sub">Custom cakes, baked at home in Austin.</p>
-          <div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Design your cake</a><a class="c-link" href="/collections/">Explore collections</a></div>
+          <div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Start an enquiry</a><a class="c-link" href="/collections/">Explore collections</a></div>
         </div>
       </div>
     </section>
@@ -36,8 +35,6 @@ const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-hei
       <InspirationCategories />
       <div class="c-more"><a class="c-btn c-line" href="/collections/">View all designs</a></div>
     </div></section>
-
-    <section class="c-chap c-atelier" aria-label="Studio"><div class="c-wrap"><Studio /></div></section>
 
     <section class="c-chap c-beige" aria-labelledby="mb1"><div class="c-wrap c-mb">
       <div class="c-stack reveal"><h2 class="c-hsec" id="mb1">Your favourites. Your inspiration.</h2><p class="c-lead">Save the designs you love, then use them as the starting point for your own cake. Favourites stay on this device.</p><div style="padding-top:12px"><a class="c-btn c-line" href="/saved/">Open your moodboard</a></div></div>
@@ -54,7 +51,7 @@ const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-hei
       <div class="reveal"><div class="c-faq" style="margin-top:0">{ingredientStatements.map((t) => <div><h3>{t}</h3></div>)}<div><h3>Baked at home in Austin.</h3></div></div><p class="c-hint-s">{ingredientScopeShort}</p></div>
     </div></section>
 
-    <section class="c-chap c-dark c-closing" aria-labelledby="cl1"><div class="c-wrap reveal"><h2 class="c-hsec" id="cl1">Let’s talk about your cake.</h2><div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Design your cake</a><a class="c-link" href={INSTAGRAM_URL} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a></div></div></section>
+    <section class="c-chap c-dark c-closing" aria-labelledby="cl1"><div class="c-wrap reveal"><h2 class="c-hsec" id="cl1">Let’s talk about your cake.</h2><div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Start an enquiry</a><a class="c-link" href={INSTAGRAM_URL} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a></div></div></section>
   </div>
   <Detail />
 </Base>

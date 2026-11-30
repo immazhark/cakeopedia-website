@@ -71,7 +71,7 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
   check(small.length === 0, `R4 form targets >= 44px ${small.join(' ')}`);
   await c.close();
 }
-for (const path of ['/', '/collections/', '/saved/', '/studio/', '/how-it-works/', '/enquiry/', '/enquiry-received/']) {
+for (const path of ['/', '/collections/', '/saved/', '/how-it-works/', '/enquiry/', '/enquiry-received/']) {
   const c = await ctxFor(390, 844), p = await c.newPage(); await p.goto(BASE + path); await p.waitForTimeout(1200);
   await p.addScriptTag({ path: axePath });
   const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => `${x.id}(${x.nodes.length})`));

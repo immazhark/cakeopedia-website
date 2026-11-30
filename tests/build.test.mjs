@@ -10,8 +10,7 @@ test('home is a non-indexable preview with accessible structure, no form and no 
   assert.match(html, /href="#main"/);
   assert.match(html, /id="main"/);
   assert.match(html, /<h1/);
-  assert.match(html, /<video[^>]*\bmuted\b[^>]*\bloop\b/);
-  assert.doesNotMatch(html, /<video[^>]*\bautoplay\b/);
+  assert.doesNotMatch(html, /<video/);
   assert.doesNotMatch(html, /<form|application\/ld\+json/);
   const robots = await read('robots.txt');
   assert.match(robots, /Disallow: \//);
@@ -77,4 +76,26 @@ test('menu concept is non-indexable and contains no fabricated prices or product
   assert.match(html, /Menu in preparation/);
   assert.doesNotMatch(html, /\$\d|<form/);
   assert.doesNotMatch(await read('index.html'), /href="\/concepts\/menu-guide/);
+});
+
+test('30 Nov owner amendments: menu order, price/serving rows, no rejected copy, Studio gone, renamed labels', async () => {
+  const text = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const menu = text(await read('menu/index.html'));
+  const order = ['Flavours', 'Starting prices by size and servings', 'Add-ons', 'Celebration Cakes', 'Cupcakes', 'Brownies'].map((h) => menu.indexOf(h, menu.indexOf('Baked from scratch')));
+  assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), 'section order');
+  for (const row of ['6 inches From $135 Serves 20 people', '7 inches From $145 Serves 25 people', '8 inches From $170 Serves 32 people', '9 inches From $210 Serves 38 people', '10 inches From $250 Serves 45 people', 'Artificial flowers $15', 'Acrylic topper Subject to size and availability. $20']) assert.ok(menu.includes(row), row);
+  assert.ok(menu.indexOf('Rasmalai Cake') > menu.indexOf('Coffee Chocolate Cake') && menu.includes('Extra charges for Rasmalai cake.'));
+  assert.doesNotMatch(menu, /In short|being confirmed for the current season|Choose a flavour, tell us/i);
+  assert.match(await read('menu/index.html'), /href="\/size-guide\/"/);
+  const size = text(await read('size-guide/index.html')), care = text(await read('cake-care/index.html'));
+  assert.match(size, /Serving size guide/); assert.doesNotMatch(size, /In short/i);
+  assert.match(care, /Cake care instructions/); assert.doesNotMatch(care, /In short|From our kitchen|A few simple habits/i);
+  for (const p of ['index', 'menu/index', 'how-it-works/index', 'size-guide/index', 'enquiry/index']) {
+    const h = await read(`${p}.html`);
+    assert.doesNotMatch(h, /Studio|How it works|Share your idea/, p);
+    assert.match(h, /c-tabbar[\s\S]*Home[\s\S]*Collections[\s\S]*Enquiry[\s\S]*Saved/, p);
+  }
+  assert.match(await read('how-it-works/index.html'), /Tell us your requirements/);
+  await assert.rejects(read('studio/index.html')); // route removed; _redirects sends /studio/ home
+  assert.match(await read('_redirects'), /\/studio\/ \/ 301/);
 });

@@ -48,3 +48,5 @@ Shared context is consolidated in [shared decisions](shared-context-and-decision
 
 Owner decisions made 26 November 2026: keep closed enquiries until the owner erases them (automatic retention stays off); no automatic customer email at intake; AI crawler policy confirmed (allow search and AI-retrieval, refuse training). Owner decisions still needed: cupcake price and minimum, delivery area and fees, allergen and storage matrix, final policy wording and legal review, logo, media permissions, business email provisioning, review of the new hero.
 
+
+- 2026-11-30: owner feedback change set (nav, Studio removal, Menu and Pricing, size guide art, cake care, hero, mobile type) on branch feat/owner-feedback-2026-11-30; not yet merged.

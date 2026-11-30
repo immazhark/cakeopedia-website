@@ -2,18 +2,28 @@
 import { label, type Config } from '../data/serving';
 interface Props { config: Config }
 const { config } = Astro.props;
-// Proportional to diameter (one inch = 12 units); every tier drawn at one height so tiers read as stacked cakes, not layers.
-const u = 12, h = 30, gap = 3, w = Math.max(...config.tiersIn) * u + 8;
+// Round cakes: scale is one inch = u px, so the 6 to 10 inch widths differ truthfully. Every custom tier is drawn 5.5 inches tall
+// (owner: about 5–6 inches). Four thin arcs inside each tier are its four sponge layers; a tier is the whole stacked cylinder.
+// Custom cakes only: Celebration Cakes have a different height and are not drawn here.
+const u = 10, h = 5.5 * u, pad = 3;
 const tiers = [...config.tiersIn].reverse(); // top tier first
-const total = tiers.length * h + (tiers.length - 1) * gap + 10;
+const ry = (d: number) => d * u * 0.14;
+const w = Math.max(...config.tiersIn) * u + 2 * pad;
+const top0 = pad + ry(tiers[0]!);
+const total = top0 + tiers.length * h + ry(tiers.at(-1)!) + pad;
 const fills = ['var(--brand-butter)', 'var(--surface-beige)', 'var(--brand-sage)'];
+const draw = tiers.map((d, i) => {
+  const rx = (d * u) / 2, e = ry(d), cx = w / 2, t = top0 + i * h, b = t + h; // t: centre of the top ellipse, b: centre of the base
+  const layers = [1, 2, 3].map((k) => { const y = t + (h * k) / 4; return `M${cx - rx} ${y}A${rx} ${e} 0 0 0 ${cx + rx} ${y}`; });
+  return { rx, e, cx, t, b, body: `M${cx - rx} ${t}V${b}A${rx} ${e} 0 0 0 ${cx + rx} ${b}V${t}Z`, layers, fill: fills[(tiers.length - 1 - i) % 3]! };
+}).reverse(); // paint the base tier first so upper tiers sit on it
 ---
-<svg viewBox={`0 0 ${w} ${total}`} width={w} height={total} role="img" aria-label={`${label(config)}: ${config.tiersIn.length === 1 ? 'one tier' : config.tiersIn.length + ' stacked tiers'}`} class="tier">
-  {tiers.map((d, i) => {
-    const tw = d * u, y = 4 + i * (h + gap);
-    return <rect x={(w - tw) / 2} y={y} width={tw} height={h} rx="4" fill={fills[(tiers.length - 1 - i) % 3]} stroke="var(--chocolate, #665447)" stroke-width="1.5" />;
-  })}
-  <line x1="2" x2={w - 2} y1={total - 3} y2={total - 3} stroke="var(--chocolate, #665447)" stroke-width="2" stroke-linecap="round" />
+<svg viewBox={`0 0 ${w} ${total}`} width={w} height={total} role="img" aria-label={`${label(config)}: ${config.tiersIn.length === 1 ? 'one tier' : config.tiersIn.length + ' stacked tiers'}, each about 5 to 6 inches tall`} class="tier">
+  {draw.map((c) => <g stroke="var(--ink-chocolate)" stroke-linejoin="round">
+    <path d={c.body} fill={c.fill} stroke-width="1.5" />
+    {c.layers.map((d) => <path d={d} fill="none" stroke-width=".8" opacity=".55" />)}
+    <ellipse cx={c.cx} cy={c.t} rx={c.rx} ry={c.e} fill="var(--surface-cream)" stroke-width="1.5" />
+  </g>)}
 </svg>
 <style>
   .tier { display: block; max-width: 100%; height: auto; }

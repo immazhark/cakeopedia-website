@@ -2,11 +2,9 @@
 import Base from '../layouts/Base.astro';
 import { careSteps } from '../data/business';
 ---
-<Base title="Cake care: carrying, storing and cutting · Cakeopedia Austin" description="How to carry, transport, refrigerate, cut and freeze your Cakeopedia Austin cake, so it looks and tastes its best on the day." current="/cake-care/">
+<Base title="Cake care instructions · Cakeopedia Austin" description="How to carry, transport, refrigerate, cut and freeze your Cakeopedia Austin cake, so it looks and tastes its best on the day." current="/cake-care/">
   <div class="wrap page-head prose">
-    <h1>From our kitchen to your table</h1>
-    <p class="answer" style="margin-top:var(--space-3)"><strong>In short:</strong> Carry the box from underneath, keep it flat in an air-conditioned car, refrigerate as instructed, keep it out of sun and heat, and remove non-edible decorations before cutting. Storage times are confirmed with your order.</p>
-    <p class="lede" style="margin-top:var(--space-3)">A few simple habits keep a tall, hand-finished cake looking and tasting its best.</p>
+    <h1>Cake care instructions</h1>
     <ol class="care">
       {careSteps.map((s) => <li id={s.id}><h2>{s.title}</h2><p>{s.text}</p></li>)}
     </ol>

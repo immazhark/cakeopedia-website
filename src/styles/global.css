@@ -222,25 +222,26 @@ main :where(p a, li a, .note a):hover { text-decoration-color: currentColor; }
 .answer strong { display: block; margin-bottom: .35rem; font: 700 .75rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--butter-deep); }
 .answer + .lede { margin-top: var(--space-3) !important; font-size: var(--step-0); }
 .page-head { position: relative; padding-block: var(--space-5) var(--space-4); }
-.page-head h1 { max-width: 16ch; font-size: clamp(2.5rem, 1.5rem + 4.8vw, 5rem); }
+.page-head h1 { max-width: 16ch; font-size: clamp(1.85rem, 1.2rem + 4.2vw, 5rem); }
 .page-head .note { margin-top: var(--space-3); }
 
 /* menu: ledger, numbered sections */
 main { counter-reset: sec; flex: 1 0 auto; }
-main .menu-sec { counter-increment: sec; padding-block: clamp(3rem, 7vw, 5.5rem); }
-main .menu-intro::before { content: counter(sec, decimal-leading-zero); display: block; font: italic 340 var(--step-3)/1 var(--font-display); color: var(--butter-deep); margin-bottom: var(--space-1); }
-main .price-line strong { font-variant-numeric: tabular-nums; font-size: clamp(2.4rem, 2rem + 2vw, 3.6rem); color: var(--sage-deep); }
+main .menu-sec { counter-increment: sec; padding-block: clamp(1.5rem, 4vw, 3.5rem); }
+main .menu-intro::before { content: counter(sec, decimal-leading-zero); display: block; font: italic 340 var(--step-1)/1 var(--font-display); color: var(--butter-deep); margin-bottom: .25rem; }
+main .price-line strong { font-variant-numeric: tabular-nums; font: 400 var(--step-1)/1.2 var(--font-display); color: var(--sage-deep); }
 main .menu-body h3 { font: 700 .78rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--butter-deep); margin: var(--space-4) 0 var(--space-2); padding-bottom: .7rem; border-bottom: 2px solid var(--brand-butter); }
 main .menu-body > h3:first-child { margin-top: 0; }
-main .sizes th, main .sizes td { padding: .8rem .75rem .8rem 0; font-variant-numeric: tabular-nums; }
+main .sizes th, main .sizes td { padding: .6rem .5rem .6rem 0; font-variant-numeric: tabular-nums; }
 main .sizes thead th { font: 600 .75rem/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
-main .sizes tbody th { font: 400 var(--step-1)/1.2 var(--font-display); color: var(--heading); }
+main .sizes tbody th { font: 400 var(--step-0)/1.2 var(--font-display); color: var(--heading); }
+main .sizes td:nth-child(2) { font: 400 var(--step-1)/1.2 var(--font-display); color: var(--sage-deep); white-space: nowrap; }
 main .sizes tbody tr { transition: background var(--dur-1) var(--ease); }
 main .sizes tbody tr:hover { background: var(--sage-tint); }
-main .flavours li { position: relative; padding: 1rem 0 1rem 1.6rem; }
-main .flavours li::before { content: '\2726'; position: absolute; left: 0; top: 1.05rem; color: var(--brand-butter); font-size: .8rem; }
+main .flavours li { position: relative; padding: .7rem 0 .7rem 1.4rem; }
+main .flavours li::before { content: '\2726'; position: absolute; left: 0; top: .8rem; color: var(--brand-butter); font-size: .8rem; }
 main .flavours li strong { font: 420 var(--step-1)/1.2 var(--font-display); color: var(--heading); }
-main .plain li { align-items: baseline; padding-block: .8rem; }
+main .plain li { align-items: baseline; padding-block: .6rem; }
 main .plain li strong { font: 400 var(--step-1)/1 var(--font-display); color: var(--sage-deep); white-space: nowrap; }
 main .pair { border-radius: var(--radius-m); box-shadow: var(--shadow-soft); border: 1px solid var(--border-soft);}
 main .pair .price-line strong { font-size: clamp(2.2rem, 2rem + 1.5vw, 3.2rem); }

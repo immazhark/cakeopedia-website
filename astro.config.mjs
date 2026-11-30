@@ -44,5 +44,5 @@ const csp = {
   directives: ["default-src 'self'", `frame-src ${turnstile}`, `connect-src 'self' ${turnstile}`, "img-src 'self' blob: data:", "object-src 'none'", "base-uri 'self'", "form-action 'self'"],
 };
 // The two retired inspiration categories keep working: real 301s from the generated _redirects file (Cloudflare static assets).
-const redirects = { '/collections/celebration': '/collections/custom-theme/', '/collections/minis': '/collections/custom-theme/' };
+const redirects = { '/studio': '/', '/collections/celebration': '/collections/custom-theme/', '/collections/minis': '/collections/custom-theme/' };
 export default defineConfig({ output: 'static', security: { csp }, devToolbar: { enabled: false }, integrations: [envOutput], vite: { server: { proxy: { '/api': 'http://127.0.0.1:8787', '/admin/api': 'http://127.0.0.1:8787' } } } });
