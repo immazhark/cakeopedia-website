@@ -70,3 +70,28 @@ test('maintenance outcomes: failures are counted and visible, a success resets t
   } finally { console.error = real; }
   assert.deepEqual(logs, ['{"evt":"maintenance_failed","job":"upload_cleanup"}', '{"evt":"maintenance_failed","job":"upload_cleanup"}']);
 });
+
+
+test('health reports a genuinely absent communications table without querying it or reporting zero failures',async()=>{
+  const local = new Miniflare({modules:true,script:'export default { fetch() {return new Response("test")} }',compatibilityDate:'2026-07-30',d1Databases:['DB']});
+  try{
+    const fresh=await local.getD1Database('DB');
+    const report=await collectHealth(fresh as unknown as AdminDb,1000);
+    assert.equal(report.tablesPresent,0);
+    assert.equal(report.missingTables.length,19);
+    assert.equal(report.failedCommunications,null);
+    assert.equal(report.pendingUploadSessions,null);
+    assert.equal(report.oldestPendingOutboxAgeMs,null);
+    assert.deepEqual(report.maintenance,[]);
+  }finally{await local.dispose();}
+});
+test('storage reconciliation refuses incomplete, repeated or contradictory bucket pagination',async()=>{
+  const {reconcileStorage}=await import('../worker/health.ts');
+  const d=db as unknown as AdminDb;
+  for(const result of [
+    {objects:[],truncated:true},
+    {objects:[],truncated:true,cursor:''},
+    {objects:[{key:'ok'},{key:'ok'}],truncated:false},
+    {objects:[{key:'ok'}],truncated:true,cursor:'same'},
+  ])await assert.rejects(reconcileStorage(d,{list:async()=>result}),/storage_listing_incomplete/);
+});
