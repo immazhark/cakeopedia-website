@@ -19,7 +19,7 @@ test('credential files are validated and https-only', () => {
   const good = { endpoint: 'https://s3.example.invalid', region: 'r', bucket: 'b', accessKeyId: 'k', secretAccessKey: 's', prefix: 'backups/' };
   writeFileSync(join(d, 'ok.json'), JSON.stringify(good)); assert.equal(loadCreds(join(d, 'ok.json')).bucket, 'b');
   writeFileSync(join(d, 'bad.json'), JSON.stringify({ ...good, secretAccessKey: '' })); assert.throws(() => loadCreds(join(d, 'bad.json')), /secretAccessKey/);
-  writeFileSync(join(d, 'http.json'), JSON.stringify({ ...good, endpoint: 'http://x' })); assert.throws(() => loadCreds(join(d, 'http.json')), /https/);
+  writeFileSync(join(d, 'http.json'), JSON.stringify({ ...good, endpoint: 'http://x' })); assert.throws(() => loadCreds(join(d, 'http.json')), /HTTPS endpoint/i);
   assert.throws(() => loadCreds(join(d, 'none.json')), /missing or unreadable/);
 });
 

@@ -65,3 +65,6 @@ Every restore must go through this before the restored data is used:
 
 
 The restore checker requires every current application table. Older pre-migration dumps are historical recovery inputs, not complete current-schema release proofs; restore and reconcile them in isolation before use. Database capacity projection is not total B2 usage (pictures, ledger, repeated versions are additional); provider usage remains the authoritative cap.
+
+
+Backup upload security: the CLI authenticates the complete AES-GCM envelope with the existing passphrase before loading the writer credentials or making a request. A renamed plaintext file, forged magic header, damaged ciphertext or wrong passphrase fails closed. All signed backup requests require an HTTPS endpoint without embedded credentials, query or fragment. No plaintext or passphrase is uploaded.
