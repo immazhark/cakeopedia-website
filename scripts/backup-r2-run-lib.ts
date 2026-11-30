@@ -5,13 +5,33 @@ export const SAFE_KEY = /^[A-Za-z0-9._/-]{1,200}$/;
 export const isSafeKey = (k: unknown): k is string => typeof k === 'string' && SAFE_KEY.test(k) && !k.includes('..') && !k.startsWith('/');
 
 /** `wrangler d1 execute --json` prints a JSON array of result sets; anything before the first "[" (banners) is ignored. */
-export function parseRows(stdout: string): UploadRow[] {
+export function parseRows(stdout: string, strict = false): UploadRow[] {
   const start = stdout.indexOf('[');
   if (start < 0) throw new Error('No JSON in the D1 output.');
-  const sets = JSON.parse(stdout.slice(start)) as { results?: { k?: unknown; b?: unknown }[] }[];
+  const sets = JSON.parse(stdout.slice(start)) as { success?: boolean; results?: { k?: unknown; b?: unknown }[] }[];
+  if (!Array.isArray(sets) || sets[0]?.success === false) throw new Error('D1 query did not succeed.');
   const rows = sets[0]?.results;
   if (!Array.isArray(rows)) throw new Error('Unexpected D1 output shape.');
-  return rows.filter((r): r is UploadRow => isSafeKey(r.k) && typeof r.b === 'number' && Number.isSafeInteger(r.b) && r.b > 0);
+  const valid = rows.filter((r): r is UploadRow => !!r && isSafeKey(r.k) && typeof r.b === 'number' && Number.isSafeInteger(r.b) && r.b > 0);
+  if (strict && valid.length !== rows.length) throw new Error('Invalid attached picture inventory row.');
+  return valid;
+}
+
+/** Keyset pagination over the unique object_key index. A partial, malformed or non-progressing inventory must never be called complete. */
+export function readR2Inventory(readPage: (after: string, limit: number) => string, pageSize = 1000, maxPages = 100): UploadRow[] {
+  if (!Number.isSafeInteger(pageSize) || pageSize < 1 || !Number.isSafeInteger(maxPages) || maxPages < 1) throw new Error('Invalid inventory bounds.');
+  const all: UploadRow[] = [];
+  let cursor = '';
+  for (let page = 0; page < maxPages; page++) {
+    const rows = parseRows(readPage(cursor, pageSize), true);
+    if (rows.length > pageSize) throw new Error('Unexpected inventory page size.');
+    for (const row of rows) {
+      if (row.k <= cursor) throw new Error('Picture inventory did not advance.');
+      cursor = row.k; all.push(row);
+    }
+    if (rows.length < pageSize) return all;
+  }
+  throw new Error('Picture inventory page limit reached; coverage is incomplete.');
 }
 
 export interface R2State { done: Record<string, { bytes: number; at: number }> }
@@ -20,8 +40,12 @@ export const emptyR2State = (): R2State => ({ done: {} });
 export const REFRESH_DAYS = 28; // the bucket lifecycle hides a backup 35 days after upload and deletes it 35 days later, so a picture that is still attached is re-uploaded before that
 /** New pictures first (rows arrive ordered by creation), then still-attached pictures whose newest backup is older than REFRESH_DAYS (oldest first), capped per run. Erased pictures are not in the list, so their last backup simply expires. */
 export function planR2(rows: UploadRow[], state: R2State, now: number, max = 40, refreshDays = REFRESH_DAYS): UploadRow[] {
-  const fresh = rows.filter((r) => !(r.k in state.done));
-  const due = rows.filter((r) => r.k in state.done && now - state.done[r.k]!.at >= refreshDays * 86_400_000).sort((a, b) => state.done[a.k]!.at - state.done[b.k]!.at);
+  const checkpoint = (r: UploadRow) => {
+    const e = state.done && Object.hasOwn(state.done, r.k) ? state.done[r.k] : undefined;
+    return e && e.bytes === r.b && Number.isSafeInteger(e.at) && e.at >= 0 && e.at <= now ? e : undefined;
+  };
+  const fresh = rows.filter(r => !checkpoint(r));
+  const due = rows.filter(r => { const e = checkpoint(r); return !!e && now - e.at >= refreshDays * 86_400_000; }).sort((a, b) => checkpoint(a)!.at - checkpoint(b)!.at);
   return [...fresh, ...due].slice(0, max);
 }
 

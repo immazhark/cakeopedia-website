@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { REFRESH_DAYS, backupKey, classifySnapshot, emptyR2State, isSafeKey, isStaleTemp, parseJsonc, parseRows, planR2, sizeMatches } from '../scripts/backup-r2-run-lib.ts';
 
 test('D1 output: banners before the JSON are ignored; unsafe keys and bad sizes are dropped', () => {
@@ -46,4 +51,39 @@ test('retention audit: a live picture without a backup is a failure; an erased o
   const r = classifySnapshot(attached, live, new Set(['live-ok', 'erased-deleted']));
   assert.deepEqual([r.covered.map((x) => x.k), r.erasedSince.map((x) => x.k), r.missingLive.map((x) => x.k)], [['live-ok', 'erased-deleted'], ['erased-deleted', 'erased-gone'], ['live-missing']]);
   assert.equal(classifySnapshot([], live, new Set()).missingLive.length, 0);
+});
+
+test('a corrupted or future-dated picture checkpoint never suppresses a required backup', () => {
+  const now = 50 * 86_400_000;
+  const state = emptyR2State();
+  state.done['u/changed'] = { bytes: 1, at: now - 1 };
+  state.done['u/future'] = { bytes: 10, at: now + 1000 };
+  state.done['u/invalid'] = { bytes: 10, at: Number.NaN };
+  state.done['u/ok'] = { bytes: 10, at: now - 1 };
+  const rows = ['changed', 'future', 'invalid', 'ok'].map(k => ({ k: 'u/' + k, b: 10 }));
+  assert.deepEqual(planR2(rows, state, now).map(r => r.k), ['u/changed','u/future','u/invalid']);
+});
+
+test('picture inventory dry run counts beyond 2000 and reports the outstanding capped batch without provider traffic', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cake-r2-inventory-'));
+  try {
+    const wr = join(dir, 'node_modules/wrangler/bin');
+    mkdirSync(wr, { recursive: true });
+    writeFileSync(join(dir, 'wrangler.staging.jsonc'), JSON.stringify({ r2_buckets: [{ bucket_name: 'synthetic-test-bucket' }] }));
+    writeFileSync(join(wr, 'wrangler.js'), [
+      "const sql = process.argv[process.argv.indexOf('--command') + 1];",
+      "if (!sql || !sql.startsWith('SELECT object_key AS k, bytes AS b FROM uploads')) process.exit(9);",
+      "const rows = Array.from({length:2001},(_,i)=>({k:'u/'+String(i).padStart(5,'0'),b:10}));",
+      "const cursor = /object_key > '([^']*)'/.exec(sql)?.[1] ?? '';",
+      "const cap = Number(/LIMIT (\\d+)/.exec(sql)?.[1]);",
+      "console.log(JSON.stringify([{success:true,results:rows.filter(r=>r.k>cursor).slice(0,cap)}]));",
+    ].join('\n'));
+    const script = fileURLToPath(new URL('../scripts/backup-r2.ts', import.meta.url));
+    const result = spawnSync(process.execPath, [script,'--source','staging','--dry-run'], { cwd: dir, env: { ...process.env, LOCALAPPDATA: dir }, encoding: 'utf8', timeout: 15000 });
+    assert.equal(result.status,0,result.stdout+result.stderr);
+    assert.match(result.stdout,/2001 attached pictures/);
+    assert.match(result.stdout,/2001 due/);
+    assert.match(result.stdout,/40 scheduled/);
+    assert.match(result.stdout,/1961 pending/);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
 });
