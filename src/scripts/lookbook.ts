@@ -28,9 +28,17 @@ export function toggleSave(id: string) {
 }
 
 const dlg = document.getElementById('detail') as HTMLDialogElement | null;
-let idx = 0, opener: HTMLElement | null = null;
+let idx = 0, opener: HTMLElement | null = null, closing = false, expansionFocused = false;
+const wide = matchMedia('(min-width:1024px)');
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+function syncExpansion() {
+  const expanded = $('detail-info').classList.contains('c-exp');
+  $('detail-more').inert = !wide.matches && !expanded;
+  $('detail-exp').setAttribute('aria-expanded', String(expanded || wide.matches));
+  // A breakpoint can hide the focused expansion button before the media-query event fires.
+  if (dlg?.open && wide.matches && (expansionFocused || document.activeElement === $('detail-exp'))) $('detail-close').focus({ preventScroll: true });
+}
 function fillDetail() {
   if (!dlg) return;
   const d = designs[idx]!;
@@ -38,22 +46,33 @@ function fillDetail() {
   img.src = imageOf(d); img.srcset = srcsetOf(d); img.sizes = '(min-width: 1024px) 55vw, 100vw'; img.alt = d.alt; img.style.objectPosition = d.pos;
   $('detail-title').textContent = d.name; $('detail-desc').textContent = d.desc;
   $('detail-count').textContent = `${idx + 1} of ${designs.length}`;
+  $('detail-announcement').textContent = `${d.name}, ${idx + 1} of ${designs.length}`;
   const h = $('detail-heart'); h.setAttribute('aria-pressed', String(getSaved().includes(d.id))); h.setAttribute('aria-label', `Save ${d.name} to moodboard`);
 }
 function show(id: string) {
   if (!dlg) return;
   const i = designs.findIndex((d) => d.id === id); if (i < 0) return;
   idx = i; fillDetail();
-  if (!dlg.open) {
-    opener ??= document.activeElement as HTMLElement | null;
-    $('detail-info').classList.remove('c-exp'); $('detail-exp').setAttribute('aria-expanded', 'false');
-    openModal(dlg); $('detail-close').focus();
+  const fresh = !dlg.open;
+  if (fresh) {
+    const active = document.activeElement as HTMLElement | null;
+    opener ??= active && active !== document.body ? active : document.querySelector<HTMLElement>(`[data-open="${id}"]`) ?? document.getElementById('main');
+    $('detail-info').classList.remove('c-exp');
   }
+  closing = false; syncExpansion(); openModal(dlg);
+  if (fresh) $('detail-close').focus();
 }
 const pushed = () => (history.state as { cake?: string } | null)?.cake !== undefined;
-function hide() { if (dlg?.open) closeModal(dlg, () => { try { opener?.focus({ preventScroll: true }); } catch { /* opener gone */ } opener = null; }); }
+function hide() {
+  closing = false;
+  if (dlg?.open) closeModal(dlg, () => {
+    const target = opener?.isConnected && opener.getClientRects().length ? opener : document.getElementById('main');
+    try { target?.focus({ preventScroll: true }); } catch { /* opener gone */ }
+    opener = null;
+  });
+}
 /** Back always closes the sheet first because the sheet owns a history entry. A deep link has none, so it replaces the hash instead. */
-function requestClose() { if (pushed()) history.back(); else { history.replaceState(null, '', location.pathname + location.search); hide(); } }
+function requestClose() { if (closing) return; closing = true; if (pushed()) history.back(); else { history.replaceState(history.state, '', location.pathname + location.search); hide(); } }
 function page(delta: number) { idx = (idx + delta + designs.length) % designs.length; fillDetail(); history.replaceState(pushed() ? { ...history.state, cake: designs[idx]!.id } : history.state, '', `#cake-${designs[idx]!.id}`); }
 
 document.addEventListener('click', (e) => {
@@ -69,7 +88,9 @@ if (dlg) {
   $('detail-prev').addEventListener('click', () => page(-1));
   $('detail-next').addEventListener('click', () => page(1));
   $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
-  $('detail-exp').addEventListener('click', (e) => { const on = $('detail-info').classList.toggle('c-exp'); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(on)); });
+  $('detail-exp').addEventListener('click', () => { $('detail-info').classList.toggle('c-exp'); syncExpansion(); });
+  dlg.addEventListener('focusin', e => { expansionFocused = e.target === $('detail-exp'); });
+  wide.addEventListener('change', syncExpansion);
   $('detail-enq').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); });
   const fromHash = () => { const m = /^#cake-([a-z0-9-]+)$/.exec(location.hash); if (m && designById(m[1]!)) show(m[1]!); else hide(); };
   addEventListener('popstate', fromHash);
