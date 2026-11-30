@@ -1,7 +1,6 @@
 ---
 // Cake detail: bottom sheet on phones, split panel on desktop. Filled and paged by scripts/lookbook.ts.
 import Icon from './Icon.astro';
-import { enquiryOpen } from '../data/flags';
 import { designs, imageOf } from '../data/atelier';
 ---
 <dialog id="detail" class="cx c-dlg" aria-labelledby="detail-title">
@@ -28,7 +27,7 @@ import { designs, imageOf } from '../data/atelier';
         <li><b>Before you enquire</b>An enquiry is not a booking. We reply with availability and a quote.</li>
       </ul></div>
       <button class="c-expbtn" type="button" id="detail-exp" aria-expanded="false" aria-controls="detail-more"><span>Flavours, size and price</span><Icon name="up" size={18} /></button>
-      <div class="c-drow"><a class="c-btn c-gold" id="detail-enq" href="/enquiry/">{enquiryOpen ? 'Start an enquiry' : 'Start an enquiry'}</a></div>
+      <div class="c-drow"><a class="c-btn c-gold" id="detail-enq" href="/enquiry/">Start an enquiry</a></div>
     </div>
   </div>
 </dialog>
