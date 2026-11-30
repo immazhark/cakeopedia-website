@@ -20,15 +20,28 @@ export function toast(message: string) {
 }
 
 /** Native <dialog> gives the focus trap, inert page and focus return; this adds the slide/fade and the scroll lock. */
+const transitions = new WeakMap<HTMLDialogElement, number>();
+const nextTransition = (d: HTMLDialogElement) => { const n = (transitions.get(d) ?? 0) + 1; transitions.set(d,n); return n; };
 export function openModal(d: HTMLDialogElement) {
-  if (d.open) return;
-  d.showModal(); document.documentElement.classList.add('c-lock');
-  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('c-open-now')));
+  const generation = nextTransition(d);
+  if (!d.open) d.showModal();
+  document.documentElement.classList.add('c-lock');
+  if (reduced()) d.classList.add('c-open-now');
+  else requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (d.open && transitions.get(d) === generation) d.classList.add('c-open-now');
+  }));
 }
 export function closeModal(d: HTMLDialogElement, done?: () => void) {
   if (!d.open) return;
+  const generation = nextTransition(d);
   d.classList.remove('c-open-now');
-  setTimeout(() => { if (d.classList.contains('c-open-now')) return; d.close(); document.documentElement.classList.remove('c-lock'); done?.(); }, reduced() ? 0 : 260);
+  const finish = () => {
+    if (!d.open || transitions.get(d) !== generation) return;
+    d.close();
+    if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('c-lock');
+    done?.();
+  };
+  if (reduced()) finish(); else setTimeout(finish, 260);
 }
 
 renderBadges();

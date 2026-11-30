@@ -15,7 +15,7 @@ import { designs, imageOf } from '../data/atelier';
       </div>
       <div class="c-pager">
         <button class="c-ico" type="button" id="detail-prev" aria-label="Previous design"><Icon name="back" /></button>
-        <span id="detail-count" aria-live="polite"></span>
+        <span id="detail-count" aria-hidden="true"></span><span id="detail-announcement" class="c-sr" role="status" aria-live="polite" aria-atomic="true"></span>
         <button class="c-ico" type="button" id="detail-next" aria-label="Next design"><Icon name="next" /></button>
       </div>
     </div>

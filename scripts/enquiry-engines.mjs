@@ -54,7 +54,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         }
         await p.keyboard.press('ArrowRight');
         assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
-        assert.match(await p.locator('#detail-count').textContent(),/Blush roses/,'live announcement identifies current cake');
+        assert.match(await p.locator('#detail-announcement').textContent(),/Blush roses/,'live announcement identifies current cake');
         await p.addScriptTag({path:axePath});
         const violations=await p.evaluate(async()=>(await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>v.id));
         assert.deepEqual(violations,[]);

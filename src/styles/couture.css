@@ -396,3 +396,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 #wiz-controls{border:0;margin:0;padding:0;min-inline-size:0}
 #form-unavailable{margin-top:16px}
 #form-unavailable[hidden]{display:none}
+
+/* Keep expanded detail content reachable at compact heights and increased text sizes. */
+.c-info{max-height:75%;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:1024px){.c-info{max-height:none;justify-content:safe center}}
