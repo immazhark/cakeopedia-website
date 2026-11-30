@@ -50,3 +50,7 @@ The tracked production template requires both `/media/video/*` and `/atelier/vid
 
 ### Release artifact identity
 Local preflight now requires the production Worker name and reviewed entry point, a separate staging Worker name, and an assets directory resolving to the exact existing directory inspected by the release command. Its reviewed Worker-first routes must be exact, not augmented by exclusions. Invalid private configuration produces a redacted error rather than a JSON parser excerpt. These checks do not validate deployed resources or authorize publication; reconcile local private configuration without committing credentials.
+
+
+### Closed release candidate checks
+The local production preflight requires the exact known production and staging Worker names, the protected staging origin, enabled production administration with public intake and notifications off, and the approved closed enquiry copy with no form or file input. Synthetic local fixtures verify this policy; this does not prove actual deployed identity or grant deployment permission.
