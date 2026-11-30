@@ -27,7 +27,7 @@ if (command === 'export' && a) {
     const args = ['node_modules/wrangler/bin/wrangler.js', 'd1', 'export', process.env.D1_BINDING ?? 'DB', '--output', plain, '--config', process.env.WRANGLER_CONFIG ?? (local ? 'wrangler.local.jsonc' : 'wrangler.jsonc'), local ? '--local' : '--remote'];
     execFileSync(process.execPath, args, { stdio: ['ignore', 'inherit', 'inherit'] });
     const sql = readFileSync(plain);
-    checkRestore(sql.toString('utf8'), REQUIRED_TABLES); // never keep a backup that cannot be restored
+    if (checkRestore(sql.toString('utf8'), REQUIRED_TABLES).integrity !== 'ok') fail('Integrity check failed.'); // never keep an unusable backup
     writeFileSync(a, encryptBackup(sql, passphrase));
     console.log(`Encrypted backup written to ${a} (${sql.length} bytes of SQL before encryption).`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
