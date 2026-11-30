@@ -14,6 +14,17 @@ const widget = "window.turnstile={render(el,o){this.o=o;return 'synthetic-widget
 for (const [engine, type] of Object.entries({ firefox, webkit })) {
   const browser = await type.launch();
   try {
+    // With scripts blocked, do not invite someone to type details into a non-working form.
+    const offline = await browser.newContext({viewport:{width:390,height:844}, javaScriptEnabled:false});
+    try {
+      const p = await offline.newPage();
+      await p.goto(new URL('/enquiry/',base).href);
+      assert.equal(await p.locator('#f-name').isDisabled(),true,'personal input unavailable without initialized JS');
+      assert.equal(await p.locator('#btn-next').isDisabled(),true,'cannot submit a native GET form');
+      assert.equal(await p.locator('#form-unavailable').isVisible(),true,'clear fallback message');
+      assert.match(await p.locator('#form-unavailable a').getAttribute('href'),/^https:\/\/www\.instagram\.com\/cakeopedia\.austin\//);
+      console.log('PASS '+engine+' script-disabled enquiry fallback');
+    } finally { await offline.close(); }
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
@@ -51,6 +62,8 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       try {
         await page.goto(new URL('/enquiry/', base).href);
         await page.locator('#btn-next').waitFor();
+        await page.waitForFunction(()=>!document.getElementById('btn-next').matches(':disabled'));
+        assert.equal(await page.locator('#form-unavailable').isVisible(),false,'fallback hidden only after initialization');
         await page.locator('#f-flavour option[value="Synthetic available flavour"]').waitFor({ state: 'attached', timeout: 5000 });
         assert.deepEqual(await page.locator('#f-flavour option').evaluateAll(options => options.map(o => o.value)), ['', 'Synthetic available flavour', 'Not sure yet'], 'only current available published flavours and the unsure option');
 
