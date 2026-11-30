@@ -1,0 +1,54 @@
+name: Throttled performance lab
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/performance-lab.mjs'
+      - '.github/workflows/performance-lab.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/performance-lab.mjs'
+      - '.github/workflows/performance-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: performance-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_SITE_ENV: preview
+      - name: Start closed local preview
+        run: |
+          nohup npm run preview -- --port 4322 > preview.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:4322/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: node scripts/performance-lab.mjs
+      - name: Retain performance observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: performance-evidence-${{ github.sha }}
+          path: performance-evidence/
+          retention-days: 7
+          if-no-files-found: warn
