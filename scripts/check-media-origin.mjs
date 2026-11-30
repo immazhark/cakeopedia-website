@@ -1,19 +1,23 @@
 // Verifies media availability on a running origin (local static server, staging or production): HEAD every
 // legacy, Atelier and brand media URL the built HTML/CSS references; each must answer 200 with the right content-type and a non-zero length.
 // MP4 clips additionally must serve an exact two-byte GET range; a HEAD alone cannot establish Safari playback support.
-// Usage: BASE=https://example.com node scripts/check-media-origin.mjs   (reads references from ./dist, or DIST=<dir>)
+// Usage: BASE=http://127.0.0.1:4322 node scripts/check-media-origin.mjs   (reads references from ./dist, or DIST=<dir>)
 // A redirect (for example to a login page) is a failure, not followed. For a site behind Cloudflare Access, set
-// CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (a service token) so requests can pass.
+// CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET together (staging only) so requests can pass.
 import { pathToFileURL } from 'node:url';
 import { allRefs, TYPES } from './media-lib.mjs';
+import { mediaAuditTarget, mediaAuditHeaders } from './media-audit-target.mjs';
 
 export async function checkOrigin(base, urls, headers = {}) {
+  let requestHeaders;
+  try { requestHeaders = Object.fromEntries(new Headers(headers)); } catch { throw Error('Invalid media audit headers'); }
+  const target = mediaAuditTarget(base, urls, Object.keys(requestHeaders).length > 0);
   const failures = [];
-  const queue = [...urls];
+  const queue = [...target.paths];
   await Promise.all(Array.from({ length: 8 }, async () => {
     for (let u; (u = queue.shift()); ) {
       try {
-        const r = await fetch(new URL(u, base), { method: 'HEAD', redirect: 'manual', headers, signal: AbortSignal.timeout(15000) });
+        const r = await fetch(new URL(u, target.origin), { method: 'HEAD', redirect: 'manual', headers: requestHeaders, signal: AbortSignal.timeout(15000) });
         const want = TYPES[u.split('.').pop()];
         const type = (r.headers.get('content-type') ?? '').split(';')[0].trim();
         const len = r.headers.get('content-length');
@@ -21,7 +25,7 @@ export async function checkOrigin(base, urls, headers = {}) {
         else if (type !== want) failures.push(`${u}: content-type ${type || 'none'}, expected ${want}`);
         else if (len !== null && Number(len) === 0) failures.push(`${u}: empty body`);
         else if (want === 'video/mp4') {
-          const probe = await fetch(new URL(u, base), { method: 'GET', redirect: 'manual', headers: { ...headers, Range: 'bytes=0-1', 'Accept-Encoding': 'identity' }, signal: AbortSignal.timeout(15000) });
+          const probe = await fetch(new URL(u, target.origin), { method: 'GET', redirect: 'manual', headers: { ...requestHeaders, Range: 'bytes=0-1', 'Accept-Encoding': 'identity' }, signal: AbortSignal.timeout(15000) });
           const contentRange = /^bytes 0-1\/([1-9]\d*)$/.exec(probe.headers.get('content-range') ?? '');
           const total = Number(contentRange?.[1]);
           const correct = probe.status === 206 && Number.isSafeInteger(total) && total >= 2 &&
@@ -41,7 +45,7 @@ export async function checkOrigin(base, urls, headers = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const base = process.env.BASE;
   if (!base) { console.error('Set BASE, for example BASE=http://127.0.0.1:4322'); process.exit(2); }
-  const headers = process.env.CF_ACCESS_CLIENT_ID ? { 'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID, 'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET ?? '' } : {};
+  const headers = mediaAuditHeaders(process.env);
   const urls = [...allRefs(process.env.DIST ?? 'dist')];
   if (!urls.length) { console.error('No media references found in the built pages'); process.exit(2); }
   const failures = await checkOrigin(base, urls, headers);
