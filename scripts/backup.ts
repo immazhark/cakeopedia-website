@@ -27,7 +27,7 @@ if (command === 'export' && a) {
     const args = ['node_modules/wrangler/bin/wrangler.js', 'd1', 'export', process.env.D1_BINDING ?? 'DB', '--output', plain, '--config', process.env.WRANGLER_CONFIG ?? (local ? 'wrangler.local.jsonc' : 'wrangler.jsonc'), local ? '--local' : '--remote'];
     execFileSync(process.execPath, args, { stdio: ['ignore', 'inherit', 'inherit'] });
     const sql = readFileSync(plain);
-    if (checkRestore(sql.toString('utf8'), REQUIRED_TABLES).integrity !== 'ok') fail('Integrity check failed.'); // never keep an unusable backup
+    if (checkRestore(sql.toString('utf8'), REQUIRED_TABLES).integrity !== 'ok') throw new Error('Integrity check failed.'); // never keep an unusable backup
     writeFileSync(a, encryptBackup(sql, passphrase));
     console.log(`Encrypted backup written to ${a} (${sql.length} bytes of SQL before encryption).`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -41,7 +41,7 @@ if (command === 'export' && a) {
   const r = checkRestore(sql, REQUIRED_TABLES);
   console.log(JSON.stringify(r, null, 2));
   if (r.integrity !== 'ok') fail('Integrity check failed.');
-  console.log('Restore check passed: every required table is present and the integrity check is ok.');
+  console.log('Restore check passed: every required table is present; structural and foreign key checks are ok.');
 } else if (command === 'upload' && a && b) {
   const raw = readFileSync(a);
   // Authenticate the full AES-GCM envelope before loading credentials or making a request.

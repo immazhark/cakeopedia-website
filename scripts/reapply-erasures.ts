@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { reapplyErasureSql } from '../worker/erase.ts';
 import { parseLedger } from './erasure-ledger-lib.ts';
+import { assertRestoreRelationships } from './backup-lib.ts';
 
 const arg = (n: string) => process.argv[process.argv.indexOf(n) + 1];
 const dumpFile = arg('--dump'), ledgerFile = arg('--ledger'), outFile = arg('--out');
@@ -21,6 +22,8 @@ try {
   if (notErased.length) throw new Error(`${notErased.length} ledger enquiry(ies) are still not erased in the result; nothing was written.`);
   const integrity = (db.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check;
   if (integrity !== 'ok') throw new Error('The result failed the integrity check; nothing was written.');
-  writeFileSync(outFile, result);
+  assertRestoreRelationships(db);
+  db.close();
+  writeFileSync(outFile, result, { flag: 'wx', mode: 0o600 }); // never overwrite the original dump or an earlier recovery candidate
   console.log(`Re-applied ${ledger.size} erasure(s): ${present.length} were present in this backup and are now erased, ${ledger.size - present.length} were not in it. Integrity ok. Import ${outFile}, not the original dump.`);
 } catch (e) { console.error('STOPPED: ' + (e instanceof Error ? e.message : String(e))); process.exitCode = 1; }
