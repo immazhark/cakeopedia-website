@@ -37,6 +37,9 @@ test('enquiry stays closed: no form, no file input, and links to Instagram', asy
   const html = await read('enquiry/index.html');
   assert.doesNotMatch(html, /<form|type="file"/);
   assert.match(html, /instagram\.com\/cakeopedia\.austin/);
+  assert.match(html, /your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments/);
+  assert.doesNotMatch(html, /your style, occasion, date and ideas/);
+  assert.match(html, /An enquiry is a request, not an order/);
 });
 
 test('no original-media paths or private provenance in built pages', async () => {
@@ -57,6 +60,7 @@ test('collections are crawlable links with correct semantics, and the preview em
   assert.match(await read('_redirects'), /\/collections\/celebration\/ \/collections\/custom-theme\/ 301/); // retired categories keep working as real 301s
   assert.match(await read('_redirects'), /\/collections\/minis \/collections\/custom-theme\/ 301/);
   const hub = await read('collections/index.html');
+  assert.match(hub, /href="\/menu\/"[^>]*>Menu and Pricing<\/a>/);
   assert.deepEqual([...hub.matchAll(/class="c-cat c-cat--\d"/g)].length, 3); // exactly three inspiration categories
   for (const k of ['floral', 'custom-theme', 'vintage']) assert.match(hub, new RegExp(`href="/collections/${k}/"`));
   assert.match(await read('_headers'), /X-Robots-Tag: noindex/);
