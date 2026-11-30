@@ -37,7 +37,7 @@ test('current picture inventory is paginated, validated and cannot silently trun
   assert.throws(()=>readLivePictureInventory(()=>inventory(rows.slice(0,2)),2,1),/incomplete/i);
 });
 test('missing historical picture is excused only by recorded erasure or a matching tombstone',()=>{
-  const live=readLivePictureInventory(()=>inventory([{k:'u/live.jpg',d:null,r:'CK-test-live'},{k:'u/deleted.jpg',d:123,r:'CK-test-deleted'},{k:'u/new.jpg',d:null,r:'CK-test-new'}]));
+  const live=readLivePictureInventory(()=>inventory([{k:'u/deleted.jpg',d:123,r:'CK-test-deleted'},{k:'u/live.jpg',d:null,r:'CK-test-live'},{k:'u/new.jpg',d:null,r:'CK-test-new'}]));
   const snapshot=[{k:'u/live.jpg',r:'CK-test-live'},{k:'u/deleted.jpg',r:'CK-test-deleted'},{k:'u/gone.jpg',r:'CK-test-gone'},{k:'u/unknown.jpg',r:'CK-test-unknown'}];
   const coverage=auditPictureCoverage(snapshot,live,new Set(['CK-test-gone']),new Set());
   assert.deepEqual(coverage.erased.map(r=>r.k),['u/deleted.jpg','u/gone.jpg']);
