@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../scripts/prod-preflight.mjs', import.meta.url));
-function run({ config = {}, output = 'closed', robots = 'production', malformed = false, stageConfig = {}, stageSiteKey = 'synthetic-stage-sitekey' }: { config?: object; output?: string; robots?: string; malformed?: boolean; stageConfig?: object; stageSiteKey?: string } = {}) {
+function run({ config = {}, output = 'closed', robots = 'production', malformed = false, stageConfig = {}, stageSiteKey = 'synthetic-stage-sitekey', mediaDist }: { config?: object; output?: string; robots?: string; malformed?: boolean; stageConfig?: object; stageSiteKey?: string; mediaDist?: string } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'cake-preflight-'));
   const write = (p: string, s: string) => writeFileSync(join(cwd, p), s);
   const prod = {
@@ -33,7 +33,11 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
       write('dist/robots.txt', robots === 'production' ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: https://cakeopedia.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
       write('dist/sitemap.xml', '<urlset><url><loc>https://cakeopedia.com/</loc></url></urlset>');
     }
-    return spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
+    mkdirSync(join(cwd, 'other-dist'));
+    const env = { ...process.env };
+    delete env.DIST;
+    if (mediaDist !== undefined) env.DIST = mediaDist;
+    return spawnSync(process.execPath, [script], { cwd, env, encoding: 'utf8' });
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 test('a closed synthetic production candidate passes local preflight', () => {
@@ -112,4 +116,17 @@ test('preflight rejects missing staging Turnstile site key', () => {
   const r = run({ stageSiteKey: '' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /FAIL.*Turnstile/);
+});
+
+
+test('preflight rejects an alternate media audit directory, even when it exists', () => {
+  for (const mediaDist of ['other-dist', '', 'missing-dist']) {
+    const r = run({ mediaDist });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /FAIL.*media check DIST/);
+  }
+});
+test('preflight accepts an explicit media directory matching the reviewed artifact', () => {
+  const r = run({ mediaDist: './dist' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
 });

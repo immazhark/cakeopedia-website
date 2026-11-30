@@ -20,6 +20,8 @@ const bindingId = (rows, binding, key) => Array.isArray(rows) && rows.length ===
 const env = (f) => existsSync(f) ? Object.fromEntries(readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
 let bad = 0; const check = (ok, m) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${m}`); if (!ok) bad++; };
 const dist = process.argv[2] ?? 'dist';
+// check:release runs this preflight and then check-media; both must inspect the same artifact.
+check(process.env.DIST === undefined || sameDirectory(process.env.DIST, dist), 'media check DIST matches the reviewed build directory');
 const prod = cfg('wrangler.production.jsonc'), stage = cfg('wrangler.staging.jsonc');
 check(!!prod && !!stage, 'production and staging Worker configs exist locally (gitignored)');
 if (prod && stage) {
