@@ -4,16 +4,18 @@
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { allRefs, browserMediaProblems } from './media-lib.mjs';
+import { mediaAuditTarget } from './media-audit-target.mjs';
 
 const base = process.env.BASE; if (!base) { console.error('Set BASE'); process.exit(2); }
-const urls = [...allRefs(process.env.DIST ?? 'dist')]; if (!urls.length) { console.error('No media references found'); process.exit(2); }
+const target = mediaAuditTarget(base, allRefs(process.env.DIST ?? 'dist'));
+const urls = target.paths;
 const ctx = await chromium.launchPersistentContext(join(process.env.LOCALAPPDATA ?? '.', 'cakeopedia-smoke-profile'), { channel: 'msedge', headless: false });
 const page = ctx.pages()[0] ?? await ctx.newPage();
 let rows;
 try {
-  await page.goto(new URL('/', base).href, { waitUntil: 'load' });
-  for (let i = 0; i < 300 && new URL(page.url()).origin !== new URL(base).origin; i++) await page.waitForTimeout(2000);
-  if (new URL(page.url()).origin !== new URL(base).origin) throw new Error('Access authentication did not return to the requested origin');
+  await page.goto(target.origin + '/', { waitUntil: 'load' });
+  for (let i = 0; i < 300 && new URL(page.url()).origin !== target.origin; i++) await page.waitForTimeout(2000);
+  if (new URL(page.url()).origin !== target.origin) throw new Error('Access authentication did not return to the requested origin');
   rows = await page.evaluate(async ({ list, origin }) => {
     if (location.origin !== origin) throw new Error('Media probe origin changed');
     const out = [], queue = [...list];
@@ -35,9 +37,9 @@ try {
       } catch { out.push({ u, s: 0 }); }
     } }));
     return out;
-  }, { list: urls, origin: new URL(base).origin });
+  }, { list: urls, origin: target.origin });
 } finally { await ctx.close(); }
 const bad = browserMediaProblems(rows);
 const long = rows.filter((r) => r.s === 200 && /immutable/.test(r.c ?? '')).length;
-console.log(`${rows.length} media URLs checked on ${new URL(base).origin}; ${rows.length - bad.length} ok; ${long} served with long-lived immutable caching`);
+console.log(`${rows.length} media URLs checked on ${target.origin}; ${rows.length - bad.length} ok; ${long} served with long-lived immutable caching`);
 if (bad.length) { console.error('MEDIA PROBLEMS:\n' + bad.slice(0, 20).join('\n') + (bad.length > 20 ? `\n...and ${bad.length - 20} more` : '')); process.exit(1); }

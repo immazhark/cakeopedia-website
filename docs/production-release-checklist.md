@@ -54,3 +54,7 @@ Local preflight now requires the production Worker name and reviewed entry point
 
 ### Closed release candidate checks
 The local production preflight requires the exact known production and staging Worker names, the protected staging origin, enabled production administration with public intake and notifications off, and the approved closed enquiry copy with no form or file input. Synthetic local fixtures verify this policy; this does not prove actual deployed identity or grant deployment permission.
+
+
+### Media audit credential isolation
+Direct and browser media verification validate the complete inventory before starting requests. Only the approved HTTPS staging and production origins or loopback are permitted; Access service-token headers are restricted to staging and require both fields. Unsafe absolute, protocol-relative, traversal or query-bearing media paths fail before network activity. Existing publication gates still apply to production verification. Use the approved operator browser for authenticated staging rather than creating new tokens solely for testing.
