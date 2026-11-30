@@ -16,7 +16,7 @@ before(async () => {
 });
 after(async () => { await mf?.dispose(); });
 function input(extra: Record<string, unknown> = {}) {
-  return { submissionId: crypto.randomUUID(), name: 'Synthetic Test', contact: { kind: 'email', value: 'test@example.invalid' }, dateUndecided: true, creationIds: [], privacyAck: true, ...extra };
+  return { submissionId: crypto.randomUUID(), name: 'Synthetic Test', contact: { kind: 'email', value: 'test@example.invalid' }, dateUndecided: false, eventDate: '2028-02-29', servings: 12, flavour: 'Not sure yet', theme: 'Test theme', creationIds: [], privacyAck: true, ...extra };
 }
 function request(body: unknown, headers: Record<string, string> = {}) {
   return new Request('https://preview.example.invalid/api/enquiries', { method: 'POST', headers: { Origin: 'https://preview.example.invalid', 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
@@ -89,7 +89,8 @@ test('input bounds, dates and unknown IDs reject before persistence', async () =
     { creationIds: ['not-approved'] }, { dateUndecided: false, eventDate: '2026-02-30' },
     { dateUndecided: false, eventDate: '2026-99-01' }, { dateUndecided: true, eventDate: '2026-12-01' },
     { servings: 0 }, { status: 'booked' }, { contact: { kind: 'email', value: 'test@example.invalid', admin: true } },
-    { submissionId: 'predictable' }, { name: 'control\u0000' }, { creationIds: [null] },
+    { theme: null }, { theme: 'x'.repeat(301) }, { eventDate: null, dateUndecided: true }, { servings: null }, { flavour: null }, // the public form requires date, servings, flavour and theme
+    { submissionId: 'predictable' },{ name: 'control\u0000' }, { creationIds: [null] },
   ];
   for (const change of invalid) {
     const body = input(change);

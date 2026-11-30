@@ -28,9 +28,9 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
     </div>
     <div class="menu-body">
       <h3>Starting prices by size</h3>
-      <table class="sizes"><thead><tr><th scope="col">Size</th><th scope="col">Starting price</th><th scope="col">Rasmalai Cake</th></tr></thead>
-        <tbody>{SIZES.map((d) => <tr><th scope="row">{d} inches</th><td>{money(cat.baseCents[d]!, 'starting')}</td><td>{money(cat.baseCents[d]! + cat.rasmalaiCents[d]!, 'starting')}</td></tr>)}</tbody></table>
-      <p class="small">Two- and three-tier cakes, including Rasmalai, are quoted personally.</p>
+      <table class="sizes"><thead><tr><th scope="col">Size</th><th scope="col">Starting price</th></tr></thead>
+        <tbody>{SIZES.map((d) => <tr><th scope="row">{d} inches</th><td>{money(cat.baseCents[d]!, 'starting')}</td></tr>)}</tbody></table>
+      <p class="small">Two- and three-tier cakes are quoted personally.</p>
       <h3>{count(availableFlavours.length)[0]!.toUpperCase() + count(availableFlavours.length).slice(1)} flavours</h3>
       <ul class="flavours">
         {cat.flavours.map((f) => <li class={f.available ? undefined : 'paused'}><strong>{f.name}{f.available ? '' : ' · not available at the moment'}</strong><span>{f.description}</span></li>)}
@@ -90,6 +90,8 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
       <div class="actions"><a class="btn" href="/enquiry/">Start an enquiry</a><a class="btn btn--ghost" href="/cake-care/">Cake care</a><a class="btn btn--ghost" href="/faq/">Questions</a></div>
     </div>
   </div></section>
+
+  <p class="wrap menu-note"><strong>Note:</strong> Additional charges apply to Rasmalai cakes.</p>
 </Base>
 <style>
   .menu-sec { padding-block: var(--space-5); }
@@ -110,6 +112,8 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
   .sizes { border-collapse: collapse; width: 100%; margin-bottom: var(--space-2); }
   .sizes th, .sizes td { text-align: left; padding: .6rem .75rem .6rem 0; border-top: 1px solid var(--border); }
   .small { font-size: var(--step--1); }
+  .menu-note { font: italic 380 var(--step-1)/1.4 var(--font-display); color: var(--heading); text-align: center; padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--border); }
+  .menu-note strong { font-style: normal; font-weight: 500; }
   @media (min-width: 56rem) {
     .menu-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: var(--space-5); }
     .menu-intro { position: sticky; top: var(--space-4); }

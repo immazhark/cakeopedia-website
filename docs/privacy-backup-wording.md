@@ -22,6 +22,11 @@ Only Cakeopedia Austin can open enquiries and pictures. We use service providers
 - Therefore: erased data can remain, encrypted, in backups for up to about 70 days. The wording above says so and must not be changed to promise instant erasure from backups.
 - After a restore: every previously erased enquiry must be erased again before the restored database is used (see `backup-operations.md`). This is now mechanical: every erasure is recorded by reference in an erasure ledger that is backed up (encrypted) with every database backup, and a tool re-applies it to a restored copy before use (see backup-operations.md). No owner action is needed to keep the list.
 
+## Owner email copies — 29 November update (DRAFT; release hold)
+The latest owner request adds submitted customer details (including contact and free-text comments) to owner-only email notifications. Pictures are not attached and remain behind authenticated dashboard access. An email copy is separate from the D1 record and encrypted Backblaze backup: erasure in the app clears its notification snapshot but does not automatically recall delivered mail, remove copies in the owner mailbox, or delete provider-side records. The ~70-day backup lifecycle does not apply to email.
+
+Before enabling real notifications, agree the mailbox retention/deletion procedure, authorized mailbox access, and applicable provider retention with the owner/legal reviewer. Include relevant email copies in deletion-request handling and do not promise automated or immediate deletion across providers. Update the approved public privacy notice to accurately disclose the email workflow; until then preserve the existing closed production gates. Do not send real customer data for testing.
+
 ## Open points for the owner and legal review
 1. Retention period for enquiries and pictures (today: until the owner erases them).
 2. Deletion response time promised to customers.

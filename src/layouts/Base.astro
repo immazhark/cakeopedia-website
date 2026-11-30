@@ -15,7 +15,7 @@ const abs = new URL(image ?? cover(bySlug('vintage-piped-castle')).src, SITE).hr
 const isHome = Astro.url.pathname === '/';
 const crumbNames: Record<string, string> = { '/menu/': 'Menu', '/creations/': 'Creations', '/collections/': 'Collections', '/studio/': 'Studio', '/saved/': 'Saved', '/how-it-works/': 'How it works', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Design your cake', '/privacy/': 'Privacy' };
 const pageName = crumbNames[Astro.url.pathname] ?? title.split(' · ')[0]!;
-const parent = ['/creations/', '/collections/'].some((d) => Astro.url.pathname.startsWith(d) && Astro.url.pathname !== d) ? [{ name: 'Creations', path: '/creations/' }] : [];
+const parent = Astro.url.pathname.startsWith('/collections/') && Astro.url.pathname !== '/collections/' ? [{ name: 'Collections', path: '/collections/' }] : Astro.url.pathname.startsWith('/creations/') && Astro.url.pathname !== '/creations/' ? [{ name: 'Creations', path: '/creations/' }] : [];
 // Trail follows the real page hierarchy; a page that supplies its own BreadcrumbList (FAQ) is left alone.
 const crumbs = isPrivate || noindex || isHome || ld.some((i) => (i as any)['@type'] === 'BreadcrumbList') ? null : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', path: '/' }, ...parent, { name: pageName, path: Astro.url.pathname }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) };
 // Only facts the owner approved: no street address, hours, prices or ratings. North Austin is the stated service area.

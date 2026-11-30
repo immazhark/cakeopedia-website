@@ -256,7 +256,8 @@ test('request bodies are bounded and list parameters validated', async () => {
 const cat = (over: Record<string, unknown> = {}) => ({ ...structuredClone(defaultCatalogue), ...over });
 const pub = async () => handlePublicCatalogue(new Request(`${ORIGIN}/api/catalogue`), db as never);
 test('catalogue parse is strict and the seed carries the confirmed prices', () => {
-  assert.equal(parseCatalogue(defaultCatalogue).baseCents['9']! + parseCatalogue(defaultCatalogue).rasmalaiCents['9']!, 24500);
+  assert.equal(parseCatalogue(defaultCatalogue).baseCents['9']!, 21000);
+  assert.equal('rasmalaiCents' in parseCatalogue({ ...defaultCatalogue, rasmalaiCents: { 6: 1500, 7: 2000, 8: 3000, 9: 3500, 10: 3500 } }), false); // legacy snapshots still load; the retired surcharge is dropped
   for (const bad of [{ extra: 1 }, { celebrationCents: 0 }, { celebrationCents: 75.5 }, { flavours: [] }, { flavours: [defaultCatalogue.flavours[0], defaultCatalogue.flavours[0]] }, { baseCents: { ...defaultCatalogue.baseCents, '9': -1 } }])
     assert.throws(() => parseCatalogue({ ...defaultCatalogue, ...bad }));
 });

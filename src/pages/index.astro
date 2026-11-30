@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Piece from '../components/Piece.astro';
+import InspirationCategories from '../components/InspirationCategories.astro';
 import Studio from '../components/Studio.astro';
 import Steps from '../components/Steps.astro';
 import Detail from '../components/Detail.astro';
@@ -29,12 +29,8 @@ const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
     </section>
 
     <section class="c-chap c-cream" aria-labelledby="c1"><div class="c-wrap">
-      <div class="c-chead reveal"><div class="c-stack"><h2 class="c-hsec" id="c1">Find your inspiration.</h2></div><p class="c-lead">Explore previous creations and save the designs you love.</p></div>
-      <div class="c-look">
-        <Piece design={D('blush-roses')} cls="c-w c-c5" />
-        <Piece design={D('tiered-red')} cls="c-c4 c-off" />
-        <Piece design={D('pink-roses')} cls="c-c3" />
-      </div>
+      <div class="c-chead reveal"><div class="c-stack"><h2 class="c-hsec" id="c1">Find your inspiration.</h2></div><p class="c-lead">Floral, custom theme and vintage cakes: explore previous creations and save the designs you love.</p></div>
+      <InspirationCategories />
       <div class="c-more"><a class="c-btn c-line" href="/collections/">View all designs</a></div>
     </div></section>
 

@@ -90,7 +90,7 @@ import Base from '../../layouts/Base.astro';
       const list = h('ul', { class: 'admin-list' });
       for (const it of items) {
         const b = btn('', () => openDetail(it.id), 'row');
-        b.append(h('strong', {}, it.name ?? 'Unnamed'), h('span', {}, ` · ${it.occasion ?? 'Occasion not set'}${it.eventDate ? ' · ' + it.eventDate : ''}`), h('span', { class: 'badge' }, it.status), ...(it.pictures ? [h('span', { class: 'hint' }, `${it.pictures} picture${it.pictures > 1 ? 's' : ''}`)] : []));
+        b.append(h('strong', {}, it.name ?? 'Unnamed'), h('span', {}, ` · ${it.theme ?? it.occasion ?? 'Theme not set'}${it.eventDate ? ' · ' + it.eventDate : ''}`), h('span', { class: 'badge' }, it.status), ...(it.pictures ? [h('span', { class: 'hint' }, `${it.pictures} picture${it.pictures > 1 ? 's' : ''}`)] : []));
         list.append(h('li', {}, b));
       }
       if (!items.length) list.append(h('li', { class: 'hint' }, 'No enquiries here yet.'));
@@ -114,7 +114,7 @@ import Base from '../../layouts/Base.astro';
       const e = r.data, p = e.payload as Json, o = e.order as Json, root = $('detail'), fi = focusIndex(root); root.replaceChildren();
       const dl = h('dl', { class: 'facts' });
       const fact = (k: string, v: unknown) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(h('dt', {}, k), h('dd', {}, String(v))); };
-      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Occasion', p.occasion); fact('Date', p.eventDate ?? 'Not decided'); fact('People', p.servings); fact('Size', p.size); fact('Flavour', p.flavour);
+      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Serving size', p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Size', p.size); fact('Flavour', p.flavour);
       fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Gallery reference', (p.creationIds ?? []).join(', '));
       fact('Reference', e.reference);
       root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, e.status)), dl);
@@ -332,7 +332,7 @@ import Base from '../../layouts/Base.astro';
       publishBtn.disabled = dirty;
       const sizes = ['6', '7', '8', '9', '10'];
       const sizeRows = sizes.map((d) => h('div', { class: 'form price-group' }, h('h4', {}, `${d}-inch cake`),
-        money_('Starting price ($)', () => c.baseCents[d], (v) => { c.baseCents[d] = v; }), money_('Rasmalai extra ($)', () => c.rasmalaiCents[d], (v) => { c.rasmalaiCents[d] = v; })));
+        money_('Starting price ($)', () => c.baseCents[d], (v) => { c.baseCents[d] = v; })));
       root.replaceChildren(
         h('p', { class: 'hint' }, `You are editing a private draft. The website changes only when you publish. ${current ? `Published version: ${current}.` : 'Nothing published yet: the website shows the confirmed starting prices.'}`),
         ...(g.data.published?.rebuild?.status === 'failed' ? [h('div', { class: 'form note' }, h('p', { class: 'hint', role: 'status' }, 'Your latest prices are saved, but the website update could not be started. The old prices may still show.'),
@@ -350,7 +350,7 @@ import Base from '../../layouts/Base.astro';
           if (!reads.map((r) => r()).every(Boolean)) return notice('Enter each price as dollars and cents, for example 135.00.');
           if (!c.flavours.some((f: Json) => f.available) || (c.pausedCelebrationFlavours ?? []).length >= c.celebrationFlavours.length) return notice('Keep at least one flavour available in each list.');
           const r = await api('/admin/api/catalogue', 'PUT', { expectedRevision: rev, catalogue: c });
-          if (!r.ok) { notice(r.status === 409 ? 'These prices changed somewhere else. Reloaded the latest.' : r.status === 0 ? '' : 'Please check the prices. Each must be above zero (Rasmalai extra may be zero).'); if (r.status === 409) loadPrices(); return; }
+          if (!r.ok) { notice(r.status === 409 ? 'These prices changed somewhere else. Reloaded the latest.' : r.status === 0 ? '' : 'Please check the prices. Each must be above zero.'); if (r.status === 409) loadPrices(); return; }
           notice(''); await loadPrices();
         }), publishBtn),
         h('h3', {}, 'Published versions'),
@@ -362,5 +362,6 @@ import Base from '../../layouts/Base.astro';
           }, 'chip')])))));
     }
     loadInbox(true);
+    { const m = /^#enquiry=([0-9a-f-]{36})$/i.exec(location.hash); if (m) openDetail(m[1]!); } // link from the owner's enquiry email
   </script>
 </Base>

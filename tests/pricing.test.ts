@@ -4,16 +4,14 @@ import { readFileSync } from 'node:fs';
 import { cakeStartingPrice, browniePriceCents, splitPayment, paymentPlan, canRequestReschedule, chicagoToInstant, isCelebrationFlavour, celebrationFlavours } from '../src/data/pricing.ts';
 import { celebrationCake, cupcakes, brownies, paymentTerms, businessEmail, tagline, pending } from '../src/data/business.ts';
 
-const price = (d: number, rasmalai: boolean) => (cakeStartingPrice({ tiers: [d], rasmalai }) as { cents: number }).cents;
+const price = (d: number) => (cakeStartingPrice({ tiers: [d] }) as { cents: number }).cents;
 
-test('single-tier base and Rasmalai starting prices for all five sizes', () => {
-  assert.deepEqual([6, 7, 8, 9, 10].map((d) => price(d, false)), [13500, 14500, 17000, 21000, 25000]);
-  assert.deepEqual([6, 7, 8, 9, 10].map((d) => price(d, true)), [15000, 16500, 20000, 24500, 28500]);
-  assert.deepEqual([6, 7, 8, 9, 10].map((d) => price(d, true) - price(d, false)), [1500, 2000, 3000, 3500, 3500]);
+test('single-tier base starting prices for all five sizes (no Rasmalai amounts: quoted personally)', () => {
+  assert.deepEqual([6, 7, 8, 9, 10].map(price), [13500, 14500, 17000, 21000, 25000]);
 });
-test('multi-tier cakes (Rasmalai or not) are quote-required, never extrapolated; invalid sizes throw', () => {
-  for (const tiers of [[8, 6], [10, 8, 6]]) for (const rasmalai of [true, false]) assert.equal(cakeStartingPrice({ tiers, rasmalai }).kind, 'quote-required');
-  assert.throws(() => cakeStartingPrice({ tiers: [11], rasmalai: false })); assert.throws(() => cakeStartingPrice({ tiers: [], rasmalai: false }));
+test('multi-tier cakes are quote-required, never extrapolated; invalid sizes throw', () => {
+  for (const tiers of [[8, 6], [10, 8, 6]]) assert.equal(cakeStartingPrice({ tiers }).kind, 'quote-required');
+  assert.throws(() => cakeStartingPrice({ tiers: [11] })); assert.throws(() => cakeStartingPrice({ tiers: [] }));
 });
 test('brownies: one $10 upgrade per box or slab, no per-topping or per-piece multiplication', () => {
   assert.equal(browniePriceCents({ format: 'box', toppings: [] }), 3500);

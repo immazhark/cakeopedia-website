@@ -1,0 +1,31 @@
+---
+// The three inspiration categories as an editorial row: one genuine photograph each, linking to its gallery.
+import Picture from './Picture.astro';
+import { categories, categoryBlurb, bySlug, type Category } from '../data/creations';
+interface Props { level?: 2 | 3; eager?: boolean }
+const { level = 3, eager = false } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+const keys = Object.keys(categories) as Category[];
+---
+<ul class="c-cats">
+  {keys.map((k, i) => { const p = bySlug(categoryBlurb[k].cover); return (
+    <li class={`c-cat c-cat--${i + 1}`}>
+      <a href={`/collections/${k}/`}>
+        <span class="c-catpic"><Picture slug={p.slug} alt={p.alt} sizes="(min-width: 1024px) 30vw, 92vw" focus={p.focus} eager={eager && i === 0} /></span>
+        <span class="c-catcap"><H class="c-hname">{categories[k]}</H><span class="c-catline">{categoryBlurb[k].line}</span><span class="c-catgo">View the collection <span aria-hidden="true">→</span></span></span>
+      </a>
+    </li>); })}
+</ul>
+<style is:global>
+  .c-cats{list-style:none;margin:0;padding:0;display:grid;gap:36px}
+  .c-cat a{display:block;color:inherit;text-decoration:none}
+  .c-catpic{display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r);background:var(--beige)}
+  .c-catpic img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+  .c-catcap{display:grid;gap:6px;padding-top:14px}
+  .c-catline{color:var(--brown);font-size:15px;line-height:1.5}
+  .c-catgo{font-weight:500;font-size:14px;letter-spacing:.04em;border-bottom:1px solid var(--line-l);justify-self:start;padding-block:10px 2px}
+  @media (hover:hover){.c-cat a:hover .c-catpic img{transform:scale(1.03)}.c-cat a:hover .c-catgo{border-color:var(--forest)}}
+  @media (min-width:640px) and (max-width:1023px){.c-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}.c-cat--3{grid-column:1/2}}
+  @media (min-width:1024px){.c-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}.c-cat--2{margin-top:72px}.c-cat--3{margin-top:36px}}
+  @media (prefers-reduced-motion:reduce){.c-catpic img{transition:none}}
+</style>

@@ -48,13 +48,18 @@ test('no original-media paths or private provenance in built pages', async () =>
 });
 
 test('collections are crawlable links with correct semantics, and the preview emits noindex headers', async () => {
-  for (const cat of ['floral', 'vintage', 'celebration', 'minis']) {
+  for (const cat of ['floral', 'custom-theme', 'vintage']) {
     const html = await read(`collections/${cat}/index.html`);
     assert.match(html, /<h1/);
     assert.match(html, /aria-current="page"/);
     assert.doesNotMatch(html, /aria-pressed/);
   }
   assert.match(await read('creations/index.html'), /href="\/collections\/floral\/"/);
+  assert.match(await read('_redirects'), /\/collections\/celebration\/ \/collections\/custom-theme\/ 301/); // retired categories keep working as real 301s
+  assert.match(await read('_redirects'), /\/collections\/minis \/collections\/custom-theme\/ 301/);
+  const hub = await read('collections/index.html');
+  assert.deepEqual([...hub.matchAll(/class="c-cat c-cat--\d"/g)].length, 3); // exactly three inspiration categories
+  for (const k of ['floral', 'custom-theme', 'vintage']) assert.match(hub, new RegExp(`href="/collections/${k}/"`));
   assert.match(await read('_headers'), /X-Robots-Tag: noindex/);
   assert.match(await read('_headers'), /Content-Security-Policy: frame-ancestors 'none'\r?\n  X-Frame-Options: DENY/);
 });

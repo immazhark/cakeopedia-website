@@ -96,7 +96,7 @@ test('enquiry links its uploads atomically; foreign or missing attachments are r
   const bucket = new MemoryBucket(), sid = crypto.randomUUID();
   const { attachmentId } = (await (await handleUpload(up(await png(), sid), deps(bucket))).json()) as { attachmentId: string };
   const d = (owns = true) => ({ store: new EnquiryStore(db), origin: ORIGIN, creationIds: new Set<string>(), allowRequest: async () => true, verifyBot: async () => true, ...(owns ? { ownsUploads: (s: string, ids: string[]) => ownsUploads(deps(bucket).db, s, ids) } : {}) });
-  const body = (id: string, ids: string[]) => ({ submissionId: id, name: 'Synthetic', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: true, privacyAck: true, attachmentIds: ids });
+  const body = (id: string, ids: string[]) => ({ submissionId: id, name: 'Synthetic', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: false, eventDate: '2028-02-29', servings: 12, flavour: 'Not sure yet', theme: 'Test theme', privacyAck: true, attachmentIds: ids });
   const post = (b: object, dd = d()) => handleEnquiry(new Request(`${ORIGIN}/api/enquiries`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }), dd);
   assert.equal((await post(body(crypto.randomUUID(), [attachmentId]))).status, 400); // belongs to another submission
   assert.equal((await post(body(sid, [crypto.randomUUID()]))).status, 400); // does not exist
@@ -132,7 +132,7 @@ test('owner can read an attached picture only when authorised; unattached and un
   assert.equal((await read(attachmentId, null)).status, 401);
   assert.equal((await read(attachmentId, token)).status, 404); // not yet attached to an enquiry
   const d = { store: new EnquiryStore(db), origin: ORIGIN, creationIds: new Set<string>(), allowRequest: async () => true, verifyBot: async () => true, ownsUploads: (s: string, ids: string[]) => ownsUploads(deps(bucket).db, s, ids) };
-  await handleEnquiry(new Request(`${ORIGIN}/api/enquiries`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify({ submissionId: sid, name: 'S', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: true, privacyAck: true, attachmentIds: [attachmentId] }) }), d);
+  await handleEnquiry(new Request(`${ORIGIN}/api/enquiries`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify({ submissionId: sid, name: 'S', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: false, eventDate: '2028-02-29', servings: 12, flavour: 'Not sure yet', theme: 'Test theme', privacyAck: true, attachmentIds: [attachmentId] }) }), d);
   const ok = await read(attachmentId, token);
   assert.equal(ok.status, 200);
   assert.equal(ok.headers.get('Content-Type'), 'image/png');
@@ -176,7 +176,7 @@ test('a lost object delete leaves a tombstone the purge finishes, never an untra
 // ---- lifecycle: ready state, exclusive claims, verified attachment, guarded deletes
 const enquiryDeps = (bucket: Bucket, owns?: (s: string, ids: string[]) => Promise<boolean>) => ({ store: new EnquiryStore(db), origin: ORIGIN, creationIds: new Set<string>(), allowRequest: async () => true, verifyBot: async () => true, ownsUploads: owns ?? ((s: string, ids: string[]) => ownsUploads(deps(bucket).db, s, ids)) });
 const postEnquiry = (sid: string, ids: string[], d: ReturnType<typeof enquiryDeps>) => handleEnquiry(new Request(`${ORIGIN}/api/enquiries`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ submissionId: sid, name: 'Synthetic', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: true, privacyAck: true, attachmentIds: ids }) }), d);
+  body: JSON.stringify({ submissionId: sid, name: 'Synthetic', contact: { kind: 'email', value: 'a@example.invalid' }, dateUndecided: false, eventDate: '2028-02-29', servings: 12, flavour: 'Not sure yet', theme: 'Test theme', privacyAck: true, attachmentIds: ids }) }), d);
 const enquiryRows = async (sid: string) => (await db.prepare('SELECT count(*) AS n FROM enquiries WHERE submission_id = ?').bind(sid).first<{ n: number }>())!.n;
 
 test('an upload is not attachable until its object is stored', async () => {

@@ -42,7 +42,7 @@ const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servin
     type C = { id: string; label: string; servings: number; kind: string };
     const cfgs: C[] = JSON.parse(document.getElementById('cfg')!.textContent!);
     const form = document.getElementById('finder') as HTMLFormElement, input = document.getElementById('guests') as HTMLInputElement, out = document.getElementById('result')!;
-    const enquire = (n: number, c: C) => `/enquiry/?servings=${n}&size=${encodeURIComponent(c.label)}`;
+    const enquire = (n: number, _c: C) => `/enquiry/?servings=${n}`;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const n = Number(input.value);

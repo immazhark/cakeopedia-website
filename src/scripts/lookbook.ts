@@ -1,7 +1,6 @@
 // Hearts, the cake detail sheet (own history entry, Esc, arrows, focus return) and the image-failure fallback.
-import { DRAFT_KEY, designs, imageOf, srcsetOf, designById } from '../data/atelier.ts';
-import { draftWithDesign } from './wizard-logic.ts';
-import { closeModal, getSaved, openModal, setSaved, store, toast } from './shell.ts';
+import { designs, imageOf, srcsetOf, designById } from '../data/atelier.ts';
+import { closeModal, getSaved, openModal, setSaved, toast } from './shell.ts';
 
 /** M1: an image can fail before any listener exists, so check the settled state first, then listen. */
 function watchImages() {
@@ -70,7 +69,7 @@ if (dlg) {
   $('detail-next').addEventListener('click', () => page(1));
   $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
   $('detail-exp').addEventListener('click', (e) => { const on = $('detail-info').classList.toggle('c-exp'); (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(on)); });
-  $('detail-enq').addEventListener('click', () => { store.set(DRAFT_KEY, draftWithDesign(store.get(DRAFT_KEY), designs[idx]!.id)); history.replaceState(null, '', location.pathname + location.search); });
+  $('detail-enq').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); });
   const fromHash = () => { const m = /^#cake-([a-z0-9-]+)$/.exec(location.hash); if (m && designById(m[1]!)) show(m[1]!); else hide(); };
   addEventListener('popstate', fromHash);
   fromHash();

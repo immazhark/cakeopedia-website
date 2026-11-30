@@ -9,6 +9,7 @@ export interface Enquiry {
   notes: string | null;
   size: string | null;
   flavour: string | null;
+  theme: string | null;
   addons: string[];
   fulfilment: 'pickup' | 'delivery' | 'not-sure';
   budgetCents: number | null;
@@ -17,7 +18,7 @@ export interface Enquiry {
 }
 export class InvalidInput extends Error {}
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const fields = new Set(['submissionId', 'name', 'contact', 'eventDate', 'dateUndecided', 'occasion', 'servings', 'notes', 'creationIds', 'botToken', 'size', 'flavour', 'addons', 'fulfilment', 'budgetCents', 'privacyAck', 'attachmentIds']);
+const fields = new Set(['submissionId', 'name', 'contact', 'eventDate', 'dateUndecided', 'occasion', 'servings', 'notes', 'creationIds', 'botToken', 'size', 'flavour', 'theme', 'addons', 'fulfilment', 'budgetCents', 'privacyAck', 'attachmentIds']);
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new InvalidInput();
   return value as Record<string, unknown>;
@@ -72,7 +73,7 @@ export function validate(value: unknown, allowedCreations: ReadonlySet<string>):
   const enquiry: Enquiry = {
     submissionId: data.submissionId.toLowerCase(), name: text(data.name, 100, true)!,
     contact: { kind, value: contactValue }, eventDate, dateUndecided: data.dateUndecided,
-    occasion: text(data.occasion, 100), servings, notes: text(data.notes, 2000), size: text(data.size, 100), flavour: text(data.flavour, 100),
+    occasion: text(data.occasion, 100), servings, notes: text(data.notes, 2000), size: text(data.size, 100), flavour: text(data.flavour, 100), theme: text(data.theme, 300),
     addons: [...new Set(addons)].sort(), fulfilment, budgetCents: budget,
     creationIds: [...new Set(refs as string[])].sort(),
     attachmentIds: [...new Set((files as string[]).map(id => id.toLowerCase()))].sort(),

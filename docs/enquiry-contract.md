@@ -5,6 +5,8 @@ core now implements the minimal email payload, bounded body/validation, D1 persi
 and replay. It is not connected to the closed public Worker entry point. No live
 intake, inbox or notification dispatcher is implemented. See local-development.md.
 
+> **Updated 29 Nov 2026 (owner):** the public form sends only submissionId, name, contact, eventDate (required), servings (required), flavour (required, approved list or "Not sure yet"), theme (required, max 300), notes (optional), attachmentIds (0-3), privacyAck, botToken. The Worker rejects a public enquiry missing date, servings, flavour or theme; occasion, size, add-ons, fulfilment, budget and creationIds remain accepted only for owner-entered and historical records. Owner email: subject `New Cake Enquiry — Cakeopedia Austin | <reference>`, details in the body, picture count, dashboard deep link; no attachments. Supersedes the older form description below.
+
 ## Customer form
 Required: name and a supported contact route. Email is the proposed initial route; if owner chooses phone/Instagram instead, adapt validators and acknowledge on-screen without inventing an email address. Optional/unsure: event date, occasion, servings, general area, budget, flavours and notes. Selected website creation IDs prefill automatically. Up to three optional inspiration images may depict any reference design, not only Cakeopedia work. Include optional Additional comments; all images are inspiration, not exact-reproduction promises. Date is a local calendar date, not midnight UTC. Fulfilment times use America/Chicago later.
 
