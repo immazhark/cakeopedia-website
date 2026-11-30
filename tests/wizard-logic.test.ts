@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blankState, buildPayload, NOT_SURE, publishedFlavourNames, validate, type FormState } from '../src/scripts/wizard-logic.ts';
+import { blankState, buildPayload, NOT_SURE, publishedFlavourNames, receiptReference, validate, type FormState } from '../src/scripts/wizard-logic.ts';
 import { validate as workerValidate } from '../worker/contract.ts';
 
 const TODAY = '2026-12-01', FLAVOURS = ['Classic Vanilla', 'Rasmalai Cake'];
@@ -67,4 +67,11 @@ test('malformed, unavailable, or empty projections retain the build-time fallbac
     { version: 1, catalogue: { flavours: [{ name: 'x'.repeat(101), available: true }] } }]) {
     assert.equal(publishedFlavourNames(value), null);
   }
+});
+
+
+test('only a valid receipt from a successful response is accepted', () => {
+  const ref='CK-3f0c1c52-8f3e-4a7e-9f5b-0d2d6e8e6a11';
+  assert.equal(receiptReference({reference:ref}),ref);
+  for(const bad of [null,{},[],{reference:'CK-test'},{reference:'CK-'+'-'.repeat(36)},{reference:42},{reference:ref+'x'}]) assert.equal(receiptReference(bad),null);
 });

@@ -10,6 +10,7 @@ assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname) && base.protocol ==
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const picture = await sharp({ create: { width: 160, height: 120, channels: 3, background: '#91ae8f' } }).png().toBuffer();
 const attachmentId = '89ac434f-763c-4568-9db1-7ffba3c6dbf4';
+const receipt = 'CK-3f0c1c52-8f3e-4a7e-9f5b-0d2d6e8e6a11';
 const widget = "window.turnstile={render(el,o){this.o=o;return 'synthetic-widget'},reset(){queueMicrotask(()=>this.o.callback('synthetic-test-token'))},remove(){}};window.syntheticUnlock=()=>window.turnstile.o.callback('synthetic-test-token')";
 for (const [engine, type] of Object.entries({ firefox, webkit })) {
   const browser = await type.launch();
@@ -55,7 +56,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         }
         if (url.pathname === '/api/enquiries') {
           submissions.push(route.request().postDataJSON());
-          return route.fulfill(submissions.length === 1 ? { status: 503, json: { error: 'receipt_unconfirmed' } } : { status: 201, json: { reference: 'CK-TESTONLY' } });
+          return route.fulfill(submissions.length === 1 ? { status: 503, json: { error: 'receipt_unconfirmed' } } : submissions.length === 2 ? { status: 201, json: { reference: 'invalid' } } : { status: 200, json: { reference: receipt } });
         }
         return route.continue();
       });
@@ -110,8 +111,15 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         assert.equal(await page.locator('#f-theme').inputValue(), 'Synthetic floral theme');
         assert.equal(await page.locator('#f-contact').inputValue(), '(512) 555-0100');
         await page.locator('#btn-next').evaluate(el => el.click());
-        await page.waitForURL('**/enquiry-received/?ref=CK-TESTONLY');
-        assert.equal(submissions.length, 2);
+        await page.locator('#sent-fail .c-errbox').waitFor();
+        assert.equal(await page.locator('#f-contact').inputValue(), '(512) 555-0100');
+        assert.equal(new URL(page.url()).pathname, '/enquiry/', 'invalid HTTP success does not confirm receipt');
+        await page.locator('#btn-next').evaluate(el => el.click());
+        await page.waitForURL('**/enquiry-received/?ref='+receipt);
+        await page.locator('#ref').waitFor({state:'visible'});
+        assert.equal(await page.locator('#ref-value').textContent(),receipt);
+        assert.equal(submissions.length, 3);
+        assert.equal(submissions[0].submissionId, submissions[2].submissionId);
         assert.equal(submissions[0].submissionId, submissions[1].submissionId, 'same idempotency key on retry');
         assert.deepEqual(submissions[1].attachmentIds, []);
         assert.equal(submissions[1].contact.kind, 'phone');
