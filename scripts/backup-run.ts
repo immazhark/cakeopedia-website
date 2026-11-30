@@ -21,7 +21,7 @@ const stateDir = join(process.env.LOCALAPPDATA ?? '.', source === 'production' |
 mkdirSync(stateDir, { recursive: true });
 
 const load = (): Status => { try { return { ...emptyStatus(), ...(JSON.parse(readFileSync(statusFile, 'utf8')) as Status) }; } catch { return emptyStatus(); } };
-const save = (s: Status) => writeFileSync(statusFile, JSON.stringify(s, null, 1));
+const save = (s: Status) => { const pending = statusFile + '.tmp'; writeFileSync(pending, JSON.stringify(s, null, 1)); renameSync(pending, statusFile); };
 function log(fields: Record<string, string | number | boolean | null>) {
   try { if (existsSync(logFile) && statSync(logFile).size > 1_000_000) renameSync(logFile, logFile + '.1'); appendFileSync(logFile, logLine({ t: new Date().toISOString(), ...fields }) + '\n'); } catch { /* logging must never break a backup */ }
 }
@@ -72,26 +72,32 @@ const step = (stage: string, argv: string[], script = 'scripts/backup.ts') => {
   try { execFileSync(process.execPath, [script, ...argv], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, WRANGLER_CONFIG: src.config }, timeout: 20 * 60_000 }); }
   catch (e) { const code = (e as { status?: number }).status ?? -1; throw Object.assign(new Error(stage), { stage, code }); }
 };
+// Record an incomplete attempt before any external operations, so a terminated process remains retryable.
+status = { ...status, lastAttemptAt: Math.max(now, (status.lastSuccessAt ?? 0) + 1) }; save(status);
 await ping('/start');
 try {
   step('export', ['export', tmp, ...(src.local ? ['--local'] : [])]);
   step('check', ['check', tmp]); // decrypt the encrypted file and load it into a scratch database before it leaves this machine
   const bytes = statSync(tmp).size, key = objectKey(now, source);
   step('upload', ['upload', tmp, key]); // the signed payload hash makes Backblaze reject a corrupted upload
-  status = recordSuccess(status, now, key, bytes);
-  save(status);
-  log({ evt: 'backup', ok: true, source, key, bytes });
-  console.log(`Backup OK: ${key} (${bytes} encrypted bytes).`);
-  const c = capacity(status);
-  if (c.level !== 'ok') { log({ evt: 'capacity', level: c.level, projectedGB: +(c.projectedBytes / 1e9).toFixed(2) }); notify('Cakeopedia backup storage', `Projected backup storage is ${(c.fraction * 100).toFixed(0)}% of the free 10 GB over 70 days (${c.level}). Review it.`); }
-  if (stale) log({ evt: 'recovered', reason: 'a missed run was caught up' });
-  process.exitCode = c.level === 'critical' ? 1 : 0;
-  if (!src.local) { // extras that are not in the database dump; each failure is reported on its own and the database backup above stands
-    for (const [stage, script, what] of [['ledger', 'scripts/backup-ledger.ts', 'the erasure ledger (needed to re-apply erasures after a restore)'], ['r2', 'scripts/backup-r2.ts', 'customer pictures']] as const) {
+  log({ evt: 'database-upload', ok: true, source, key, bytes });
+  console.log(`Database backup uploaded: ${key} (${bytes} encrypted bytes).`);
+  if (!src.local) {
+    // The upload is retained, but the entire run is incomplete until both follow-up stages succeed.
+    let incomplete = false;
+    for (const [stage, script, what] of [['ledger', 'scripts/backup-ledger.ts', 'the erasure ledger'], ['r2', 'scripts/backup-r2.ts', 'customer pictures']] as const) {
       try { step(stage, ['--source', source], script); log({ evt: stage, ok: true, source }); }
-      catch (e2) { log({ evt: stage, ok: false, source, stage, code: (e2 as { code?: number }).code ?? -1 }); notify(`Cakeopedia ${stage} backup failed`, `The database backup worked but backing up ${what} failed. Run: node ${script} --source ${source}`); process.exitCode = 1; }
+      catch (e2) { incomplete = true; log({ evt: stage, ok: false, source, stage, code: (e2 as { code?: number }).code ?? -1 }); notify(`Cakeopedia ${stage} backup failed`, `The database backup worked but backing up ${what} failed. The next run will retry.`); }
     }
+    if (incomplete) throw Object.assign(new Error('follow-up stages'), { stage: 'follow-up', code: 1 });
   }
+  status = recordSuccess(status, Date.now(), key, bytes); save(status);
+  log({ evt: 'backup', ok: true, source, key, bytes });
+  console.log(`Backup OK: ${key} (${bytes} encrypted bytes; all required stages complete).`);
+  const c = capacity(status);
+  if (c.level !== 'ok') { log({ evt: 'capacity', level: c.level, projectedGB: +(c.projectedBytes / 1e9).toFixed(2) }); notify('Cakeopedia backup storage', `Projected database backup storage is ${(c.fraction * 100).toFixed(0)}% of the free 10 GB over 70 days (${c.level}). Review it.`); }
+  if (stale) log({ evt: 'recovered', reason: 'a missed or incomplete run was caught up' });
+  process.exitCode = c.level === 'critical' ? 1 : 0;
   await ping(process.exitCode ? '/fail' : '');
 } catch (e) {
   const { stage = 'unknown', code = -1 } = e as { stage?: string; code?: number };

@@ -22,7 +22,7 @@ test('status: success resets failures and keeps one entry per day; failure count
   s = recordSuccess(s, T0, 'backups/d1/production/2026-11-27.ckbak', 500); s = recordSuccess(s, T0 + H, 'k2', 700);
   assert.deepEqual([s.consecutiveFailures, s.recent.length, s.recent[0]!.bytes, s.lastObjectKey], [0, 1, 700, 'k2']);
   s = recordFailure(s, T0 + 30 * H);
-  assert.deepEqual([s.lastSuccessAt, s.consecutiveFailures, freshness(s, T0 + 30 * H), freshness(s, T0 + 40 * H)], [T0 + H, 1, 'ok', 'stale']);
+  assert.deepEqual([s.lastSuccessAt, s.consecutiveFailures, freshness(s, T0 + 30 * H), freshness(s, T0 + 40 * H)], [T0 + H, 1, 'stale', 'stale']);
   let many = emptyStatus(); for (let d = 0; d < 120; d++) many = recordSuccess(many, T0 + d * 24 * H, 'k', 1);
   assert.equal(many.recent.length, 80); assert.equal(many.recent.at(-1)!.day, dayOf(T0 + 119 * 24 * H));
 });
@@ -67,4 +67,24 @@ test('Windows DPAPI round trip (real): the stored file is not plain text and onl
   assert.ok(!readFileSync(file, 'ascii').includes(secret) && !readFileSync(file, 'ascii').includes('synthetic'));
   assert.equal(readPassphrase(file), secret);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('a failed follow-up backup is retried even if a database upload succeeded recently', () => {
+  const prior = recordSuccess(emptyStatus(), T0, 'k', 100);
+  const partial = recordFailure(prior, T0 + H);
+  assert.equal(shouldRun(partial, T0 + H + 60_000, false).run, true);
+  assert.equal(freshness(partial, T0 + H + 60_000), 'stale');
+  assert.equal(shouldRun(recordSuccess(partial, T0 + 2 * H, 'k2', 100), T0 + 3 * H, false).run, false);
+});
+test('a future-dated success cannot suppress backups after a clock correction', () => {
+  const s = recordSuccess(emptyStatus(), T0 + H, 'k', 100);
+  assert.equal(shouldRun(s, T0, false).run, true);
+  assert.equal(freshness(s, T0), 'stale');
+});
+
+test('an interrupted attempt recorded after a successful run is retryable', () => {
+  const prior = recordSuccess(emptyStatus(), T0, 'k', 100);
+  const interrupted = { ...prior, lastAttemptAt: T0 + H };
+  assert.equal(shouldRun(interrupted, T0 + 2 * H, false).run, true);
+  assert.equal(freshness(interrupted, T0 + 2 * H), 'stale');
 });

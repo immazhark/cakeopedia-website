@@ -11,8 +11,10 @@ export const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 /** A run is skipped if a backup succeeded recently (so a catch-up start after a missed schedule, or a double trigger, does not upload twice). */
 export function shouldRun(s: Status, now: number, force: boolean, minHours = 20): { run: boolean; reason: string } {
   if (force) return { run: true, reason: 'forced' };
+  if (s.consecutiveFailures > 0 || (s.lastAttemptAt !== null && (s.lastSuccessAt === null || s.lastAttemptAt > s.lastSuccessAt))) return { run: true, reason: 'previous backup incomplete' };
   if (s.lastSuccessAt === null) return { run: true, reason: 'no backup has ever succeeded' };
   const age = now - s.lastSuccessAt;
+  if (age < 0) return { run: true, reason: 'clock moved backwards' };
   return age >= minHours * HOUR ? { run: true, reason: `last success was ${Math.floor(age / HOUR)} h ago` } : { run: false, reason: `last success was ${Math.floor(age / HOUR)} h ago (under ${minHours} h)` };
 }
 
@@ -26,7 +28,7 @@ export type Health = 'ok' | 'stale' | 'never';
 /** 'stale' means no success within maxHours: the daily job missed at least one run and did not recover. */
 export function freshness(s: Status, now: number, maxHours = 36): Health {
   if (s.lastSuccessAt === null) return 'never';
-  return now - s.lastSuccessAt > maxHours * HOUR ? 'stale' : 'ok';
+  return s.consecutiveFailures > 0 || (s.lastAttemptAt !== null && s.lastAttemptAt > s.lastSuccessAt) || now < s.lastSuccessAt || now - s.lastSuccessAt > maxHours * HOUR ? 'stale' : 'ok';
 }
 
 export interface Capacity { projectedBytes: number; capBytes: number; fraction: number; level: 'ok' | 'warn' | 'critical' }
