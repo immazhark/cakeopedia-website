@@ -46,6 +46,9 @@ test('every real erasure writes the ledger inside its batch: owner and retention
   await seed('e1', 'CK-erase-owner'); await seed('e2', 'CK-erase-retention');
   const bucket = { delete: async () => undefined };
   assert.deepEqual(await eraseEnquiry(A(), 'e1', 'owner@example.invalid', 2000, bucket, 'CK-erase-owner'), { ok: true, alreadyErased: false });
+  assert.deepEqual(await eraseEnquiry(A(), 'e2', 'retention', 3000, bucket, undefined, false), { ok: false, error: 'status_changed' });
+  assert.equal(await ledger('CK-erase-retention'), null);
+  await db.prepare("INSERT INTO enquiry_events (id,enquiry_id,status,created_at,actor) VALUES ('closed-e2','e2','closed',2000,'t')").run();
   assert.deepEqual(await eraseEnquiry(A(), 'e2', 'retention', 3000, bucket, undefined, false), { ok: true, alreadyErased: false });
   assert.equal((await ledger('CK-erase-owner'))?.source, 'owner'); assert.equal((await ledger('CK-erase-retention'))?.source, 'retention');
   await eraseEnquiry(A(), 'e1', 'owner@example.invalid', 9000, bucket, 'CK-erase-owner');
