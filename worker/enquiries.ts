@@ -1,5 +1,6 @@
 import { fingerprint, InvalidInput, validate } from './contract.ts';
 import { Conflict, EnquiryStore } from './store.ts';
+import { chicagoDate } from '../src/data/pricing.ts';
 
 export interface Dependencies {
   store: EnquiryStore;
@@ -7,6 +8,7 @@ export interface Dependencies {
   creationIds: ReadonlySet<string>;
   allowRequest: (request: Request) => Promise<boolean>;
   verifyBot: (token: string) => Promise<boolean>;
+  now?: () => number; // deterministic clock for Austin calendar-date validation
   /** Required to accept attachmentIds: true only if all belong, unattached, to this submission. */
   ownsUploads?: (submissionId: string, ids: string[]) => Promise<boolean>;
 }
@@ -43,8 +45,6 @@ export async function handleEnquiry(request: Request, deps: Dependencies): Promi
     // Limit replay traffic too. Origin is an abuse signal, never authentication.
     if (!await deps.allowRequest(request)) return response(429, { error: 'try_later' });
     const { enquiry, botToken } = validate(await readBody(request), deps.creationIds);
-    // The public form (29 Nov 2026) needs a date, a serving size, a flavour and a theme; the owner-entered path (admin) keeps the looser contract.
-    if (!enquiry.eventDate || enquiry.servings === null || !enquiry.flavour || !enquiry.theme) throw new InvalidInput();
     const hash = await fingerprint(enquiry);
     const previous = await deps.store.find(enquiry.submissionId);
     if (previous) {
@@ -52,6 +52,8 @@ export async function handleEnquiry(request: Request, deps: Dependencies): Promi
       // Safe retry after a lost response: do not consume the same single-use bot token.
       return response(200, { received: true, reference: previous.reference, notificationStatus: 'pending' });
     }
+    // New public enquiries use the current form rules; an exact replay keeps its original receipt even after a form change or midnight.
+    if (!enquiry.eventDate || enquiry.eventDate < chicagoDate((deps.now ?? Date.now)()) || enquiry.servings === null || !enquiry.flavour || !enquiry.theme) throw new InvalidInput();
     if (enquiry.attachmentIds.length > 0 && !(await deps.ownsUploads?.(enquiry.submissionId, enquiry.attachmentIds))) throw new InvalidInput();
     if (!await deps.verifyBot(botToken)) return response(400, { error: 'verification_failed' });
     const result = await deps.store.save(enquiry, hash);
