@@ -12,7 +12,7 @@ const strict = process.env.REVIEW_ALLOW_MISSING_LEGACY !== '1';
 const evidence = { commit: process.env.GITHUB_SHA ?? 'local', method: 'Chrome localhost preview build; open enquiry from dev; reduced motion; no CPU/network throttling; external requests blocked; early lab observations only, cumulative layout movement not session-window CLS', strictMedia: strict, completeMedia: false, cases: [] };
 try {
   for (const [width, height] of [[320,568],[390,844],[1440,900]]) {
-    for (const [path, base] of [['/', preview], ['/collections/', preview], ['/studio/', preview], ['/menu/', preview], ['/enquiry/', dev]]) {
+    for (const [path, base] of [['/', preview], ['/collections/', preview], ['/menu/', preview], ['/enquiry/', dev]]) {
       const c = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
       const p = await c.newPage();
       p.setDefaultTimeout(15000); p.setDefaultNavigationTimeout(20000);
@@ -77,7 +77,6 @@ try {
         }
         if (path === '/enquiry/') assert.equal(await p.locator('#wiz-form').count(), 1, 'open local form');
         if (path === '/' && width < 800) assert.equal(metrics.heroAboveTab, true, name + ': hero CTA above tab bar');
-        if (path === '/' || path === '/studio/') assert.equal(await p.locator('#studio-video').getAttribute('src'), null, name + ': no MP4 attached under reduced motion');
         // The initial metrics above are not affected by explicit decoding for the review frame.
         if (path === '/') await p.locator('.c-stage img').evaluate(async img => {
           await img.decode();

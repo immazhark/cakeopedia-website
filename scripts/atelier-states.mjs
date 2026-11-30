@@ -17,7 +17,7 @@ for (const [name, w, h] of [['mobile', 390, 844], ['desktop', 1440, 900]]) {
   await p.goBack(); await p.waitForTimeout(500);
   if (w < 800) { await p.click('#menu-btn'); await p.waitForTimeout(600); await shot('menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
   await p.goto(BASE + '/saved/'); await p.waitForTimeout(800); await shot('saved');
-  for (const [route, n] of [['/studio/', 'studio'], ['/how-it-works/', 'how'], ['/enquiry-received/?ref=CK-00000000-0000-4000-8000-000000000000', 'sent']]) { await p.goto(BASE + route); await p.waitForTimeout(1200); await shot(n); }
+  for (const [route, n] of [['/how-it-works/', 'how'], ['/enquiry-received/?ref=CK-00000000-0000-4000-8000-000000000000', 'sent']]) { await p.goto(BASE + route); await p.waitForTimeout(1200); await shot(n); }
   await ctx.close();
 }
 await browser.close();
