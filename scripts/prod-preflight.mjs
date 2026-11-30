@@ -13,6 +13,10 @@ const sameDirectory = (configured, candidate) => {
   if (typeof configured !== 'string' || !configured) return false;
   try { return realpathSync(resolve(configured)) === realpathSync(resolve(candidate)); } catch { return false; }
 };
+// Both sides must be explicitly identified; absence is not evidence of isolation.
+const identifier = (v) => typeof v === 'string' && v.length > 0 && v === v.trim() && !/\s|REPLACE/i.test(v) && v !== '00000000-0000-0000-0000-000000000000';
+const distinct = (a, b) => identifier(a) && identifier(b) && a !== b;
+const bindingId = (rows, binding, key) => Array.isArray(rows) && rows.length === 1 && rows[0]?.binding === binding ? rows[0][key] : undefined;
 const env = (f) => existsSync(f) ? Object.fromEntries(readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
 let bad = 0; const check = (ok, m) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${m}`); if (!ok) bad++; };
 const dist = process.argv[2] ?? 'dist';
@@ -25,11 +29,11 @@ if (prod && stage) {
   check(prod.main === 'worker/index.ts' || prod.main === './worker/index.ts', 'production Worker uses the reviewed entry point');
   check(sameDirectory(prod.assets?.directory, dist), 'production assets directory is the same existing artifact checked by this preflight');
   check(v.SITE_ORIGIN === 'https://cakeopedia.com', 'SITE_ORIGIN is https://cakeopedia.com');
-  check(!!v.ACCESS_AUD && v.ACCESS_AUD !== sv.ACCESS_AUD, 'production ACCESS_AUD is set and differs from staging');
+  check(distinct(v.ACCESS_AUD, sv.ACCESS_AUD), 'production and staging ACCESS_AUD are set and distinct');
   check(v.ACCESS_ISSUER === sv.ACCESS_ISSUER && /^https:\/\/[\w-]+\.cloudflareaccess\.com$/.test(v.ACCESS_ISSUER ?? ''), 'ACCESS_ISSUER is the Access team domain');
   check((v.OPERATORS ?? '').split(',').filter(Boolean).length >= 1, 'operators configured');
-  check(prod.d1_databases?.[0]?.database_id && prod.d1_databases[0].database_id !== stage.d1_databases?.[0]?.database_id, 'production D1 differs from staging D1');
-  check(prod.r2_buckets?.[0]?.bucket_name && prod.r2_buckets[0].bucket_name !== stage.r2_buckets?.[0]?.bucket_name, 'production R2 bucket differs from staging bucket');
+  check(distinct(bindingId(prod.d1_databases, 'DB', 'database_id'), bindingId(stage.d1_databases, 'DB', 'database_id')), 'production and staging each have one DB binding with distinct D1 identifiers');
+  check(distinct(bindingId(prod.r2_buckets, 'UPLOADS', 'bucket_name'), bindingId(stage.r2_buckets, 'UPLOADS', 'bucket_name')), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
   check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
@@ -44,7 +48,7 @@ if (prod && stage) {
 }
 const pe = env('.env.production'), se = env('.env.staging');
 check(pe.PUBLIC_SITE_ENV === 'production', '.env.production sets PUBLIC_SITE_ENV=production');
-check(!!pe.PUBLIC_TURNSTILE_SITE_KEY && !/^[123]x/.test(pe.PUBLIC_TURNSTILE_SITE_KEY) && pe.PUBLIC_TURNSTILE_SITE_KEY !== se.PUBLIC_TURNSTILE_SITE_KEY, 'production Turnstile site key is real and differs from staging');
+check(distinct(pe.PUBLIC_TURNSTILE_SITE_KEY, se.PUBLIC_TURNSTILE_SITE_KEY) && !/^[123]x/.test(pe.PUBLIC_TURNSTILE_SITE_KEY), 'production Turnstile site key is non-test and distinct from configured staging key');
 check(pe.PUBLIC_ENQUIRY_FORM !== 'on', 'enquiry form is OFF in the production env (turn on only at launch)');
 const read = (path) => {
   try { return readFileSync(path, 'utf8'); } catch { return ''; }

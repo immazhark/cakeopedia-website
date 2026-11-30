@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../scripts/prod-preflight.mjs', import.meta.url));
-function run({ config = {}, output = 'closed', robots = 'production', malformed = false }: { config?: object; output?: string; robots?: string; malformed?: boolean } = {}) {
+function run({ config = {}, output = 'closed', robots = 'production', malformed = false, stageConfig = {}, stageSiteKey = 'synthetic-stage-sitekey' }: { config?: object; output?: string; robots?: string; malformed?: boolean; stageConfig?: object; stageSiteKey?: string } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'cake-preflight-'));
   const write = (p: string, s: string) => writeFileSync(join(cwd, p), s);
   const prod = {
@@ -22,9 +22,9 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
   };
   try {
     write('wrangler.production.jsonc', malformed ? '{"invalid":"synthetic-private-marker",oops}' : JSON.stringify(prod));
-    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, name: 'cakeopedia-staging', vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ database_id: 'synthetic-stage' }], r2_buckets: [{ bucket_name: 'synthetic-stage-bucket' }] }));
+    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, name: 'cakeopedia-staging', vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ binding: 'DB', database_id: 'synthetic-stage' }], r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-stage-bucket' }], ...stageConfig }));
     write('.env.production', 'PUBLIC_SITE_ENV=production\nPUBLIC_TURNSTILE_SITE_KEY=synthetic-production-sitekey\n');
-    write('.env.staging', 'PUBLIC_TURNSTILE_SITE_KEY=synthetic-stage-sitekey\n');
+    write('.env.staging', `PUBLIC_TURNSTILE_SITE_KEY=${stageSiteKey}\n`);
     if (output !== 'missing') {
       mkdirSync(join(cwd, 'dist/enquiry'), { recursive: true });
       write('dist/_headers', '/*\n  Strict-Transport-Security: max-age=86400\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
@@ -92,4 +92,24 @@ test('malformed private configuration emits only a redacted diagnostic',()=>{
   assert.equal(r.status,1);
   assert.match(r.stdout,/FAIL.*configuration/i);
   assert.doesNotMatch(r.stdout+r.stderr,/synthetic-private-marker|SyntaxError/);
+});
+
+for (const [label, stageConfig, expected] of [
+  ['missing Access audience', { vars: { ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com' } }, /FAIL.*ACCESS_AUD/],
+  ['missing D1', { d1_databases: [] }, /FAIL.*D1/],
+  ['missing R2', { r2_buckets: [] }, /FAIL.*R2/],
+  ['placeholder D1', { d1_databases: [{ binding: 'DB', database_id: 'REPLACE_WITH_DATABASE_ID' }] }, /FAIL.*D1/],
+  ['wrong R2 binding', { r2_buckets: [{ binding: 'OTHER', bucket_name: 'synthetic-stage-bucket' }] }, /FAIL.*R2/],
+  ['shared D1 behind another binding', { d1_databases: [{ binding: 'DB', database_id: 'synthetic-stage' }, { binding: 'OTHER', database_id: 'synthetic-prod' }] }, /FAIL.*D1/],
+] as const) {
+  test('preflight rejects staging ' + label, () => {
+    const r = run({ stageConfig });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, expected);
+  });
+}
+test('preflight rejects missing staging Turnstile site key', () => {
+  const r = run({ stageSiteKey: '' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL.*Turnstile/);
 });
