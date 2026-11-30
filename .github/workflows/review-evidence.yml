@@ -1,0 +1,58 @@
+name: Visual review evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/review-capture.mjs'
+      - '.github/workflows/review-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/review-capture.mjs'
+      - '.github/workflows/review-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: review-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_SITE_ENV: preview
+      - name: Start local closed preview and open-form dev site
+        run: |
+          nohup npm run preview -- --port 4322 > preview.log 2>&1 &
+          nohup npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:4322/ > /dev/null && curl -fs http://127.0.0.1:4321/enquiry/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: node scripts/review-capture.mjs
+      - name: Retain commit-bound visual evidence (no private data)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-evidence-${{ github.sha }}
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Local logs on failure
+        if: failure()
+        run: tail -n 40 preview.log dev.log
