@@ -16,11 +16,12 @@ function watchImages() {
 function syncHearts() {
   const saved = getSaved();
   document.querySelectorAll<HTMLElement>('[data-heart]').forEach((b) => b.setAttribute('aria-pressed', String(saved.includes(b.dataset.heart!))));
+  if (dlg?.open) $('detail-heart').setAttribute('aria-pressed', String(saved.includes(designs[idx]!.id)));
 }
 export function toggleSave(id: string) {
   const saved = getSaved(); const i = saved.indexOf(id);
   if (i > -1) saved.splice(i, 1); else saved.push(id);
-  setSaved(saved); syncHearts(); fillDetail();
+  setSaved(saved); syncHearts();
   toast(i > -1 ? 'Removed from your moodboard' : 'Saved to your moodboard');
   document.querySelectorAll<HTMLElement>(`[data-heart="${id}"]`).forEach((b) => { b.classList.add('c-pop'); setTimeout(() => b.classList.remove('c-pop'), 220); });
   document.dispatchEvent(new CustomEvent('cka:saved'));
@@ -53,7 +54,7 @@ const pushed = () => (history.state as { cake?: string } | null)?.cake !== undef
 function hide() { if (dlg?.open) closeModal(dlg, () => { try { opener?.focus({ preventScroll: true }); } catch { /* opener gone */ } opener = null; }); }
 /** Back always closes the sheet first because the sheet owns a history entry. A deep link has none, so it replaces the hash instead. */
 function requestClose() { if (pushed()) history.back(); else { history.replaceState(null, '', location.pathname + location.search); hide(); } }
-function page(delta: number) { idx = (idx + delta + designs.length) % designs.length; fillDetail(); history.replaceState({ cake: designs[idx]!.id }, '', `#cake-${designs[idx]!.id}`); }
+function page(delta: number) { idx = (idx + delta + designs.length) % designs.length; fillDetail(); history.replaceState(pushed() ? { ...history.state, cake: designs[idx]!.id } : history.state, '', `#cake-${designs[idx]!.id}`); }
 
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
@@ -64,7 +65,7 @@ document.addEventListener('click', (e) => {
 if (dlg) {
   dlg.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-dlg-close]')) requestClose(); });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); requestClose(); });
-  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') page(-1); else if (e.key === 'ArrowRight') page(1); });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); page(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); page(1); } });
   $('detail-prev').addEventListener('click', () => page(-1));
   $('detail-next').addEventListener('click', () => page(1));
   $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
@@ -76,4 +77,5 @@ if (dlg) {
 }
 watchImages(); syncHearts();
 addEventListener('pageshow', syncHearts);
+addEventListener('storage', syncHearts);
 document.addEventListener('cka:saved', syncHearts);
