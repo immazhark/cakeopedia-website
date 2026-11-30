@@ -30,6 +30,11 @@ export function decryptBackup(blob: Uint8Array, passphrase: string): Buffer {
 
 export interface RestoreReport { tables: Record<string, number>; integrity: string }
 
+/** integrity_check does not check foreign keys; even a dump that disabled enforcement must pass this. */
+export function assertRestoreRelationships(db: DatabaseSync): void {
+  if (db.prepare('PRAGMA foreign_key_check').get() !== undefined) throw new Error('Restore check failed: foreign key integrity violation.');
+}
+
 /** Loads a SQL dump into a scratch in-memory SQLite database and reports row counts per table. Throws when a required table is missing. */
 export function checkRestore(sql: string, required: string[]): RestoreReport {
   const db = new DatabaseSync(':memory:');
@@ -40,6 +45,7 @@ export function checkRestore(sql: string, required: string[]): RestoreReport {
     const tables: Record<string, number> = {};
     for (const n of names) tables[n] = Number((db.prepare(`SELECT count(*) AS n FROM "${n.replaceAll('"', '""')}"`).get() as { n: number }).n);
     const integrity = String((db.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check);
+    assertRestoreRelationships(db);
     return { tables, integrity };
   } finally { db.close(); }
 }

@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { credsPath, loadCreds, s3 } from './b2-lib.ts';
-import { decryptBackup } from './backup-lib.ts';
+import { decryptBackup, checkRestore, REQUIRED_TABLES } from './backup-lib.ts';
 import { backupKey, parseJsonc } from './backup-r2-run-lib.ts';
 import { readPassphrase } from './backup-secret.ts';
 
@@ -49,6 +49,7 @@ if (command === 'setup') {
   const dbObject = await s3(reader, 'GET', keys.at(-1)!);
   check(dbObject.status === 200, 'database backup downloaded with the read-only key');
   const sql = decryptBackup(Buffer.from(dbObject.body), passphrase).toString('utf8');
+  if (checkRestore(sql, REQUIRED_TABLES).integrity !== 'ok') throw new Error('Restored staging dump failed structural integrity.');
   const db = new DatabaseSync(':memory:'); db.exec(sql);
   check((db.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check === 'ok', 'restored database passes integrity_check in an isolated scratch database');
   const row = db.prepare('SELECT public_reference AS r FROM enquiries WHERE id = ?').get(drill.enquiryId) as { r: string } | undefined;
