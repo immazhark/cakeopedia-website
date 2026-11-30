@@ -17,7 +17,7 @@ function run({ config = {}, output = 'closed', robots = 'production' }: { config
       NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
     d1_databases: [{ binding: 'DB', database_id: 'synthetic-prod' }],
     r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }],
-    assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] },
+    assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'] },
     ...config,
   };
   try {

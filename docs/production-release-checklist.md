@@ -36,3 +36,7 @@ Before opening public intake, complete commercial/legal and owner acceptance, in
 
 ## 6. Search consoles (after launch)
 Google Search Console and Bing Webmaster Tools: add the domain property via a DNS TXT record on the Cloudflare zone (owner-owned account step), submit `https://cakeopedia.com/sitemap.xml`.
+
+
+### Video playback release gate
+The tracked production template requires both `/media/video/*` and `/atelier/video/*` in `assets.run_worker_first`. Reconcile these routes in the existing gitignored staging/production config locally before any separately authorised deployment; do not change resources, DNS, or deploy now. On protected staging, run `BASE=<approved-staging-origin> npm run check:media:origin` against the matching built output and verify every MP4 returns `206` for `Range: bytes=0-1`. The origin check now verifies status, Content-Range, Accept-Ranges and exact response length. Verify actual studio playback on iPhone separately. Cloudflare static assets do not provide partial-content responses without Worker routing (https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).

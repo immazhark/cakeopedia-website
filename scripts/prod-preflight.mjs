@@ -21,11 +21,11 @@ if (prod && stage) {
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
   check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
-  check(Array.isArray(prod.assets?.run_worker_first) && ['/api/*', '/admin/api/*', '/health', '/media/video/*'].every(p => prod.assets.run_worker_first.includes(p)), 'all required Worker routes are configured');
+  check(Array.isArray(prod.assets?.run_worker_first) && ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'].every(p => prod.assets.run_worker_first.includes(p)), 'all required Worker routes are configured');
   check(['TURNSTILE_SECRET', 'RATE_SECRET', 'RESEND_API_KEY', 'CATALOGUE_REBUILD_HOOK'].every(k => !Object.hasOwn(v, k)), 'secrets are not plain variables');
   check(v.LIVE_ENABLED === '0' && v.NOTIFICATIONS_ENABLED === '0', 'first deploy is CLOSED: LIVE_ENABLED=0 and NOTIFICATIONS_ENABLED=0 (flip only on release authorisation)');
   check(v.RATE_CLEANUP_ENABLED === '1' && v.UPLOAD_CLEANUP_ENABLED === '1' && !('RETENTION_DAYS' in v), 'cleanup switches on, retention unset');
-  check(prod.assets?.binding === 'ASSETS' && (prod.assets.run_worker_first ?? []).includes('/media/video/*'), 'video byte-range route configured');
+  check(prod.assets?.binding === 'ASSETS' && Array.isArray(prod.assets?.run_worker_first) && ['/media/video/*', '/atelier/video/*'].every(p => prod.assets.run_worker_first.includes(p)), 'legacy and Atelier video byte-range routes configured');
   check(!JSON.stringify(prod).match(/re_[A-Za-z0-9]{20,}|0x4AAAAAA\w{20,}secret/i), 'no API keys or Turnstile secrets in the config');
 }
 const pe = env('.env.production'), se = env('.env.staging');

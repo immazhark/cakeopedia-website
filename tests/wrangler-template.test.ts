@@ -29,8 +29,8 @@ test('template is closed by default and carries no secrets or real identifiers',
   assert.ok(!/[0-9a-f]{32}/i.test(raw), 'no 32-hex account or resource identifiers');
 });
 
-test('only the API paths run the Worker first and a schedule exists for the maintenance jobs', () => {
-  assert.deepEqual([...cfg.assets.run_worker_first].sort(), ['/admin/api/*', '/api/*', '/health', '/media/video/*']);
+test('only API and video range paths run the Worker first and a schedule exists for the maintenance jobs', () => {
+  assert.deepEqual([...cfg.assets.run_worker_first].sort(), ['/admin/api/*', '/api/*', '/atelier/video/*', '/health', '/media/video/*']);
   assert.equal(cfg.triggers.crons.length, 1);
 });
 

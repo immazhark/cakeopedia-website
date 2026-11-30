@@ -9,11 +9,11 @@
   "workers_dev": false,
   "preview_urls": false,
 
-  // The static site (build with PUBLIC_SITE_ENV=production). Only the API paths run the Worker first; everything else is served as static assets.
+  // The static site (build with PUBLIC_SITE_ENV=production). Only API and video-range paths run the Worker first; everything else is served as static assets.
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS", // lets the Worker serve /media/video/* with byte ranges
-    "run_worker_first": ["/api/*", "/admin/api/*", "/health", "/media/video/*"],
+    "binding": "ASSETS", // byte ranges for both legacy and Atelier clips
+    "run_worker_first": ["/api/*", "/admin/api/*", "/health", "/media/video/*", "/atelier/video/*"],
     "not_found_handling": "404-page"
   },
 

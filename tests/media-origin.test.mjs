@@ -8,7 +8,12 @@ test('origin check passes good files and reports 404, wrong type, redirect and e
     '/media/img/a-480.avif': [200, 'image/avif', '12345'], '/media/img/b.webp': [200, 'image/jpeg', '5'], '/media/img/c.jpg': [302, 'text/html', '0'],
     '/media/video/d.mp4': [200, 'video/mp4', '0'], '/media/video/e.mp4': [200, 'video/mp4; codecs=avc1', '9'],
   };
-  const srv = createServer((q, r) => { const [s, t, l] = routes[q.url] ?? [404, 'text/html', '0']; r.writeHead(s, { 'content-type': t, 'content-length': l }); r.end(); });
+  const srv = createServer((q, r) => {
+    if (q.method === 'GET' && q.url === '/media/video/e.mp4') {
+      r.writeHead(206, { 'content-type': 'video/mp4; codecs=avc1', 'content-length': '2', 'accept-ranges': 'bytes', 'content-range': 'bytes 0-1/9' }); r.end(Buffer.alloc(2)); return;
+    }
+    const [s, t, l] = routes[q.url] ?? [404, 'text/html', '0']; r.writeHead(s, { 'content-type': t, 'content-length': l }); r.end();
+  });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${srv.address().port}`;
   const f = await checkOrigin(base, [...Object.keys(routes), '/media/img/missing.webp']);
