@@ -9,7 +9,7 @@ const c = clips[0];
 ---
 <div class="c-studio" data-clips={JSON.stringify(clips)}>
   <div class:list={["c-vid", !page && "reveal"]}>
-    <video id="studio-video" src={c.src} poster={c.poster} width="540" height="960" muted loop playsinline preload="metadata" aria-label={c.title}></video>
+    <video id="studio-video" poster={c.poster} width="540" height="960" muted loop playsinline preload="none" aria-label={c.title}></video>
     <div class="c-vctl"><button class="c-ico" id="studio-play" type="button" aria-label="Play video"><Icon name="play" /></button></div>
   </div>
   <div class:list={["c-stack", !page && "reveal"]}>

@@ -202,7 +202,8 @@ try {
       }
       await play.click();
       await p.waitForFunction(() => document.getElementById('studio-video').paused);
-      await p.evaluate(() => scrollTo(0,0));
+      await p.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+      await p.waitForFunction(() => document.getElementById('studio-video').getBoundingClientRect().top >= innerHeight);
       await video.scrollIntoViewIfNeeded();
       await p.waitForTimeout(500);
       check(await video.evaluate(v => v.paused), 'studio ' + policy + ': explicit pause survives re-entry');
