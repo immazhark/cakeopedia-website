@@ -64,3 +64,7 @@ The sender remains injected and offline; no public intake or scheduler is wired.
 
 ## Local verify gotcha
 `astro build` loads the gitignored `.env.production`, which sets `PUBLIC_SITE_ENV=production`. That makes `tests/build.test.mjs` (which expects a noindex preview build) fail locally though CI passes. Run `PUBLIC_SITE_ENV=preview npm run verify` locally. Checked 2026-11-29: 302 unit, 10 build and 6 SEO tests pass that way.
+
+
+### Windows clean verification mirror
+`node scripts/verify-clean.mjs` uses a disposable local mirror. Generate approved media derivatives in the original owner-controlled checkout first (`npm run media`, which requires private provenance); the mirror copies `public/media` but excludes private originals, backup exports, browser profiles and private environment/config files. It removes stale root configuration files from the mirror and strips inherited public build flags, catalogue fetch URL and media-bypass flags for clean verification. An explicit `STAGING_BUILD=1` remains a separate local build step (not deployment), with only the staging config copied afterward. Earlier mirrors may already contain excluded private directories: inspect and handle those privately; this change intentionally does not delete them. Do not run backup or media-generation commands in this disposable clean-verification mode.
