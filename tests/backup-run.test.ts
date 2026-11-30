@@ -68,3 +68,16 @@ test('Windows DPAPI round trip (real): the stored file is not plain text and onl
   assert.equal(readPassphrase(file), secret);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('a failed follow-up backup is retried even if a database upload succeeded recently', () => {
+  const prior = recordSuccess(emptyStatus(), T0, 'k', 100);
+  const partial = recordFailure(prior, T0 + H);
+  assert.equal(shouldRun(partial, T0 + H + 60_000, false).run, true);
+  assert.equal(freshness(partial, T0 + H + 60_000), 'stale');
+  assert.equal(shouldRun(recordSuccess(partial, T0 + 2 * H, 'k2', 100), T0 + 3 * H, false).run, false);
+});
+test('a future-dated success cannot suppress backups after a clock correction', () => {
+  const s = recordSuccess(emptyStatus(), T0 + H, 'k', 100);
+  assert.equal(shouldRun(s, T0, false).run, true);
+  assert.equal(freshness(s, T0), 'stale');
+});
