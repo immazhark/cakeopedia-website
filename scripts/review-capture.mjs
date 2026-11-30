@@ -98,7 +98,31 @@ try {
       const media = classifyReviewImages(images, strict);
       assert.deepEqual(errors, [], name + ': uncaught errors');
       if (width !== 320) await p.screenshot({ path: join(out,name+'-full.png'), fullPage:true, animations:'disabled' });
-      evidence.cases.push({ name, mode: base === preview ? 'built preview' : 'dev open form', ...metrics, media });
+      // Capture the owner's open-menu screenshot separately, after initial-render metrics.
+      let menuState = null;
+      if (path === '/' && width < 600) {
+        const opener = p.getByRole('button', { name: 'Open menu', exact: true });
+        const dialog = p.getByRole('dialog', { name: 'Menu', exact: true });
+        await opener.click();
+        await dialog.waitFor({ state: 'visible' });
+        const labels = (await dialog.getByRole('link').allTextContents()).map(s => s.trim());
+        assert.deepEqual(labels, ['How to place an order', 'Menu and Pricing', 'All creations', 'Size guide', 'Cake care', 'Story', 'Questions', 'Privacy', 'Find us on Instagram'], name + ': owner-approved menu labels');
+        const close = dialog.getByRole('button', { name: 'Close menu', exact: true });
+        assert.equal(await close.evaluate(e => document.activeElement === e), true, name + ': menu opening focus');
+        const file = name + '-menu-open.png';
+        await p.screenshot({ path: join(out, file), animations: 'disabled' });
+        await p.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert.equal(await opener.evaluate(e => document.activeElement === e), true, name + ': menu Escape restores focus');
+        await opener.click();
+        await dialog.waitFor({ state: 'visible' });
+        await dialog.getByRole('link', { name: 'Menu and Pricing', exact: true }).click();
+        await p.waitForURL(base + '/menu/');
+        assert.equal(await p.locator('h1').textContent(), 'Baked from scratch, made to your occasion', name + ': menu link reaches actual menu');
+        menuState = { file, labels, escapeRestoresFocus: true, pricingNavigation: true };
+        assert.deepEqual(errors, [], name + ': uncaught menu interaction errors');
+      }
+      evidence.cases.push({ name, mode: base === preview ? 'built preview' : 'dev open form', ...metrics, media, ...(menuState ? { menuState } : {}) });
       assert.deepEqual(media.missingRequired, [], name + ': required images');
       console.log('PASS ' + name + ' overflow=' + metrics.overflow + ' earlyLCP=' + metrics.lcp + ' cumulativeShift=' + metrics.cls + ' missingLegacy=' + media.missingLegacy.length + ' completeMedia=' + media.complete);
     } finally { await c.close(); }
