@@ -1,0 +1,101 @@
+// Browser-engine proof of the open form, with deterministic synthetic transports.
+// This is not a live Turnstile, Worker, real-device or production test.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { firefox, webkit } from 'playwright-core';
+import sharp from 'sharp';
+
+const base = new URL(process.env.BASE ?? 'http://127.0.0.1:4321');
+assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname) && base.protocol === 'http:', 'local synthetic tests only');
+const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const picture = await sharp({ create: { width: 160, height: 120, channels: 3, background: '#91ae8f' } }).png().toBuffer();
+const attachmentId = '89ac434f-763c-4568-9db1-7ffba3c6dbf4';
+const widget = "window.turnstile={render(el,o){this.o=o;return 'synthetic-widget'},reset(){queueMicrotask(()=>this.o.callback('synthetic-test-token'))},remove(){}};window.syntheticUnlock=()=>window.turnstile.o.callback('synthetic-test-token')";
+for (const [engine, type] of Object.entries({ firefox, webkit })) {
+  const browser = await type.launch();
+  try {
+    for (const width of [320, 390, 1440]) {
+      const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      const errors = [], submissions = [];
+      let uploads = 0, removals = 0;
+      page.on('pageerror', e => errors.push(String(e)));
+      await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin === 'https://challenges.cloudflare.com') {
+          if (url.pathname === '/turnstile/v0/api.js') return route.fulfill({ contentType: 'application/javascript', body: widget });
+          return route.abort();
+        }
+        if (url.origin !== base.origin) return route.abort();
+        if (url.pathname === '/api/uploads' && route.request().method() === 'POST') {
+          uploads++;
+          assert.equal(route.request().headers()['x-bot-token'], 'synthetic-test-token');
+          return route.fulfill({ status: 201, json: { attachmentId } });
+        }
+        if (url.pathname === '/api/uploads/' + attachmentId && route.request().method() === 'DELETE') {
+          removals++;
+          return route.fulfill({ status: 204 });
+        }
+        if (url.pathname === '/api/enquiries') {
+          submissions.push(route.request().postDataJSON());
+          return route.fulfill(submissions.length === 1 ? { status: 503, json: { error: 'receipt_unconfirmed' } } : { status: 201, json: { reference: 'CK-TESTONLY' } });
+        }
+        return route.continue();
+      });
+      try {
+        await page.goto(new URL('/enquiry/', base).href);
+        await page.locator('#btn-next').waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no horizontal overflow');
+        assert.equal(await page.locator('[data-pick],[data-occ],#creation-chip').count(), 0, 'no cake picker');
+        await page.locator('#btn-next').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.id === 'f-date');
+        assert.equal(await page.locator('#f-date').getAttribute('aria-invalid'), 'true');
+        assert.equal(await page.locator('#f-servings').getAttribute('aria-describedby'), 'serv-h err-servings');
+        await page.fill('#f-date', '2099-01-15');
+        await page.fill('#f-servings', '24');
+        assert.equal(await page.locator('#f-servings').getAttribute('aria-describedby'), 'serv-h');
+        await page.selectOption('#f-flavour', 'Not sure yet');
+        await page.fill('#f-theme', 'Synthetic floral theme');
+        await page.fill('#f-name', 'Synthetic Tester');
+        await page.locator('[data-kind="phone"]').click();
+        assert.equal(await page.locator('#f-contact').getAttribute('type'), 'tel');
+        await page.fill('#f-contact', '(512) 555-0100');
+        await page.check('#f-ack');
+        await page.waitForFunction(() => typeof window.syntheticUnlock === 'function');
+        // A pending selection must be cancellable even before the widget issues a token.
+        await page.setInputFiles('#f-ph', { name: 'synthetic.png', mimeType: 'image/png', buffer: picture });
+        await page.locator('#photo-cancel').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#f-ph').isDisabled(), true);
+        await page.locator('#btn-next').evaluate(el => el.click());
+        assert.equal(submissions.length, 0);
+        await page.locator('#photo-cancel').click();
+        assert.equal(await page.locator('#f-ph').isDisabled(), false);
+        await page.evaluate(() => window.syntheticUnlock());
+        assert.equal(uploads, 0, 'cancelled photo never uploads');
+        await page.setInputFiles('#f-ph', { name: 'synthetic.png', mimeType: 'image/png', buffer: picture });
+        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added' && !document.getElementById('f-ph').disabled);
+        assert.equal(uploads, 1);
+        await page.getByRole('button', { name: 'Remove photo 1' }).click();
+        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '0 of 3 added');
+        assert.equal(removals, 1);
+        assert.equal(await page.evaluate(() => document.activeElement?.id), 'f-ph', 'focus returns after photo removal');
+        await page.addScriptTag({ path: axePath });
+        const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] } })).violations.map(v => v.id));
+        assert.deepEqual(violations, [], 'automated accessibility rules');
+        await page.locator('#btn-next').evaluate(el => el.click());
+        await page.locator('#sent-fail .c-errbox').waitFor();
+        assert.equal(await page.locator('#f-theme').inputValue(), 'Synthetic floral theme');
+        assert.equal(await page.locator('#f-contact').inputValue(), '(512) 555-0100');
+        await page.locator('#btn-next').evaluate(el => el.click());
+        await page.waitForURL('**/enquiry-received/?ref=CK-TESTONLY');
+        assert.equal(submissions.length, 2);
+        assert.equal(submissions[0].submissionId, submissions[1].submissionId, 'same idempotency key on retry');
+        assert.deepEqual(submissions[1].attachmentIds, []);
+        assert.equal(submissions[1].contact.kind, 'phone');
+        assert.deepEqual(errors, [], 'no uncaught page errors');
+        console.log('PASS ' + engine + ' ' + width + 'px: open form, keyboard, hints, attachments, cancellation, retry, axe');
+      } finally { await context.close(); }
+    }
+  } finally { await browser.close(); }
+}
