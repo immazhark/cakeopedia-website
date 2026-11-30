@@ -55,3 +55,13 @@ test('every indexable page has a unique title and a useful description; the than
   }
   assert.ok(seen.size >= 30);
 });
+
+
+test('closed production enquiry describes the approved form and does not expose intake', () => {
+  const html = read('enquiry/index.html');
+  assert.doesNotMatch(html, /<form|type="file"/);
+  assert.match(html, /instagram\.com\/cakeopedia\.austin/);
+  assert.match(html, /your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments/);
+  assert.doesNotMatch(html, /your style, occasion, date and ideas/);
+  assert.match(html, /An enquiry is a request, not an order/);
+});
