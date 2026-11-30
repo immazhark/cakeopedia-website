@@ -1,44 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
-import { customCake, celebrationCake, cupcakes, brownies, ingredientStatements, ingredientScope } from '../data/business';
+import { celebrationCake, cupcakes, brownies, ingredientStatements, ingredientScope } from '../data/business';
 import { SIZES } from '../data/pricing';
+import { configs } from '../data/serving';
 import { resolveCatalogue } from '../data/catalogue';
 import approved from '../data/catalogue-approved.json'; // the owner's last published snapshot; null until she publishes
+import { formatMenuPrice } from '../data/menu-presentation';
 const cat = resolveCatalogue(approved);
 const fromCents = Math.min(...Object.values(cat.baseCents));
-const availableFlavours = cat.flavours.filter((f) => f.available);
-const numberWords = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
-const count = (n: number) => numberWords[n] ?? String(n);
-import { formatMenuPrice } from '../data/menu-presentation';
 const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
+// Rasmalai is listed last, with its own note (owner, 29 and 30 Nov 2026). Display order only: the catalogue keeps its own order.
+const isRasmalai = (f: { id: string }) => f.id === 'rasmalai-cake';
+const flavours = [...cat.flavours.filter((f) => !isRasmalai(f)), ...cat.flavours.filter(isRasmalai)];
+const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.servings;
 ---
-<Base title="Custom cake menu and prices · Cakeopedia Austin" description={`Custom cakes from ${formatMenuPrice(fromCents, 'fixed')}, Celebration Cakes at ${formatMenuPrice(cat.celebrationCents, 'fixed')}, ${count(availableFlavours.length)} flavours, cupcakes and brownies from Cakeopedia Austin.`} current="/menu/">
-  <div class="wrap page-head prose">
-    <h1>Baked from scratch, made to your occasion</h1>
-    <p class="answer" style="margin-top:var(--space-3)"><strong>In short:</strong> Custom cakes start at {money(fromCents, 'fixed')} (a {customCake.base.diameterIn}-inch, {count(customCake.base.layers)}-layer cake, about {customCake.base.servings} servings), Celebration Cakes are {money(cat.celebrationCents, 'fixed')}, and there are {count(availableFlavours.length)} custom-cake flavours, plus cupcakes ({money(cat.cupcakeDozenCents, 'fixed')} per dozen) and brownies. The final price is agreed in your quotation.</p>
-    <p class="lede" style="margin-top:var(--space-3)">Choose a flavour, tell us the occasion, and we will agree the design and price with you.</p>
-    <div class="note"><p>This menu is being confirmed for the current season. Availability, final design and price are agreed in your quotation; an enquiry does not reserve a date or confirm an order.</p></div>
-  </div>
+<Base title="Menu and Pricing · Cakeopedia Austin" description={`Menu and Pricing: custom cakes from ${formatMenuPrice(fromCents, 'fixed')} by size and servings, add-ons, Celebration Cakes at ${formatMenuPrice(cat.celebrationCents, 'fixed')}, cupcakes and brownies from Cakeopedia Austin.`} current="/menu/">
+  <div class="wrap page-head"><h1>Baked from scratch, made to your occasion</h1></div>
 
-  <section class="section menu-sec" aria-labelledby="custom"><div class="wrap menu-grid">
-    <div class="menu-intro">
-      <h2 id="custom">Custom cakes</h2>
-      <p class="price-line"><strong>{money(cat.baseCents['6']!, 'starting')}</strong> <span>for a {customCake.base.diameterIn}-inch, {customCake.base.layers}-layer cake, about {customCake.base.servings} servings</span></p>
-      <p>The final price depends on size, flavour, design and add-ons, and is agreed in your quotation. See the <a href="/size-guide/">size and serving guide</a> for larger cakes.</p>
-    </div>
+  <section class="menu-sec" aria-labelledby="flavours"><div class="wrap menu-grid">
+    <div class="menu-intro"><h2 id="flavours">Flavours</h2></div>
     <div class="menu-body">
-      <h3>Starting prices by size</h3>
-      <table class="sizes"><thead><tr><th scope="col">Size</th><th scope="col">Starting price</th></tr></thead>
-        <tbody>{SIZES.map((d) => <tr><th scope="row">{d} inches</th><td>{money(cat.baseCents[d]!, 'starting')}</td></tr>)}</tbody></table>
-      <p class="small">Two- and three-tier cakes are quoted personally.</p>
-      <h3>{count(availableFlavours.length)[0]!.toUpperCase() + count(availableFlavours.length).slice(1)} flavours</h3>
       <ul class="flavours">
-        {cat.flavours.map((f) => <li class={f.available ? undefined : 'paused'}><strong>{f.name}{f.available ? '' : ' · not available at the moment'}</strong><span>{f.description}</span></li>)}
+        {flavours.map((f) => <li class={f.available ? undefined : 'paused'}><strong>{f.name}{f.available ? '' : ' · not available at the moment'}</strong><span>{f.description}</span>{isRasmalai(f) && <em class="extra">Extra charges for Rasmalai cake.</em>}</li>)}
       </ul>
-      <h3>Add-ons</h3>
-      <ul class="plain">
-        {cat.addons.map((a) => <li><span>{a.name}{a.note ? ` — ${a.note}` : ''}</span> <strong>{money(a.priceCents, 'fixed')}</strong></li>)}
+    </div>
+  </div></section>
+
+  <section class="menu-sec section--beige" aria-labelledby="sizes"><div class="wrap menu-grid">
+    <div class="menu-intro"><h2 id="sizes">Starting prices by size and servings</h2></div>
+    <div class="menu-body">
+      <table class="prices sizes"><thead><tr><th scope="col">Cake size</th><th scope="col">Starting price</th><th scope="col">Servings</th></tr></thead>
+        <tbody>{SIZES.map((d) => <tr><th scope="row">{d} inches</th><td>{money(cat.baseCents[d]!, 'starting')}</td><td>Serves {servings(d)} people</td></tr>)}</tbody></table>
+    </div>
+  </div></section>
+
+  <section class="menu-sec" aria-labelledby="addons"><div class="wrap menu-grid">
+    <div class="menu-intro"><h2 id="addons">Add-ons</h2></div>
+    <div class="menu-body">
+      <ul class="prices plain">
+        {cat.addons.map((a) => <li><span>{a.name}{a.note && <small>{a.note}</small>}</span> <strong>{money(a.priceCents, 'fixed')}</strong></li>)}
       </ul>
+      <p class="small">The final price depends on size, flavour, design and add-ons, and is agreed in your quotation. See the <a href="/size-guide/">size and serving guide</a> for larger cakes.</p>
     </div>
   </div></section>
 
@@ -73,12 +75,10 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
       <p>Toppings: {brownies.toppings.join(', ')}. Available as {brownies.formats.map((f) => f.toLowerCase()).join(' or ')}.</p>
     </div>
     <div class="menu-body">
-      <div class="pair">
-        <p class="price-line"><strong>{money(cat.brownieBoxCents, 'fixed')}</strong><span>Box of nine</span></p>
-        <p class="price-line"><strong>{money(cat.brownieSlabCents, 'fixed')}</strong><span>{brownies.slab.name}, serves about {brownies.slabServings.min}–{brownies.slabServings.max}</span></p>
-      </div>
-      <p>{brownies.slab.description}</p>
-      <p>Add a topping to a box or slab for <strong>{money(cat.brownieToppingCents, 'fixed')}</strong>: a single charge per box or slab, not per brownie or per topping. Unusual quantities or topping combinations are reviewed by the baker.</p>
+      <ul class="prices plain">
+        <li><span>Box of nine</span> <strong>{money(cat.brownieBoxCents, 'fixed')}</strong></li>
+        <li><span>{brownies.slab.name}<small>Serves about {brownies.slabServings.min}–{brownies.slabServings.max}</small></span> <strong>{money(cat.brownieSlabCents, 'fixed')}</strong></li>
+      </ul>
     </div>
   </div></section>
 
@@ -91,31 +91,34 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
     </div>
   </div></section>
 
-  <p class="wrap menu-note"><strong>Note:</strong> Additional charges apply to Rasmalai cakes.</p>
 </Base>
 <style>
-  .menu-sec { padding-block: var(--space-5); }
-  .menu-grid { display: grid; gap: var(--space-3); align-items: start; }
-  .menu-intro h2 { font-size: var(--step-3); margin: 0 0 var(--space-2); }
-  .menu-body h3 { font-size: var(--step-1); margin: var(--space-3) 0 var(--space-1); }
+  .page-head { padding-block: var(--space-4) var(--space-2); }
+  .page-head h1 { max-width: 22ch; font-size: var(--step-3); }
+  .menu-sec { padding-block: var(--space-3); }
+  .menu-grid { display: grid; gap: var(--space-2); align-items: start; }
+  .menu-intro h2 { font-size: var(--step-2); margin: 0 0 var(--space-1); }
+  .menu-body h3 { font-size: var(--step-1); margin: var(--space-2) 0 var(--space-1); }
   .menu-body > h3:first-child { margin-top: 0; }
-  .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
-  .price-line strong { font: 380 var(--step-3)/1 var(--font-display); color: var(--sage-deep); }
+  /* One price treatment everywhere: serif figure in sage, same size, tabular. */
+  .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
   .price-line span { color: var(--heading); }
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--bg-raised); border: 1px solid var(--border-soft); margin-bottom: var(--space-3); }
-  .pair .price-line { flex-direction: column; margin: 0; gap: .2rem; }
-  .flavours, .plain { list-style: none; padding: 0; margin: 0 0 var(--space-3); }
-  .flavours li { display: grid; align-content: start; gap: .2rem; padding-block: .8rem; border-top: 1px solid var(--border); }
+  .flavours, .plain { list-style: none; padding: 0; margin: 0 0 var(--space-2); }
+  .flavours li { display: grid; align-content: start; gap: .15rem; padding-block: .6rem; border-top: 1px solid var(--border); }
   .flavours li span { font-size: var(--step--1); }
+  .flavours li .extra { font-size: var(--step--1); font-style: normal; font-weight: 600; color: var(--butter-deep); }
   .flavours li.paused strong { font-weight: 500; font-style: italic; }
-  .plain li { padding-block: .5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 1rem; }
-  .sizes { border-collapse: collapse; width: 100%; margin-bottom: var(--space-2); }
-  .sizes th, .sizes td { text-align: left; padding: .6rem .75rem .6rem 0; border-top: 1px solid var(--border); }
+  .prices { width: 100%; border-collapse: collapse; }
+  .plain li { padding-block: .6rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .plain li small { display: block; font-size: var(--step--1); color: var(--text); }
+  .prices th, .prices td { text-align: left; padding: .6rem .5rem .6rem 0; border-top: 1px solid var(--border); font-size: var(--step--1); vertical-align: baseline; }
+  .prices th { font-weight: 600; color: var(--heading); }
+  .prices thead th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text); border-top: 0; }
+  .prices td:last-child, .prices thead th:last-child { padding-right: 0; }
   .small { font-size: var(--step--1); }
-  .menu-note { font: italic 380 var(--step-1)/1.4 var(--font-display); color: var(--heading); text-align: center; padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--border); }
-  .menu-note strong { font-style: normal; font-weight: 500; }
   @media (min-width: 56rem) {
     .menu-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: var(--space-5); }
+    .menu-sec { padding-block: var(--space-4); }
     .menu-intro { position: sticky; top: var(--space-4); }
     .flavours { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-4); }
   }

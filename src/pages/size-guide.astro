@@ -6,11 +6,9 @@ const groups = [['single', 'One tier'], ['two-tier', 'Two tiers'], ['three-tier'
 // The same data drives the no-script table and the script-enhanced finder.
 const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servings, kind: c.kind }));
 ---
-<Base title="Cake size and serving guide · Cakeopedia Austin" description="How many people each Cakeopedia Austin cake size serves, from a 6-inch single tier to a three-tier cake, with a guest-count finder." current="/size-guide/">
+<Base title="Serving size guide · Cakeopedia Austin" description="How many people each Cakeopedia Austin cake size serves, from a 6-inch single tier to a three-tier cake, with a guest-count finder." current="/size-guide/">
   <div class="wrap page-head prose">
-    <h1>How big a cake do you need?</h1>
-    <p class="answer" style="margin-top:var(--space-3)"><strong>In short:</strong> A single-tier, {singleTierLayers}-layer round cake serves about {configs.find((c) => c.kind === 'single')!.servings} people at 6 inches and about {configs.filter((c) => c.kind === 'single').at(-1)!.servings} at 10 inches; two- and three-tier cakes serve about {configs.find((c) => c.kind === 'two-tier')!.servings} to {configs.at(-1)!.servings}. Servings are approximate.</p>
-    <p class="lede" style="margin-top:var(--space-3)">Tell us how many guests, and we will suggest the smallest cake that serves them.</p>
+    <h1>Serving size guide</h1>
 
     <form id="finder" class="finder" aria-labelledby="finder-h">
       <h2 id="finder-h" style="font-size:var(--step-1)">Guest count</h2>
@@ -35,7 +33,7 @@ const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servin
       </section>
     ))}
     <p>Planning for more than 100 guests, or unsure? <a href="/enquiry/">Ask for a consultation</a> and we will plan it with you.</p>
-    <div class="actions"><a class="btn" href="/enquiry/">Start an enquiry</a><a class="btn btn--ghost" href="/menu/">See the menu</a></div>
+    <div class="actions"><a class="btn" href="/enquiry/">Start an enquiry</a><a class="btn btn--ghost" href="/menu/">Menu and Pricing</a></div>
   </div>
   <script is:inline type="application/json" id="cfg" set:html={JSON.stringify(data)}></script>
   <script>

@@ -2,8 +2,8 @@
 // Usage: BASE=http://127.0.0.1:4321 node scripts/responsive-check.mjs   (engines: chromium, firefox, webkit)
 import { chromium, firefox, webkit } from 'playwright-core';
 const BASE = process.env.BASE || 'http://127.0.0.1:4321';
-const pages = ['/', '/collections/', '/collections/floral/', '/creations/', '/menu/', '/enquiry/', '/story/', '/faq/', '/size-guide/', '/cake-care/', '/how-it-works/', '/saved/', '/privacy/', '/studio/'];
-const widths = [320, 375, 390, 430, 768, 1024, 1440, 2560];
+const pages = ['/', '/collections/', '/collections/floral/', '/creations/', '/menu/', '/enquiry/', '/story/', '/faq/', '/size-guide/', '/cake-care/', '/how-it-works/', '/saved/', '/privacy/'];
+const widths = [320, 360, 375, 390, 412, 430, 768, 1024, 1440, 2560];
 let bad = 0;
 for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
   const browser = await type.launch(name === 'chromium' ? { channel: 'chrome' } : {});

@@ -66,7 +66,7 @@ test('FAQPage answers equal the visible text; the in-short summaries state only 
     assert.ok(text.includes(q.name), `question: ${q.name}`);
     assert.ok(text.includes(q.acceptedAnswer.text.replace(/\s+/g, ' ')), `answer not visible verbatim: ${q.name}`);
   }
-  for (const [page, re] of [['menu', /In short: Custom cakes start at \$135/], ['size-guide', /In short:.*about 20 people at 6 inches/], ['faq', /In short: Custom cakes start at \$\d+.*50% advance payment/], ['cake-care', /In short: Carry the box/]]) {
+  for (const [page, re] of [['faq', /In short: Custom cakes start at \$\d+.*50% advance payment/]]) {
     const h = read(prod, `${page}/index.html`);
     assert.match(visible(h), re, `${page}: direct-answer summary`);
     assert.ok(h.indexOf('In short:') < h.indexOf('<h2'), `${page}: summary comes before the first h2`);

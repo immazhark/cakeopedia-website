@@ -14,7 +14,7 @@ const canonical = new URL(Astro.url.pathname, SITE).href;
 // Pages without their own picture share a real photograph, so every shared link has a genuine image.
 const abs = new URL(image ?? cover(bySlug('vintage-piped-castle')).src, SITE).href;
 const isHome = Astro.url.pathname === '/';
-const crumbNames: Record<string, string> = { '/menu/': 'Menu', '/creations/': 'Creations', '/collections/': 'Collections', '/studio/': 'Studio', '/saved/': 'Saved', '/how-it-works/': 'How it works', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Design your cake', '/privacy/': 'Privacy' };
+const crumbNames: Record<string, string> = { '/menu/': 'Menu and Pricing', '/creations/': 'Creations', '/collections/': 'Collections', '/saved/': 'Saved', '/how-it-works/': 'How to place an order', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Enquiry', '/privacy/': 'Privacy' };
 const pageName = crumbNames[Astro.url.pathname] ?? title.split(' · ')[0]!;
 const parent = Astro.url.pathname.startsWith('/collections/') && Astro.url.pathname !== '/collections/' ? [{ name: 'Collections', path: '/collections/' }] : Astro.url.pathname.startsWith('/creations/') && Astro.url.pathname !== '/creations/' ? [{ name: 'Creations', path: '/creations/' }] : [];
 // Trail follows the real page hierarchy; a page that supplies its own BreadcrumbList (FAQ) is left alone.
@@ -25,9 +25,9 @@ const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id'
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Cakeopedia Austin', url: SITE + '/', publisher: { '@id': `${SITE}/#org` } };
 const here = current ?? Astro.url.pathname;
 const active = (p: string) => here === p || (p === '/collections/' && here.startsWith('/creations/'));
-const nav = [['/collections/', 'Collections'], ['/studio/', 'Studio'], ['/how-it-works/', 'How it works'], ['/saved/', 'Saved']] as const;
-const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Design', 'design'], ['/saved/', 'Saved', 'heart'], ['/studio/', 'Studio', 'studio']] as const;
-const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
+const nav = [['/collections/', 'Collections'], ['/menu/', 'Menu and Pricing'], ['/how-it-works/', 'How to place an order'], ['/saved/', 'Saved']] as const;
+const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Enquiry', 'design'], ['/saved/', 'Saved', 'heart']] as const;
+const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
 ---
 <!doctype html>
 <html lang="en">
@@ -67,7 +67,7 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
       {!isPrivate && <>
         <nav class="c-dnav" aria-label="Primary">
           {nav.map(([href, label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}</a>)}
-          <a class="c-btn c-line c-sm" href="/enquiry/" aria-current={active('/enquiry/') ? 'page' : undefined}>Design your cake</a>
+          <a class="c-btn c-line c-sm" href="/enquiry/" aria-current={active('/enquiry/') ? 'page' : undefined}>Start an enquiry</a>
         </nav>
         <button class="c-ico c-menubtn" id="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog"><Icon name="menu" /></button>
       </>}
@@ -77,10 +77,10 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
       <div class="c-wrap">
         <div>
           <img class="c-foot-logo" src="/brand/badge-320.webp" width="160" height="160" alt="Cakeopedia Austin, custom baked goods" loading="lazy" decoding="async" />
-          <p class="c-lead">Custom cakes, baked at home in Austin, Texas. The cakes in our galleries are previous work; the menu lists what we bake and its starting prices.</p>
+          <p class="c-lead">Custom cakes, baked at home in Austin, Texas. The cakes in our galleries are previous work; Menu and Pricing lists what we bake and its starting prices.</p>
         </div>
         {!isPrivate && <nav aria-label="Footer">
-          <a href="/collections/">Collections</a><a href="/studio/">Studio</a><a href="/how-it-works/">How it works</a><a href="/enquiry/">Design your cake</a>
+          <a href="/collections/">Collections</a><a href="/how-it-works/">How to place an order</a><a href="/enquiry/">Start an enquiry</a>
           {more.map(([href, label]) => <a href={href}>{label}</a>)}
         </nav>}
         <div>
@@ -100,8 +100,7 @@ const more = [['/menu/', 'Menu'], ['/creations/', 'All creations'], ['/size-guid
       <div class="c-scrim"></div>
       <div class="c-sheet">
         <div class="c-sheet-head"><p class="c-eyebrow">Menu</p><button class="c-ico" type="button" data-menu-close aria-label="Close menu"><Icon name="close" /></button></div>
-        <a href="/how-it-works/">How it works</a>
-        <a href="/studio/">Studio</a>
+        <a href="/how-it-works/">How to place an order</a>
         {more.map(([href, label]) => <a class="c-small" href={href}>{label}</a>)}
         <a class="c-small" href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram</a>
       </div>

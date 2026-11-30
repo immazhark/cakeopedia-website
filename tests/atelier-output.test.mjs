@@ -13,7 +13,7 @@ test('all owner-cleared media is shipped and listed: seven designs, two studio c
 });
 
 test('every Atelier page has one h1, a skip link, a labelled primary nav and no inline prototype copy', () => {
-  for (const p of ['index', 'collections/index', 'studio/index', 'how-it-works/index', 'saved/index', 'enquiry/index', 'enquiry-received/index']) {
+  for (const p of ['index', 'collections/index', 'how-it-works/index', 'saved/index', 'enquiry/index', 'enquiry-received/index']) {
     const html = read(`${p}.html`);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${p}: one h1`);
     assert.match(html, /class="c-skip" href="#main"/);
@@ -22,12 +22,11 @@ test('every Atelier page has one h1, a skip link, a labelled primary nav and no 
   }
 });
 
-test('home keeps the Pinyon accent only on "for you.", a muted non-autoplay studio loop and only the owner-approved ingredient wording', () => {
+test('home keeps the Pinyon accent only on "every occasion.", has no Studio section and only the owner-approved ingredient wording', () => {
   const html = read('index.html');
-  assert.match(html, /<span class="c-script">for you\.<\/span>/);
+  assert.match(html, /A cake for <span class="c-script">every occasion\.<\/span>/);
   assert.equal((html.match(/c-script/g) ?? []).length, 1);
-  assert.match(html, /<video[^>]*\bmuted\b[^>]*\bloop\b/);
-  assert.doesNotMatch(html, /<video[^>]*\bautoplay\b/);
+  assert.doesNotMatch(html, /Studio|<video/);
   assert.match(html, /Made with kosher-certified ingredients\./);
   assert.doesNotMatch(html, /certified (kitchen|bakery)|allergy-safe|gluten-free|vegan|preservative-free/i);
 });
