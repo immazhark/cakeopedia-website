@@ -82,6 +82,8 @@ test('scheduled privacy jobs report partial or failed deletions instead of a suc
   assert.equal((await state('retention')).s,'failed');
   assert.equal(await erased(enquiry),false);
   assert.ok(await db.prepare('SELECT id FROM uploads WHERE id=? AND deleted_at IS NOT NULL').bind(orphanId).first());
+  await liveHandler(env({UPLOAD_CLEANUP_ENABLED:'1'}),siteverify)!.scheduled();
+  assert.equal((await state('upload_cleanup')).s,'partial','a waiting tombstone must not reset the incomplete state');
   // Simulate expiry of the failed cleanup claim without waiting for a real clock.
   await db.prepare('UPDATE uploads SET deleted_at=? WHERE id=?').bind(old,orphanId).run();
   await liveHandler(env({UPLOAD_CLEANUP_ENABLED:'1',RETENTION_DAYS:'30'}),siteverify)!.scheduled();
