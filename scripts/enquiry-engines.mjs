@@ -26,6 +26,56 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       assert.match(await p.locator('#form-unavailable a').getAttribute('href'),/^https:\/\/www\.instagram\.com\/cakeopedia\.austin\//);
       console.log('PASS '+engine+' script-disabled enquiry fallback');
     } finally { await offline.close(); }
+    // Real native-dialog interactions on both engines; local approved media only.
+    for (const width of [320,1440]) {
+      const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+      try {
+        const p=await c.newPage(), errors=[];
+        p.on('pageerror',e=>errors.push(String(e)));
+        await p.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+        await p.goto(new URL('/collections/',base).href);
+        const opener=p.locator('[data-open="blush-gold"]');
+        await opener.focus();await p.keyboard.press('Enter');
+        const dialog=p.locator('#detail'), more=p.locator('#detail-more');
+        await dialog.waitFor({state:'visible'});
+        await p.waitForFunction(()=>document.activeElement?.id==='detail-close');
+        assert.equal(await dialog.getAttribute('aria-labelledby'),'detail-title');
+        assert.equal(await more.evaluate(e=>e.inert),width<1024,'collapsed mobile content excluded; desktop exposed');
+        if(width<1024){
+          await p.locator('#detail-exp').click();
+          assert.equal(await p.locator('#detail-exp').getAttribute('aria-expanded'),'true');
+          assert.equal(await more.evaluate(e=>e.inert),false);
+          await p.locator('#detail-exp').click();
+          assert.equal(await more.evaluate(e=>e.inert),true);
+          await p.setViewportSize({width:1440,height:900});
+          await p.waitForFunction(()=>!document.getElementById('detail-more').inert);
+          await p.setViewportSize({width:320,height:844});
+          await p.waitForFunction(()=>document.getElementById('detail-more').inert);
+        }
+        await p.keyboard.press('ArrowRight');
+        assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
+        assert.match(await p.locator('#detail-count').textContent(),/Blush roses/,'live announcement identifies current cake');
+        await p.addScriptTag({path:axePath});
+        const violations=await p.evaluate(async()=>(await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>v.id));
+        assert.deepEqual(violations,[]);
+        await p.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
+        await p.goForward();await dialog.waitFor({state:'visible'});
+        // Rapid back/forward during a closing transition must not leave a dead open dialog.
+        await p.evaluate(()=>history.back());
+        await p.waitForFunction(()=>!location.hash);
+        await p.evaluate(()=>history.forward());
+        await p.waitForFunction(()=>location.hash==='#cake-blush-roses');
+        await p.waitForFunction(()=>document.querySelector('#detail[open].c-open-now'));
+        await p.waitForTimeout(350);
+        assert.equal(await dialog.evaluate(e=>e.open),true);
+        await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+        assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('c-lock')),false);
+        assert.deepEqual(errors,[]);
+        console.log('PASS '+engine+' '+width+'px gallery: modal, expansion, resize, keyboard, history, axe');
+      }finally{await c.close();}
+    }
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
