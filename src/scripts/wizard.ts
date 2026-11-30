@@ -3,11 +3,12 @@
 //   -> POST /api/enquiries {submissionId, ..., attachmentIds, botToken}: validated, replay-checked, D1 + outbox, then 201/200 {reference}.
 // The same submissionId is reused for every retry, so a lost response is replay-safe. Confirmation appears only after that success.
 import { icons } from './icons.ts';
-import { buildPayload, blankState, todayChicago, validate, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
+import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = $('wiz'), form = $<HTMLFormElement>('wiz-form'), status = $('wiz-status');
-const flavours = JSON.parse(root.dataset.flavours ?? '[]') as string[];
+let flavours = JSON.parse(root.dataset.flavours ?? '[]') as string[];
+let submissionAttempted = false;
 const SID = 'cakeopedia-enquiry-sid';
 const sidStore = { get: () => { try { return sessionStorage.getItem(SID); } catch { return null; } }, set: (v: string) => { try { sessionStorage.setItem(SID, v); } catch { /* memory copy below */ } }, del: () => { try { sessionStorage.removeItem(SID); } catch { /* ignore */ } } };
 let submissionId = sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissionId);
@@ -173,6 +174,7 @@ async function send() {
   if (Object.keys(errors).length) { showErrors(errors); status.textContent = 'Please check the highlighted details.'; return; }
   if (!botToken) { ensureBot(); botMsg('Please complete the security check before sending.', !widget); $('bot4').scrollIntoView({ block: 'center' }); return; }
   const body = buildPayload(s, submissionId, photos.map((p) => p.id), botToken);
+  submissionAttempted = true;
   busy = true; syncPhotoControls(); setNextLabel(); $('btn-next').setAttribute('aria-disabled', 'true'); status.textContent = 'Sending…';
   try {
     const res = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -213,3 +215,34 @@ form.addEventListener('focusout', (e) => { if (typing(e)) setTimeout(() => { if 
 
 { const g = new URLSearchParams(location.search).get('servings'); if (g && /^\d{1,5}$/.test(g) && +g >= 1 && +g <= 10000) $<HTMLInputElement>('f-servings').value = g; } // size-guide hand-off: validated value only
 syncKind(); renderPhotos();
+
+/** Refresh availability without blocking intake or changing a previously attempted payload. The menu still uses its approved static snapshot. */
+async function refreshFlavours() {
+  try {
+    const response = await fetch('/api/catalogue', { credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return;
+    const next = publishedFlavourNames(await response.json());
+    if (!next || submissionAttempted) return;
+    const select = $<HTMLSelectElement>('f-flavour');
+    const apply = () => {
+      if (submissionAttempted) return;
+      const selected = select.value;
+      const retained = selected && selected !== NOT_SURE && !next.includes(selected);
+      // A selection already made is a request for a quote, not a guarantee of availability.
+      // Preserve it explicitly instead of silently clearing customer input.
+      flavours = retained ? [...next, selected] : next;
+      const placeholder = new Option('Choose a flavour', '', false, !selected);
+      placeholder.disabled = true;
+      const options = next.map(name => new Option(name, name));
+      if (retained) options.push(new Option(selected + ' — ask about availability', selected));
+      select.replaceChildren(placeholder, ...options, new Option(NOT_SURE, NOT_SURE));
+      select.value = selected;
+      if (retained) status.textContent = 'Flavour availability has changed. Your selection is retained as a request to confirm availability.';
+      else if (selected) clear('flavour');
+    };
+    // Do not replace a native select's options while the customer is interacting with it.
+    if (document.activeElement === select) select.addEventListener('blur', apply, { once: true });
+    else apply();
+  } catch { /* Offline, unavailable, or invalid: the approved static choices remain usable. */ }
+}
+void refreshFlavours();

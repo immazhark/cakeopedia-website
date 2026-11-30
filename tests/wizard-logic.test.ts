@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blankState, buildPayload, NOT_SURE, validate, type FormState } from '../src/scripts/wizard-logic.ts';
+import { blankState, buildPayload, NOT_SURE, publishedFlavourNames, validate, type FormState } from '../src/scripts/wizard-logic.ts';
 import { validate as workerValidate } from '../worker/contract.ts';
 
 const TODAY = '2026-12-01', FLAVOURS = ['Classic Vanilla', 'Rasmalai Cake'];
@@ -51,4 +51,20 @@ test('the payload is accepted by the Worker contract and sends no cake selection
 
 test('malformed calendar dates are rejected without throwing during form validation', () => {
   for (const date of ['2027-99-01', '2027-00-00', '2027-04-31']) assert.ok(validate(valid({ date }), FLAVOURS, TODAY).date, date);
+});
+
+test('published flavour projection omits paused choices and deduplicates the unsure sentinel', () => {
+  assert.deepEqual(publishedFlavourNames({ version: 2, catalogue: { flavours: [
+    { name: 'Vanilla', available: true }, { name: 'vanilla', available: true },
+    { name: 'Chocolate', available: false }, { name: 'Not sure yet', available: true },
+    { name: 'Rasmalai Cake', available: true },
+  ] } }), ['Vanilla', 'Rasmalai Cake']);
+});
+test('malformed, unavailable, or empty projections retain the build-time fallback', () => {
+  for (const value of [null, {}, { version: 0 }, { version: 1, catalogue: { flavours: [] } },
+    { version: 1, catalogue: { flavours: [{ name: 'Vanilla', available: false }] } },
+    { version: 1, catalogue: { flavours: [{ name: 'Vanilla', available: 'true' }] } },
+    { version: 1, catalogue: { flavours: [{ name: 'x'.repeat(101), available: true }] } }]) {
+    assert.equal(publishedFlavourNames(value), null);
+  }
 });

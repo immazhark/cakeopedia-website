@@ -55,3 +55,21 @@ export const buildPayload = (s: FormState, submissionId: string, attachmentIds: 
   eventDate: s.date, dateUndecided: false, servings: Number(s.servings), flavour: s.flavour, theme: s.theme.trim(), notes: s.notes.trim() || null,
   attachmentIds, privacyAck: true, botToken,
 });
+
+
+/** Only the small public flavour projection is needed in the browser. A failed or malformed refresh leaves the approved build list intact. */
+export function publishedFlavourNames(value: unknown): string[] | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as { version?: unknown; catalogue?: { flavours?: unknown } };
+  if (typeof v.version !== 'number' || !Number.isSafeInteger(v.version) || v.version < 1) return null;
+  const rows = v.catalogue?.flavours;
+  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 60) return null;
+  const names: string[] = [], seen = new Set([NOT_SURE.toLowerCase()]);
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || typeof row.name !== 'string' || typeof row.available !== 'boolean' ||
+      !row.name.trim() || row.name.length > 100 || /[\u0000-\u001f\u007f]/u.test(row.name)) return null;
+    const name = row.name.trim(), key = name.toLowerCase();
+    if (row.available && !seen.has(key)) { seen.add(key); names.push(name); }
+  }
+  return names.length ? names : null;
+}
