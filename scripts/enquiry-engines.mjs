@@ -26,6 +26,38 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       assert.match(await p.locator('#form-unavailable a').getAttribute('href'),/^https:\/\/www\.instagram\.com\/cakeopedia\.austin\//);
       console.log('PASS '+engine+' script-disabled enquiry fallback');
     } finally { await offline.close(); }
+    // Test the exact DOM transition separately, with the real initializer blocked.
+    // Normal initialization and submission are exercised below; this isolates geometry from module timing.
+    for (const width of [320,390,1440]) {
+      const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+      try {
+        const p=await c.newPage();
+        let blocked=false;
+        await p.route('**/*',route=>{
+          const u=new URL(route.request().url());
+          if (u.origin!==base.origin) return route.abort();
+          if (u.pathname.endsWith('/scripts/wizard.ts')) { blocked=true; return route.abort(); }
+          return route.continue();
+        });
+        await p.goto(new URL('/enquiry/',base).href,{timeout:20000});
+        await p.evaluate(async()=>{
+          await Promise.race([document.fonts.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('font timeout')),8000))]);
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        });
+        assert.equal(blocked,true,'real initializer blocked');
+        assert.equal(await p.locator('#form-unavailable').isVisible(),true,'clear fallback when module fails');
+        assert.equal(await p.locator('#btn-next').isDisabled(),true,'failed module cannot collect details');
+        const before=await p.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        await p.evaluate(()=>{
+          document.getElementById('wiz-controls').disabled=false;
+          document.getElementById('form-unavailable').hidden=true;
+        });
+        const after=await p.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        assert.equal(await p.locator('#form-unavailable').isVisible(),false);
+        assert.ok(Math.abs(after-before)<=1,'initializing form moved its top by '+(after-before)+'px at '+width+'px');
+        console.log('PASS '+engine+' '+width+'px stable initialization geometry: '+(after-before)+'px');
+      } finally {await c.close();}
+    }
     // Real native-dialog interactions on both engines; local approved media only.
     for (const width of [320,1440]) {
       const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
