@@ -1,8 +1,14 @@
-# Production release checklist (PREPARED, NOT EXECUTED)
+# Production release checklist (CLOSED WORKER DEPLOYED; PUBLICATION GATED)
 
-Nothing here has been run against production. Each step needs the owner's explicit release authorisation. Staging proof is not production proof.
+A closed production Worker has been deployed; custom-domain attachment and public launch have not been established. See the dated reconciliation in [handoff](handoff.md). Each remaining deployment, DNS change, publication, indexing or live activation requires its applicable explicit authorisation. Staging proof is not production proof.
 
-## Facts observed (public DNS, 27 Nov 2026, read-only)
+## Latest read-only reconciliation (30 Nov 2026)
+- Active production Worker version: `ddc46354-3cb2-4b02-8c96-4819ffec240f`; prior version `aefba47c-c139-468d-8769-6a461c594bbb`. Staging version `613d71df-7b7c-4421-a402-0f07b17c2861`. Git-to-deployment identity and authenticated staging acceptance remain unverified.
+- Production live and notification flags are off; administration is enabled. RATE_SECRET is present by name; TURNSTILE_SECRET and RESEND_API_KEY are absent. Closed deploy and migrations are recorded in the handoff; actual production health remains unverified.
+- Apex currently has two proxied A records, not the earlier A/AAAA pair. No www DNS records or cakeopedia.com Worker custom domain found. Re-read exact current records and save a private rollback snapshot before any authorised DNS mutation; do not publish proxied origin values or use the historical records as the rollback baseline. Preserve all email DNS records.
+- Do not attach an indexable production build until publication/indexing is authorised. Do not repeat production migrations or deployment merely because the original checklist was written before the closed deploy.
+
+## Historical observations (public DNS, 27 Nov 2026, read-only; superseded where noted above)
 - `cakeopedia.com` and `www` resolve to Cloudflare proxy addresses (A + AAAA) whose origin we have not seen; the root answers **522** (origin unreachable). These look like placeholder records. A Workers custom domain cannot attach while a conflicting A/AAAA/CNAME exists. **Before cutover: record each existing root and www record (type, value, proxied) in the runbook, get the owner's OK, then replace them.** Never delete MX, TXT (SPF/DKIM/DMARC), Email Routing or Resend records.
 - Mail: MX = Cloudflare Email Routing (3 hosts); root SPF is the Cloudflare routing include; Resend uses `send.` (SPF + feedback MX) and `resend._domainkey` (DKIM); DMARC is `p=none` (monitor only; tighten to `quarantine` only after a clean reporting period).
 - Zone (reported, not re-verified): SSL mode Full; Always Use HTTPS off; Cloudflare HSTS off. App emits `Strict-Transport-Security: max-age=86400` only in production builds.
@@ -18,7 +24,7 @@ Nothing here has been run against production. Each step needs the owner's explic
 `LIVE_ENABLED=0`, `ADMIN_ENABLED=1`, `NOTIFICATIONS_ENABLED=0`, `RETENTION_DAYS` unset, cleanup switches 1. Keep `workers_dev=false` and `preview_urls=false`; do not enable an alternate public host to smoke-test production. Verify the candidate on protected staging first. After separately authorized custom-domain attachment, run closed-mode production smoke tests and confirm 503 on public writes. Keep production unpublished until publication/indexing is explicitly authorized: the current production build is indexable by design, so use a protected preview for any earlier review.
 
 ## 3. Domain attachment and TLS
-1. Owner approves replacing the placeholder A/AAAA records (values saved).
+1. Owner approves replacing the current conflicting apex records after a fresh private rollback snapshot (historical values are not current).
 2. Attach `cakeopedia.com` (and `www` redirect to apex) as Worker custom domains.
 3. SSL/TLS: Full (strict) once the origin is Cloudflare itself (Worker custom domain); Always Use HTTPS on; Automatic HTTPS Rewrites on; min TLS 1.2.
 4. HSTS: keep the app header (1 day) for the first week; then raise to 6 months; `includeSubDomains` and preload only by explicit owner decision (hard to undo).
@@ -32,14 +38,14 @@ Before opening public intake, complete commercial/legal and owner acceptance, in
 - Intake: `LIVE_ENABLED=0` + redeploy (owner area, catalogue and cleanup keep running).
 - Site: redeploy the previous Worker version (`wrangler rollback`), or catalogue rollback in admin.
 - Data: D1 Time Travel restore to the saved bookmark; erasure-after-restore per runbook section 6.
-- DNS: restore the saved placeholder records.
+- DNS: restore the exact records in the private pre-cutover snapshot (never the superseded historical values).
 
 ## 6. Search consoles (after launch)
 Google Search Console and Bing Webmaster Tools: add the domain property via a DNS TXT record on the Cloudflare zone (owner-owned account step), submit `https://cakeopedia.com/sitemap.xml`.
 
 
 ### Video playback release gate
-The tracked production template requires both `/media/video/*` and `/atelier/video/*` in `assets.run_worker_first`. Reconcile these routes in the existing gitignored staging/production config locally before any separately authorised deployment; do not change resources, DNS, or deploy now. On protected staging, run `BASE=<approved-staging-origin> npm run check:media:origin` against the matching built output and verify every MP4 returns `206` for `Range: bytes=0-1`. The origin check now verifies status, Content-Range, Accept-Ranges and exact response length. Verify actual studio playback on iPhone separately. Cloudflare static assets do not provide partial-content responses without Worker routing (https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+The tracked production template requires both `/media/video/*` and `/atelier/video/*` in `assets.run_worker_first`. Reconcile these routes in the existing gitignored staging/production config locally before any separately authorised deployment; do not change resources, DNS, or deploy now. On protected staging, run `BASE=<approved-staging-origin> npm run check:media:origin` against the matching built output and verify every MP4 returns `206` for `Range: bytes=0-1`. The origin check now verifies status, Content-Range, Accept-Ranges and exact response length. The Studio surface was retired by the 30 Nov owner directive. Keep the media-origin contract for retained assets; verify playback only on any remaining approved customer-facing video surface. Cloudflare static assets do not provide partial-content responses without Worker routing (https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 
 
 ### Release artifact identity
