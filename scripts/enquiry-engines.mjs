@@ -84,7 +84,8 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [], submissions = [];
-      let uploads = 0, removals = 0;
+      let uploads = 0, removals = 0, releaseFirst;
+      const firstResponse = new Promise(resolve=>{releaseFirst=resolve;});
       page.on('pageerror', e => errors.push(String(e)));
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
@@ -110,6 +111,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         }
         if (url.pathname === '/api/enquiries') {
           submissions.push(route.request().postDataJSON());
+          if(submissions.length===1) await firstResponse;
           return route.fulfill(submissions.length === 1 ? { status: 503, json: { error: 'receipt_unconfirmed' } } : submissions.length === 2 ? { status: 201, json: { reference: 'invalid' } } : { status: 200, json: { reference: receipt } });
         }
         return route.continue();
@@ -138,6 +140,22 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.locator('[data-kind="phone"]').click();
         assert.equal(await page.locator('#f-contact').getAttribute('type'), 'tel');
         await page.fill('#f-contact', '(512) 555-0100');
+        // Repeat real pointer toggles; preserve the original check and report geometry on failure.
+        const ack=page.locator('#f-ack');
+        for(let i=0;i<4;i++){
+          try {
+            await page.check('#f-ack');
+            assert.equal(await ack.isChecked(),true);
+            await page.uncheck('#f-ack');
+            assert.equal(await ack.isChecked(),false);
+          } catch(error){
+            console.error('CHECKBOX_DIAGNOSTIC '+JSON.stringify(await ack.evaluate(e=>{
+              const r=e.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+              return {checked:e.checked,active:document.activeElement?.id,rect:r.toJSON(),hit:hit?.id,hitClass:hit?.className,scrollY,viewport:[innerWidth,innerHeight]};
+            })));
+            throw error;
+          }
+        }
         await page.check('#f-ack');
         await page.waitForFunction(() => typeof window.syntheticUnlock === 'function');
         // A pending selection must be cancellable even before the widget issues a token.
@@ -161,7 +179,13 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] } })).violations.map(v => v.id));
         assert.deepEqual(violations, [], 'automated accessibility rules');
         await page.locator('#btn-next').evaluate(el => el.click());
+        await page.waitForFunction(()=>document.getElementById('btn-next').getAttribute('aria-disabled')==='true');
+        try {
+          for(const id of ['f-date','f-servings','f-flavour','f-theme','f-name','f-contact','f-notes','f-ack']) assert.equal(await page.locator('#'+id).isDisabled(),true,id+' is locked while response pending');
+          assert.equal(await page.locator('[data-kind="phone"]').isDisabled(),true);
+        } finally {releaseFirst();}
         await page.locator('#sent-fail .c-errbox').waitFor();
+        await page.waitForFunction(()=>!document.getElementById('f-theme').matches(':disabled'));
         assert.equal(await page.locator('#f-theme').inputValue(), 'Synthetic floral theme');
         assert.equal(await page.locator('#f-contact').inputValue(), '(512) 555-0100');
         await page.locator('#btn-next').evaluate(el => el.click());
