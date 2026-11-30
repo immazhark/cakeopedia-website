@@ -2,14 +2,14 @@
 //   node scripts/backup-audit.ts --source staging|production        (needs the reader key: b2-reader-import.ts, and the DPAPI passphrase)
 // Version-aware: it lists ALL versions (including hidden ones, which stay recoverable by version id until the lifecycle rule deletes them). For each retained
 // snapshot under backups/d1/<source>/ it restores into a scratch in-memory database, lists the attached pictures and checks that a picture backup exists
-// under backups/r2/<source>/. A picture that is still live and has NO backup is a FAILURE; one erased since (gone or deleted live) is expected to lose its
+// under backups/r2/<source>/. A missing picture is a FAILURE unless a matching tombstone or erasure ledger record exists; a recorded erasure is expected to lose its
 // backup to the lifecycle rule and is reported as info. Prints counts and short ids only, never keys or content.
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { credsPath, loadCreds, s3 } from './b2-lib.ts';
 import { decryptBackup } from './backup-lib.ts';
-import { listRetainedVersions } from './backup-audit-lib.ts';
-import { classifySnapshot } from './backup-r2-run-lib.ts';
+import { listRetainedVersions, readLivePictureInventory, auditPictureCoverage, type PictureIdentity } from './backup-audit-lib.ts';
+import { readLedgerInventory } from './erasure-ledger-lib.ts';
 import { readPassphrase } from './backup-secret.ts';
 
 const source = process.argv[process.argv.indexOf('--source') + 1] ?? '';
@@ -24,11 +24,9 @@ const listVersions = (prefix: string) => listRetainedVersions(prefix, async (key
   return text(r.body);
 });
 
-const live = new Map<string, number | null>(); // object key -> deleted_at (null = still attached and live)
-{
-  const o = execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'DB', '--remote', '--json', '--config', CONFIG[source]!, '--command', 'SELECT object_key AS k, deleted_at AS d FROM uploads WHERE enquiry_id IS NOT NULL'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 20_000_000 });
-  for (const r of (JSON.parse(o.slice(o.indexOf('['))) as { results: { k: string; d: number | null }[] }[])[0]!.results) live.set(r.k, r.d);
-}
+const query = (sql:string) => execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--remote','--json','--config',CONFIG[source]!,'--command',sql],{encoding:'utf8',stdio:['ignore','pipe','ignore'],maxBuffer:20_000_000,timeout:5*60_000});
+const live = readLivePictureInventory((after,limit)=>query(`SELECT u.object_key AS k, u.deleted_at AS d, e.public_reference AS r FROM uploads u LEFT JOIN enquiries e ON e.id=u.enquiry_id WHERE u.enquiry_id IS NOT NULL AND u.ready_at IS NOT NULL AND u.object_key > '${after}' ORDER BY u.object_key LIMIT ${limit}`));
+const erased = new Set(readLedgerInventory((after,limit)=>query(`SELECT reference AS r, erased_at AS t, source AS s FROM erasure_ledger WHERE reference > '${after}' ORDER BY reference LIMIT ${limit}`)).keys());
 let bad = 0;
 const check = (ok: boolean, msg: string) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`); if (!ok) bad++; };
 
@@ -38,16 +36,18 @@ const pictures = new Set(pictureVersions.filter(v=>v.key.endsWith('.ckbak')).map
 const hiddenSnaps = snapshots.filter(v => v.hidden).length;
 console.log(`${snapshots.length} retained database version(s) (${hiddenSnaps} hidden); ${pictures.size} picture key(s) with retained versions.`);
 check(snapshots.length > 0, 'at least one retained database version exists');
+const current = auditPictureCoverage([...live.values()].filter(r=>r.d===null),live,erased,pictures);
+check(current.missing.length===0&&current.conflicts.length===0, `current picture inventory: ${current.listed.length} listed, ${current.missing.length} missing, ${current.conflicts.length} conflicting identity/erasure records`);
 for (const ver of snapshots) {
   const snap = ver.key;
   const got = await s3(reader, 'GET', snap, { query: `versionId=${encodeURIComponent(ver.versionId)}` });
   if (got.status !== 200) { check(false, `snapshot ${snap.slice(-16)} could not be downloaded (${got.status})`); continue; }
   const db = new DatabaseSync(':memory:');
   try { db.exec(decryptBackup(Buffer.from(got.body), passphrase).toString('utf8'));
-  const attached = (db.prepare('SELECT object_key AS k, deleted_at AS d FROM uploads WHERE enquiry_id IS NOT NULL AND ready_at IS NOT NULL').all() as { k: string; d: number | null }[]).filter((r) => r.d === null);
-  const { covered, erasedSince, missingLive } = classifySnapshot(attached, live, pictures);
-  check(missingLive.length === 0, `snapshot ${snap.slice(-16)}${ver.hidden ? ' (hidden)' : ''}: ${attached.length} attached picture(s): ${covered.length} listed, ${erasedSince.length} erased since (backup may expire: expected), ${missingLive.length} live picture(s) WITHOUT a listed backup`);
+  const attached = db.prepare('SELECT u.object_key AS k, e.public_reference AS r FROM uploads u LEFT JOIN enquiries e ON e.id=u.enquiry_id WHERE u.enquiry_id IS NOT NULL AND u.ready_at IS NOT NULL AND u.deleted_at IS NULL').all() as unknown as PictureIdentity[];
+  const coverage = auditPictureCoverage(attached,live,erased,pictures);
+  check(coverage.missing.length===0&&coverage.conflicts.length===0,`snapshot ${snap.slice(-16)}${ver.hidden?' (hidden)':''}: ${attached.length} attached picture(s): ${coverage.listed.length} listed, ${coverage.erased.length} recorded erasures/tombstones, ${coverage.missing.length} missing without evidence of erasure, ${coverage.conflicts.length} conflicts`);
   } catch { check(false, 'retained database version could not be decrypted or read'); } finally { db.close(); }
 }
-console.log(bad ? `\n${bad} inconsistency(ies) found` : '\nRetention listing consistent: every live picture referenced by each retained database version has a listed backup; picture ciphertext recovery is not proven by this audit');
+console.log(bad ? `\n${bad} inconsistency(ies) found` : '\nRetention listing consistent: current and historical picture coverage is accounted for by a listed version or recorded erasure; picture ciphertext recovery is not proven by this audit');
 process.exitCode = bad ? 1 : 0;

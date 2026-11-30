@@ -68,3 +68,6 @@ The restore checker requires every current application table. Older pre-migratio
 
 
 Backup upload security: the CLI authenticates the complete AES-GCM envelope with the existing passphrase before loading the writer credentials or making a request. A renamed plaintext file, forged magic header, damaged ciphertext or wrong passphrase fails closed. All signed backup requests require an HTTPS endpoint without embedded credentials, query or fragment. No plaintext or passphrase is uploaded.
+
+
+The retention audit checks a paginated, validated current attached-picture inventory as well as each retained snapshot. A historical picture missing from the current database is not presumed erased: a matching erasure-ledger record or tombstone must explain missing backup coverage. A mismatched owner reference or a live picture with an erasure record is a conflict. This is a read-only listing audit, not proof of successful picture decryption. Run in an approved maintenance window; concurrent new uploads may legitimately require a later backup and re-audit. No live audit performed in CI.

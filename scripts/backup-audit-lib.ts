@@ -1,3 +1,6 @@
+import { isSafeKey } from './backup-r2-run-lib.ts';
+import { REFERENCE } from '../worker/erase.ts';
+
 // Read-only S3 ListObjectVersions pagination for the known backup prefix. Reject ambiguous or incomplete listings.
 export interface RetainedVersion { key: string; versionId: string; hidden: boolean }
 const decodeXml = (s: string) => s.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, entity => {
@@ -36,4 +39,44 @@ export async function listRetainedVersions(prefix: string, read: (keyMarker: str
     cursors.add(cursor);
   }
   throw new Error('Incomplete backup listing: page limit reached.');
+}
+
+
+export interface PictureIdentity { k:string; r:string }
+export interface LivePicture extends PictureIdentity { d:number|null }
+const validIdentity = (row: unknown): row is PictureIdentity => {
+  if (!row || typeof row !== 'object') return false;
+  const v = row as Partial<PictureIdentity>;
+  return isSafeKey(v.k) && typeof v.r === 'string' && REFERENCE.test(v.r);
+};
+/** A missing row in a truncated live inventory must not be mistaken for a completed erasure. */
+export function readLivePictureInventory(readPage:(after:string,limit:number)=>string,pageSize=1000,maxPages=1000):Map<string,LivePicture>{
+  if(!Number.isSafeInteger(pageSize)||pageSize<1||!Number.isSafeInteger(maxPages)||maxPages<1)throw new Error('Invalid picture inventory bounds.');
+  const live=new Map<string,LivePicture>();let cursor='';
+  for(let i=0;i<maxPages;i++){
+    const text=readPage(cursor,pageSize), start=text.indexOf('[');
+    if(start<0)throw new Error('Missing picture inventory.');
+    const sets=JSON.parse(text.slice(start)) as {success?:unknown;results?:unknown}[];
+    if(!Array.isArray(sets)||sets.length!==1||sets[0]?.success!==true||!Array.isArray(sets[0].results))throw new Error('Invalid live picture inventory.');
+    const rows=sets[0].results as (PictureIdentity & {d:unknown})[];
+    if(rows.length>pageSize)throw new Error('Unexpected picture page size.');
+    for(const row of rows){
+      if(!validIdentity(row)||row.k<=cursor||!(row.d===null||(typeof row.d==='number'&&Number.isSafeInteger(row.d)&&row.d>=0)))throw new Error('Invalid or non-progressing live picture inventory.');
+      cursor=row.k;live.set(cursor,{k:row.k,r:row.r,d:row.d});
+    }
+    if(rows.length<pageSize)return live;
+  }
+  throw new Error('Live picture inventory incomplete: page limit reached.');
+}
+export function auditPictureCoverage(attached:PictureIdentity[],live:Map<string,LivePicture>,erasedReferences:Set<string>,pictures:Set<string>){
+  const listed:PictureIdentity[]=[],erased:PictureIdentity[]=[],missing:PictureIdentity[]=[],conflicts:PictureIdentity[]=[];
+  for(const row of attached){
+    if(!validIdentity(row))throw new Error('Invalid picture identity in retained snapshot.');
+    const current=live.get(row.k), recorded=erasedReferences.has(row.r);
+    if(current&&(current.r!==row.r||(current.d===null&&recorded)))conflicts.push(row);
+    else if((current&&current.d!==null)||(!current&&recorded))erased.push(row);
+    else if(pictures.has(row.k))listed.push(row);
+    else missing.push(row);
+  }
+  return {listed,erased,missing,conflicts};
 }
