@@ -1,5 +1,6 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
+import { generateHeroDerivatives } from './scripts/hero-derivatives.mjs';
 
 // PUBLIC_SITE_ENV=production marks a deliberate launch build: indexable, no internal concept routes.
 const production = process.env.PUBLIC_SITE_ENV === 'production';
@@ -25,6 +26,7 @@ const headers = [
 const envOutput = {
   name: 'env-output',
   hooks: {
+    'astro:config:setup': async ({ config }) => { await generateHeroDerivatives(new URL('atelier/img/', config.publicDir)); },
     'astro:build:done': async ({ dir }) => {
       if (production) await rm(new URL('concepts/', dir), { recursive: true, force: true });
       await writeFile(new URL('_headers', dir), headers);
