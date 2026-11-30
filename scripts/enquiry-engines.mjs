@@ -27,6 +27,12 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
           return route.abort();
         }
         if (url.origin !== base.origin) return route.abort();
+        if (url.pathname === '/api/catalogue') {
+          return route.fulfill({ status: 200, json: { version: 7, catalogue: { flavours: [
+            { name: 'Synthetic available flavour', available: true },
+            { name: 'Synthetic paused flavour', available: false },
+          ] } } });
+        }
         if (url.pathname === '/api/uploads' && route.request().method() === 'POST') {
           uploads++;
           assert.equal(route.request().headers()['x-bot-token'], 'synthetic-test-token');
@@ -45,6 +51,9 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       try {
         await page.goto(new URL('/enquiry/', base).href);
         await page.locator('#btn-next').waitFor();
+        await page.locator('#f-flavour option[value="Synthetic available flavour"]').waitFor({ state: 'attached', timeout: 5000 });
+        assert.deepEqual(await page.locator('#f-flavour option').evaluateAll(options => options.map(o => o.value)), ['', 'Synthetic available flavour', 'Not sure yet'], 'only current available published flavours and the unsure option');
+
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no horizontal overflow');
         assert.equal(await page.locator('[data-pick],[data-occ],#creation-chip').count(), 0, 'no cake picker');
         await page.locator('#btn-next').focus();
