@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0 # full reachable history, not a shallow PR checkout
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
@@ -23,9 +24,14 @@ jobs:
       - run: npm ci
       - name: Dependency audit (production + dev, high and above)
         run: npm audit --audit-level=high
-      - name: Secret scan (tracked files and history)
+      - name: Secret scan (tracked files and full reachable history)
         run: |
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --no-banner --redact --verbose
+          test "$(git rev-parse --is-shallow-repository)" = false
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.21.2 git --log-opts="--full-history --all" --config=/repo/.gitleaks.toml --no-banner --redact --verbose /repo
+          snapshot="$(mktemp -d)"
+          trap 'rm -rf "$snapshot"' EXIT
+          git archive HEAD | tar -x -C "$snapshot"
+          docker run --rm -v "$snapshot:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.21.2 dir --config=/repo/.gitleaks.toml --no-banner --redact --verbose /repo
       - run: npm run verify
         env:
           SKIP_IMAGE_CHECK: '1' # no photos in the repository by policy, so the og:image file cannot exist in CI
