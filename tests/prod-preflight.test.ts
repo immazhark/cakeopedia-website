@@ -68,3 +68,9 @@ test('wrong D1 or R2 binding names and absent Worker API routing are rejected', 
     assert.equal(r.status, 1, r.stdout + r.stderr);
   }
 });
+
+test('a candidate with only the legacy video route cannot pass Atelier video release preflight', () => {
+  const r = run({ config: { assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] } } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL.*video|FAIL.*Worker routes/i);
+});
