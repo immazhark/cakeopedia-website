@@ -386,3 +386,8 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx .c-hint-s{margin-top:14px;font-size:13px;line-height:1.5;color:var(--brown)}
 /* The legacy pages speak the same typefaces and the same ink-and-gold actions as the new ones */
 :root{--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Jost',system-ui,sans-serif;--cta-bg:#0E1711;--cta-hover:#16241A;--cta-ink:#FFF9F0}
+
+/* Keep the visually hidden native file input keyboard-operable with a visible focus indicator. */
+.cx .c-field:has(#f-ph:focus-visible) #photo-add{outline:2px solid var(--forest);outline-offset:3px}
+.cx #photo-add[hidden],.cx #photo-cancel[hidden]{display:none}
+.cx #photo-add[aria-disabled=true],.cx .c-rm:disabled{cursor:not-allowed}

@@ -17,7 +17,7 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
       <p class="c-lead">A few details are enough. We reply with availability and a personal quotation; sending this does not book your date.</p>
       <div id="sent-fail" tabindex="-1" role="alert"></div>
       <form id="wiz-form" novalidate>
-        <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" /><p class="c-hint">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>
+        <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" aria-describedby="date-h" /><p class="c-hint" id="date-h">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>
         <div class="c-field"><label for="f-servings">Serving size</label><input class="c-fi" id="f-servings" type="number" inputmode="numeric" min="1" max="10000" step="1" required aria-describedby="serv-h" /><p class="c-hint" id="serv-h">Number of guests, or roughly how many servings.</p><div data-err="servings"></div></div>
         <div class="c-field"><label for="f-flavour">Flavour</label><select class="c-fi" id="f-flavour" required><option value="" selected disabled>Choose a flavour</option>{flavours.map((f) => <option value={f}>{f}</option>)}<option value="Not sure yet">Not sure yet</option></select><div data-err="flavour"></div></div>
         <div class="c-field"><label for="f-theme">Theme</label><input class="c-fi" id="f-theme" maxlength="300" required autocomplete="off" aria-describedby="theme-h" /><p class="c-hint" id="theme-h">For example “pink floral baby shower” or “vintage heart for an anniversary”.</p><div data-err="theme"></div></div>
@@ -25,7 +25,7 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
           <p class="c-hint" style="margin:0 0 10px">Up to three, from anywhere. We create our own interpretation and agree the final design with you. Pictures stay private.</p>
           <div class="c-photos" id="photos" role="group" aria-labelledby="ph-l"><label class="c-ph c-add" id="photo-add" for="f-ph"><Icon name="img" /><span>Add photo</span></label></div>
           <input class="c-sr" type="file" id="f-ph" accept="image/jpeg,image/png,image/webp" />
-          <p class="c-hint" id="ph-count">0 of 3 added</p><div data-err="photos" role="alert"></div></div>
+          <p class="c-hint" id="ph-count" role="status">0 of 3 added</p><button class="c-chip" type="button" id="photo-cancel" hidden>Cancel pending photo</button><div data-err="photos" role="alert"></div></div>
         <div class="c-field"><label for="f-notes">Additional comments / customisation needed <span class="c-opt">(optional)</span></label><textarea class="c-fi" id="f-notes" maxlength="2000" placeholder="Colours, wording, design preferences, anything else we should know."></textarea><div data-err="notes"></div></div>
         <h2 class="c-hname c-eqsub">Your details</h2>
         <div class="c-field"><label for="f-name">Name</label><input class="c-fi" id="f-name" autocomplete="name" maxlength="100" required /><div data-err="name"></div></div>
