@@ -70,12 +70,19 @@ try {
         resources: performance.getEntriesByType('resource').filter(e => ['img','video','css','script','link'].includes(e.initiatorType)).map(e => ({ path: new URL(e.name).pathname, transferBytes: e.transferSize, encodedBytes: e.encodedBodySize })),
       }));
       assert.ok(metrics.overflow <= 0, name + ': horizontal overflow');
-      if (path === '/enquiry/') {
+      if (path === '/enquiry/' && mode === 'dev') {
         assert.equal(metrics.shiftObserverSupported, true, name + ': layout shift attribution supported');
         assert.ok(metrics.shifts.length <= 10 && metrics.shifts.every(s => s.sources.length <= 5), name + ': bounded attribution');
         console.log('LAYOUT ' + name + ' ' + JSON.stringify({ cumulativeShift: metrics.cls, fallbackHiddenMs: metrics.fallbackHiddenMs, fontReadyMs: metrics.fontReadyMs, shifts: metrics.shifts }));
       }
-      if (path === '/enquiry/') assert.equal(await p.locator('#wiz-form').count(), 1, 'open local form');
+      if (path === '/enquiry/') {
+        if (mode === 'dev') assert.equal(await p.locator('#wiz-form').count(), 1, 'open local form');
+        else {
+          assert.equal(await p.locator('form, input[type=file]').count(), 0, name + ': closed preview has no form or file input');
+          assert.ok((await p.locator('main').innerText()).includes('your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments'), name + ': approved enquiry fields');
+          assert.equal(await p.getByRole('link', { name: 'Message on Instagram', exact: true }).count(), 1, name + ': alternative contact link');
+        }
+      }
       if (path === '/' && width < 800) assert.equal(metrics.heroAboveTab, true, name + ': hero CTA above tab bar');
       // The initial metrics above are not affected by explicit decoding for the review frame.
       if (path === '/') await p.locator('.c-stage img').evaluate(async img => {

@@ -5,7 +5,7 @@ import { enquiryOpen } from '../data/flags';
 import { INSTAGRAM_URL } from '../data/atelier';
 // Open in local dev, or in a build only when PUBLIC_ENQUIRY_FORM=on. Production stays closed until release gates pass.
 ---
-<Base title="Enquiry · Cakeopedia Austin" description="Send an enquiry to Cakeopedia Austin about a custom celebration cake: your style, date and ideas. We reply with availability and a quote." current="/enquiry/">
+<Base title="Enquiry · Cakeopedia Austin" description="Send an enquiry to Cakeopedia Austin about a custom celebration cake: your date, serving size, flavour and theme. We reply with availability and a quote." current="/enquiry/">
   {!enquiryOpen ? (
     <div class="cx">
       <section class="c-chap c-cream c-fill" aria-labelledby="eq"><div class="c-wrap c-closedbox c-stack">
@@ -13,7 +13,7 @@ import { INSTAGRAM_URL } from '../data/atelier';
         <p class="c-lead">The enquiry form is not live yet, so nothing typed on this site is sent anywhere. Please message Cakeopedia on Instagram for now.</p>
         <div class="c-ctas" style="margin-top:28px"><a class="c-btn c-gold" href={INSTAGRAM_URL} rel="noopener">Message on Instagram</a><a class="c-link" href="/collections/">Keep browsing</a></div>
         <h2 class="c-hname" style="padding-top:28px">When it opens</h2>
-        <p class="c-lead">The form will ask for your style, occasion, date and ideas, and let you add up to three pictures from anywhere to show your vision. An enquiry is a request, not an order: the final design and price are agreed with you.</p>
+        <p class="c-lead">When online enquiries open, you can share your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments. An enquiry is a request, not an order: the final design and price are agreed with you.</p>
       </div></section>
     </div>
   ) : <Wizard />}

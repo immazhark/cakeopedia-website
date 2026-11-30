@@ -15,7 +15,8 @@ export function reviewCapturePlan() {
     width, height, path, mode: path === '/enquiry/' ? 'dev' : 'preview',
     name: `${width}x${height}-${path === '/' ? 'home' : path.replaceAll('/','')}`,
   })));
-  return [...cases(core,pages), ...cases(extra,['/','/menu/'])];
+  const closed = core.map(([width,height]) => ({ width, height, path: '/enquiry/', mode: 'preview', name: `${width}x${height}-enquiry-closed` }));
+  return [...cases(core,pages), ...cases(extra,['/','/menu/']), ...closed];
 }
 
 export function isCompleteReview(plan, cases) {
