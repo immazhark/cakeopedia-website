@@ -14,9 +14,11 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
   <section class="c-wiz c-cream" aria-labelledby="eq-h">
     <div class="c-wiz-in" id="wiz" data-sitekey={siteKey} data-flavours={JSON.stringify(flavours)}>
       <h1 id="eq-h">Tell us about your cake.</h1>
-      <p class="c-lead">A few details are enough. We reply with availability and a personal quotation; sending this does not book your date.</p>
+      <div class="c-enquiry-intro">
+        <p id="form-unavailable" class="c-lead" role="status">Form unavailable? Enable JavaScript or <a href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">message us on Instagram</a>. No enquiry has been sent.</p>
+        <p class="c-lead">A few details are enough. We reply with availability and a personal quotation; sending this does not book your date.</p>
+      </div>
       <div id="sent-fail" tabindex="-1" role="alert"></div>
-      <p id="form-unavailable" class="c-hint" role="status">If the form is not available, please enable JavaScript or <a href="https://www.instagram.com/cakeopedia.austin/" target="_blank" rel="noopener">message us on Instagram</a> instead. No enquiry has been sent.</p>
       <form id="wiz-form" novalidate method="post">
         <fieldset id="wiz-controls" disabled aria-label="Cake enquiry details">
         <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" aria-describedby="date-h" /><p class="c-hint" id="date-h">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>

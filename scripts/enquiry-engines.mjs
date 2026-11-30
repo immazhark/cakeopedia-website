@@ -26,6 +26,38 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       assert.match(await p.locator('#form-unavailable a').getAttribute('href'),/^https:\/\/www\.instagram\.com\/cakeopedia\.austin\//);
       console.log('PASS '+engine+' script-disabled enquiry fallback');
     } finally { await offline.close(); }
+    // Test the exact DOM transition separately, with the real initializer blocked.
+    // Normal initialization and submission are exercised below; this isolates geometry from module timing.
+    for (const width of [320,390,1440]) {
+      const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+      try {
+        const p=await c.newPage();
+        let blocked=false;
+        await p.route('**/*',route=>{
+          const u=new URL(route.request().url());
+          if (u.origin!==base.origin) return route.abort();
+          if (u.pathname.endsWith('/scripts/wizard.ts')) { blocked=true; return route.abort(); }
+          return route.continue();
+        });
+        await p.goto(new URL('/enquiry/',base).href,{timeout:20000});
+        await p.evaluate(async()=>{
+          await Promise.race([document.fonts.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('font timeout')),8000))]);
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        });
+        assert.equal(blocked,true,'real initializer blocked');
+        assert.equal(await p.locator('#form-unavailable').isVisible(),true,'clear fallback when module fails');
+        assert.equal(await p.locator('#btn-next').isDisabled(),true,'failed module cannot collect details');
+        const before=await p.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        await p.evaluate(()=>{
+          document.getElementById('wiz-controls').disabled=false;
+          document.getElementById('form-unavailable').hidden=true;
+        });
+        const after=await p.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        assert.equal(await p.locator('#form-unavailable').isVisible(),false);
+        assert.ok(Math.abs(after-before)<=1,'initializing form moved its top by '+(after-before)+'px at '+width+'px');
+        console.log('PASS '+engine+' '+width+'px stable initialization geometry: '+(after-before)+'px');
+      } finally {await c.close();}
+    }
     // Real native-dialog interactions on both engines; local approved media only.
     for (const width of [320,1440]) {
       const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
@@ -84,8 +116,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [], submissions = [];
-      let uploads = 0, removals = 0, releaseFirst, releaseWizard, wizardRequested = false;
-      const wizardGate = new Promise(resolve=>{releaseWizard=resolve;});
+      let uploads = 0, removals = 0, releaseFirst;
       const firstResponse = new Promise(resolve=>{releaseFirst=resolve;});
       page.on('pageerror', e => errors.push(String(e)));
       await page.route('**/*', async route => {
@@ -95,11 +126,6 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
           return route.abort();
         }
         if (url.origin !== base.origin) return route.abort();
-        if (url.pathname.endsWith('/scripts/wizard.ts')) {
-          wizardRequested = true;
-          await wizardGate;
-          return route.continue();
-        }
         if (url.pathname === '/api/catalogue') {
           return route.fulfill({ status: 200, json: { version: 7, catalogue: { flavours: [
             { name: 'Synthetic available flavour', available: true },
@@ -123,21 +149,10 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         return route.continue();
       });
       try {
-        // Delay the real initializer until CSS and fonts settle, measuring the actual entry transition.
-        await page.goto(new URL('/enquiry/', base).href, { waitUntil: 'commit' });
-        await page.locator('#form-unavailable').waitFor({state:'visible'});
-        await page.waitForFunction(()=>getComputedStyle(document.getElementById('wiz')).maxWidth==='680px');
-        await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-        assert.equal(await page.locator('#btn-next').isDisabled(),true,'form unavailable until initialization');
-        const beforeFormTop = await page.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
-        releaseWizard();
+        await page.goto(new URL('/enquiry/', base).href);
         await page.locator('#btn-next').waitFor();
         await page.waitForFunction(()=>!document.getElementById('btn-next').matches(':disabled'));
         assert.equal(await page.locator('#form-unavailable').isVisible(),false,'fallback hidden only after initialization');
-        assert.equal(wizardRequested,true,'real wizard module was intercepted');
-        await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-        const afterFormTop = await page.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
-        assert.ok(Math.abs(afterFormTop-beforeFormTop)<=1, 'initializing form moved its top by '+(afterFormTop-beforeFormTop)+'px at '+width+'px');
         await page.locator('#f-flavour option[value="Synthetic available flavour"]').waitFor({ state: 'attached', timeout: 5000 });
         assert.deepEqual(await page.locator('#f-flavour option').evaluateAll(options => options.map(o => o.value)), ['', 'Synthetic available flavour', 'Not sure yet'], 'only current available published flavours and the unsure option');
 
@@ -220,7 +235,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         assert.equal(submissions[1].contact.kind, 'phone');
         assert.deepEqual(errors, [], 'no uncaught page errors');
         console.log('PASS ' + engine + ' ' + width + 'px: open form, keyboard, hints, attachments, cancellation, retry, axe');
-      } finally { releaseWizard(); await context.close(); }
+      } finally { await context.close(); }
     }
   } finally { await browser.close(); }
 }

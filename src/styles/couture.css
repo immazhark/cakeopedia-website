@@ -394,8 +394,13 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 
 /* Native disabled fieldset prevents incomplete/script-blocked forms collecting personal details. */
 #wiz-controls{border:0;margin:0;padding:0;min-inline-size:0}
-#form-unavailable{margin-top:16px}
-#form-unavailable[hidden]{display:none}
+/* Both intro states share one grid cell. Keep their intrinsic height during the
+   handoff so enabling the form does not move its fields. Only the active state
+   is visible, focusable or exposed to assistive technology. */
+.c-enquiry-intro{display:grid;margin-top:10px}
+.cx .c-wiz .c-enquiry-intro>.c-lead{grid-area:1/1;margin:0}
+.cx .c-enquiry-intro #form-unavailable[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#form-unavailable:not([hidden])+.c-lead{visibility:hidden}
 
 /* Keep expanded detail content reachable at compact heights and increased text sizes. */
 .c-info{max-height:75%;overflow-y:auto;overscroll-behavior:contain}
