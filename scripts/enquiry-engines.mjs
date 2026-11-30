@@ -84,7 +84,8 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [], submissions = [];
-      let uploads = 0, removals = 0, releaseFirst;
+      let uploads = 0, removals = 0, releaseFirst, releaseWizard, wizardRequested = false;
+      const wizardGate = new Promise(resolve=>{releaseWizard=resolve;});
       const firstResponse = new Promise(resolve=>{releaseFirst=resolve;});
       page.on('pageerror', e => errors.push(String(e)));
       await page.route('**/*', async route => {
@@ -94,6 +95,11 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
           return route.abort();
         }
         if (url.origin !== base.origin) return route.abort();
+        if (url.pathname.endsWith('/scripts/wizard.ts')) {
+          wizardRequested = true;
+          await wizardGate;
+          return route.continue();
+        }
         if (url.pathname === '/api/catalogue') {
           return route.fulfill({ status: 200, json: { version: 7, catalogue: { flavours: [
             { name: 'Synthetic available flavour', available: true },
@@ -117,10 +123,21 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         return route.continue();
       });
       try {
-        await page.goto(new URL('/enquiry/', base).href);
+        // Delay the real initializer until CSS and fonts settle, measuring the actual entry transition.
+        await page.goto(new URL('/enquiry/', base).href, { waitUntil: 'commit' });
+        await page.locator('#form-unavailable').waitFor({state:'visible'});
+        await page.waitForFunction(()=>getComputedStyle(document.getElementById('wiz')).maxWidth==='680px');
+        await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+        assert.equal(await page.locator('#btn-next').isDisabled(),true,'form unavailable until initialization');
+        const beforeFormTop = await page.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        releaseWizard();
         await page.locator('#btn-next').waitFor();
         await page.waitForFunction(()=>!document.getElementById('btn-next').matches(':disabled'));
         assert.equal(await page.locator('#form-unavailable').isVisible(),false,'fallback hidden only after initialization');
+        assert.equal(wizardRequested,true,'real wizard module was intercepted');
+        await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+        const afterFormTop = await page.locator('#wiz-form').evaluate(e=>e.getBoundingClientRect().top);
+        assert.ok(Math.abs(afterFormTop-beforeFormTop)<=1, 'initializing form moved its top by '+(afterFormTop-beforeFormTop)+'px at '+width+'px');
         await page.locator('#f-flavour option[value="Synthetic available flavour"]').waitFor({ state: 'attached', timeout: 5000 });
         assert.deepEqual(await page.locator('#f-flavour option').evaluateAll(options => options.map(o => o.value)), ['', 'Synthetic available flavour', 'Not sure yet'], 'only current available published flavours and the unsure option');
 
@@ -203,7 +220,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         assert.equal(submissions[1].contact.kind, 'phone');
         assert.deepEqual(errors, [], 'no uncaught page errors');
         console.log('PASS ' + engine + ' ' + width + 'px: open form, keyboard, hints, attachments, cancellation, retry, axe');
-      } finally { await context.close(); }
+      } finally { releaseWizard(); await context.close(); }
     }
   } finally { await browser.close(); }
 }
