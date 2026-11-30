@@ -66,3 +66,29 @@ test('scheduled run records each enabled job so a failing job is visible', async
   const { results } = await db.prepare("SELECT job, last_state AS s FROM maintenance_runs WHERE last_run_at >= ? ORDER BY job").bind(at).all<{ job: string; s: string }>();
   assert.deepEqual(results.map((r: { job: string; s: string }) => [r.job, r.s]), [['rate_cleanup', 'completed'], ['upload_cleanup', 'completed']]);
 });
+
+
+test('scheduled privacy jobs report partial or failed deletions instead of a successful run',async()=>{
+  const old=Date.now()-31*86400000;
+  const orphanId=crypto.randomUUID(), orphanKey='u/'+crypto.randomUUID(), cleanKey='u/'+crypto.randomUUID(), enquiry=await closedEnquiry(old), attachedKey='u/'+crypto.randomUUID();
+  const add=async(id:string,k:string,e:string|null)=>db.prepare('INSERT INTO uploads (id,submission_id,object_key,content_type,bytes,created_at,ready_at,enquiry_id) VALUES (?,?,?,?,?,?,?,?)').bind(id,crypto.randomUUID(),k,'image/png',16,old,old,e).run();
+  await add(orphanId,orphanKey,null);
+  await add(crypto.randomUUID(),cleanKey,null);
+  await add(crypto.randomUUID(),attachedKey,enquiry);
+  const flaky={...bucket,delete:async(k:string)=>{if(k===orphanKey||k===attachedKey)throw Error('synthetic deletion failure');}};
+  const state=async(job:string)=>(await db.prepare('SELECT last_state AS s,failures AS f FROM maintenance_runs WHERE job=?').bind(job).first<{s:string;f:number}>())!;
+  await liveHandler(env({UPLOADS:flaky as unknown as Env['UPLOADS'],UPLOAD_CLEANUP_ENABLED:'1',RETENTION_DAYS:'30'}),siteverify)!.scheduled();
+  assert.equal((await state('upload_cleanup')).s,'partial');
+  assert.equal((await state('retention')).s,'failed');
+  assert.equal(await erased(enquiry),false);
+  assert.ok(await db.prepare('SELECT id FROM uploads WHERE id=? AND deleted_at IS NOT NULL').bind(orphanId).first());
+  await liveHandler(env({UPLOAD_CLEANUP_ENABLED:'1'}),siteverify)!.scheduled();
+  assert.equal((await state('upload_cleanup')).s,'partial','a waiting tombstone must not reset the incomplete state');
+  // Simulate expiry of the failed cleanup claim without waiting for a real clock.
+  await db.prepare('UPDATE uploads SET deleted_at=? WHERE id=?').bind(old,orphanId).run();
+  await liveHandler(env({UPLOAD_CLEANUP_ENABLED:'1',RETENTION_DAYS:'30'}),siteverify)!.scheduled();
+  assert.deepEqual(await state('upload_cleanup'),{s:'completed',f:0});
+  assert.deepEqual(await state('retention'),{s:'completed',f:0});
+  assert.equal(await erased(enquiry),true);
+  assert.equal(await db.prepare('SELECT id FROM uploads WHERE id=?').bind(orphanId).first(),null);
+});

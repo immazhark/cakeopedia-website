@@ -9,7 +9,7 @@ import { createRateLimiter } from './rate-limit.ts';
 import { EnquiryStore, type Database } from './store.ts';
 import { createTurnstileVerifier } from './turnstile.ts';
 import { handlePublicCatalogue } from './catalogue.ts';
-import { handleUpload, handleUploadDelete, ownsUploads, purgeOrphans, type Bucket, type UploadDatabase } from './uploads.ts';
+import { handleUpload, handleUploadDelete, ownsUploads, purgeOrphansReport, type Bucket, type UploadDatabase } from './uploads.ts';
 import { sendResendEmail } from './resend-transport.ts';
 import { creationSlugs } from './creation-slugs.ts';
 import { recordMaintenance, type JobState } from './health.ts';
@@ -110,9 +110,15 @@ function build(env: Env, transport: typeof fetch): Live | null {
       };
       const res = await runConfiguredMaintenance(db, { notifications: env.NOTIFICATIONS_ENABLED, rateCleanup: env.RATE_CLEANUP_ENABLED }, notify, transport);
       for (const [name, r] of [['notifications', res.notifications], ['rate_cleanup', res.rateCleanup]] as const) if (r.state !== 'disabled') await recordMaintenance(db, name, r.state, at);
-      if (env.UPLOAD_CLEANUP_ENABLED === '1') await job('upload_cleanup', async () => { await purgeOrphans(db, bucket, at); });
+      if (env.UPLOAD_CLEANUP_ENABLED === '1') await job('upload_cleanup', async () => {
+        const r = await purgeOrphansReport(db, bucket, at);
+        return r.failed && !r.purged ? 'failed' : r.failed || r.pending ? 'partial' : 'completed';
+      });
       const keep = retentionDays(env.RETENTION_DAYS); // off unless the owner set a period of at least 30 days
-      if (keep !== null) await job('retention', async () => { await purgeExpiredEnquiries(db as never, bucket as never, at, keep); });
+      if (keep !== null) await job('retention', async () => {
+        const r = await purgeExpiredEnquiries(db as never, bucket as never, at, keep);
+        return r.failed ? (r.erased ? 'partial' : 'failed') : 'completed';
+      });
     },
   };
 }

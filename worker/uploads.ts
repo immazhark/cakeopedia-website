@@ -146,14 +146,20 @@ export async function ownsUploads(db: UploadDatabase, submissionId: string, ids:
  * Scheduled cleanup. One statement claims rows by tombstoning them (so they can no longer be attached) and lease-stamping them (so a
  * concurrent cleaner skips them); only the claimant deletes the object, then the row. A claim whose lease expired is retried.
  */
-export async function purgeOrphans(db: UploadDatabase, bucket: Bucket, now: number, limit = 100): Promise<number> {
+export async function purgeOrphansReport(db: UploadDatabase, bucket: Bucket, now: number, limit = 100): Promise<{ purged: number; failed: number; pending: number }> {
   await db.prepare('DELETE FROM upload_sessions WHERE verified_at < ?').bind(now - POLICY.sessionKeepMs).run();
   const { results } = await db.prepare(`UPDATE uploads SET deleted_at = ?1 WHERE enquiry_id IS NULL AND (deleted_at IS NULL OR deleted_at < ?3)
     AND id IN (SELECT id FROM uploads WHERE enquiry_id IS NULL AND ((deleted_at IS NULL AND created_at < ?2) OR deleted_at < ?3) LIMIT ?4) RETURNING id, object_key AS key`)
     .bind(now, now - POLICY.orphanMs, now - POLICY.leaseMs, limit).all<{ id: string; key: string }>();
-  let purged = 0;
+  let purged = 0, failed = 0;
   for (const r of results) {
-    try { await bucket.delete(r.key); await db.prepare('DELETE FROM uploads WHERE id = ? AND enquiry_id IS NULL').bind(r.id).run(); purged++; } catch { /* lease expires, next run retries */ }
+    try { await bucket.delete(r.key); await db.prepare('DELETE FROM uploads WHERE id = ? AND enquiry_id IS NULL').bind(r.id).run(); purged++; } catch { failed++; /* lease expires, next run retries */ }
   }
-  return purged;
+  // Include expired rows beyond this batch and tombstones waiting for a retry lease.
+  const left = await db.prepare('SELECT count(*) AS n FROM uploads WHERE enquiry_id IS NULL AND (deleted_at IS NOT NULL OR created_at < ?)').bind(now - POLICY.orphanMs).first<{ n: number }>();
+  return { purged, failed, pending: left?.n ?? 0 };
+}
+
+export async function purgeOrphans(db: UploadDatabase, bucket: Bucket, now: number, limit = 100): Promise<number> {
+  return (await purgeOrphansReport(db, bucket, now, limit)).purged;
 }
