@@ -14,7 +14,7 @@ test('upload CLI refuses arbitrary plaintext and forged or damaged encrypted env
   const dir = mkdtempSync(join(tmpdir(), 'cake-backup-upload-'));
   try {
     const valid = encryptBackup(Buffer.from('synthetic'), pass);
-    const damaged = Buffer.from(valid); damaged[damaged.length - 1] ^= 1;
+    const damaged = Buffer.from(valid); damaged[damaged.length - 1] = damaged[damaged.length - 1]! ^ 1;
     for (const body of [Buffer.from('synthetic private text'), Buffer.concat([Buffer.from('CKBK1'), Buffer.alloc(60)]), damaged, encryptBackup(Buffer.from('synthetic'), pass + '-different')]) {
       const p = join(dir, 'candidate.ckbak'); writeFileSync(p, body);
       const result = spawnSync(process.execPath, [cli, 'upload', p, 'backups/test.ckbak'], {
