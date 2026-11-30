@@ -79,5 +79,9 @@ export async function handlePublicCatalogue(request: Request, db: AdminDb): Prom
   if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
   const row = await db.prepare('SELECT version, published_at AS publishedAt, data_json AS d FROM catalogue_published ORDER BY version DESC LIMIT 1').first<{ version: number; publishedAt: string; d: string }>();
   if (!row) return Response.json({ error: 'not_published' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-  return Response.json({ version: row.version, publishedAt: row.publishedAt, catalogue: JSON.parse(row.d) }, { headers: { 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff' } });
+  // Historical snapshots remain immutable, but only the current public schema may leave this boundary.
+  let catalogue;
+  try { catalogue = parseCatalogue(JSON.parse(row.d)); }
+  catch { return out(503, { error: 'catalogue_unavailable' }); }
+  return Response.json({ version: row.version, publishedAt: row.publishedAt, catalogue }, { headers: { 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff' } });
 }

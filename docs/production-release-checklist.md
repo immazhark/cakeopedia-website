@@ -8,7 +8,7 @@ Nothing here has been run against production. Each step needs the owner's explic
 - Zone (reported, not re-verified): SSL mode Full; Always Use HTTPS off; Cloudflare HSTS off. App emits `Strict-Transport-Security: max-age=86400` only in production builds.
 
 ## 1. Before anything is deployed
-1. `node scripts/verify-clean.mjs` green (hermetic: no .env files) from the exact commit to release; record commit and test counts.
+1. `node scripts/verify-clean.mjs` green (hermetic: no .env files) from the exact commit to release; record commit and test counts. Run `node scripts/prod-preflight.mjs dist` on the actual closed production build; a missing build, alternate preview URL, stale open enquiry form or preview robots policy now fails preflight. This checks local artifacts and configuration, not remote deployment or owner authorization.
 2. Production Turnstile secret, `RATE_SECRET` (64 hex), `RESEND_API_KEY` set as Worker secrets on the production Worker (names only in logs; `wrangler secret put`).
 3. DONE 27 Nov 2026 (owner): production Access application for /admin and /admin/* (public site unrestricted); AUD in the gitignored production config. Still to verify live after the Worker is deployed, `ACCESS_AUD`/issuer/operators filled in the gitignored `wrangler.production.jsonc`. Verify: unauthenticated 302, forged JWT 401, non-operator 403 (use `scripts/staging-smoke.mjs` MODE=closed with BASE set).
 4. D1 production: Time Travel bookmark, then `wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc` (all pending migrations; the tracked sequence includes 0022_erasure_ledger.sql). Verify tables with `/admin/api/health`.

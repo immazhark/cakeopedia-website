@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const script = fileURLToPath(new URL('../scripts/prod-preflight.mjs', import.meta.url));
+function run({ config = {}, output = 'closed', robots = 'production' }: { config?: object; output?: string; robots?: string } = {}) {
+  const cwd = mkdtempSync(join(tmpdir(), 'cake-preflight-'));
+  const write = (p: string, s: string) => writeFileSync(join(cwd, p), s);
+  const prod = {
+    name: 'cakeopedia', workers_dev: false, preview_urls: false,
+    vars: { SITE_ORIGIN: 'https://cakeopedia.com', ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com',
+      ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0',
+      NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
+    d1_databases: [{ binding: 'DB', database_id: 'synthetic-prod' }],
+    r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }],
+    assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] },
+    ...config,
+  };
+  try {
+    write('wrangler.production.jsonc', JSON.stringify(prod));
+    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ database_id: 'synthetic-stage' }], r2_buckets: [{ bucket_name: 'synthetic-stage-bucket' }] }));
+    write('.env.production', 'PUBLIC_SITE_ENV=production\nPUBLIC_TURNSTILE_SITE_KEY=synthetic-production-sitekey\n');
+    write('.env.staging', 'PUBLIC_TURNSTILE_SITE_KEY=synthetic-stage-sitekey\n');
+    if (output !== 'missing') {
+      mkdirSync(join(cwd, 'dist/enquiry'), { recursive: true });
+      write('dist/_headers', '/*\n  Strict-Transport-Security: max-age=86400\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
+      write('dist/index.html', '<link rel="canonical" href="https://cakeopedia.com/">');
+      write('dist/enquiry/index.html', output === 'open' ? '<h1>Tell us about your cake.</h1><form id="wiz-form"></form>' : '<h1>Online enquiries are opening soon</h1>');
+      write('dist/robots.txt', robots === 'production' ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: https://cakeopedia.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
+      write('dist/sitemap.xml', '<urlset><url><loc>https://cakeopedia.com/</loc></url></urlset>');
+    }
+    return spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' });
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+}
+test('a closed synthetic production candidate passes local preflight', () => {
+  const r = run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+test('missing build fails preflight', () => {
+  const r = run({ output: 'missing' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+});
+test('alternate preview host must be explicitly disabled', () => {
+  const r = run({ config: { preview_urls: true } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL.*preview/i);
+});
+test('a stale open enquiry build cannot pass the closed release gate', () => {
+  const r = run({ output: 'open' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL.*enquiry/i);
+});
+test('preview robots cannot pass production preflight', () => {
+  const r = run({ robots: 'preview' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+});
+test('wrong D1 or R2 binding names and absent Worker API routing are rejected', () => {
+  for (const config of [
+    { d1_databases: [{ binding: 'WRONG', database_id: 'synthetic-prod' }] },
+    { r2_buckets: [{ binding: 'WRONG', bucket_name: 'synthetic-prod-bucket' }] },
+    { assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/media/video/*'] } },
+  ]) {
+    const r = run({ config });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+  }
+});
