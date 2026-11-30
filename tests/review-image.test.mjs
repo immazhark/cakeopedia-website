@@ -45,5 +45,9 @@ test('capture plan covers updated owner pages and additional representative view
   assert.equal(new Set(plan.map(c=>c.name)).size,plan.length);
   for(const width of [320,390,1440]) for(const path of ['/','/collections/','/menu/','/enquiry/','/size-guide/','/cake-care/','/how-it-works/']) assert.ok(plan.some(c=>c.width===width && c.path===path),`${width} ${path}`);
   for(const width of [360,375,412,430,768]) for(const path of ['/','/menu/']) assert.ok(plan.some(c=>c.width===width && c.path===path),`${width} ${path}`);
-  assert.ok(plan.every(c=>c.mode===(c.path==='/enquiry/'?'dev':'preview')));
+  for (const width of [320,390,1440]) {
+    assert.ok(plan.some(c=>c.width===width && c.path==='/enquiry/' && c.mode==='dev'));
+    assert.ok(plan.some(c=>c.width===width && c.path==='/enquiry/' && c.mode==='preview' && c.name.endsWith('-enquiry-closed')));
+  }
+  assert.ok(plan.every(c=>c.mode===(c.path==='/enquiry/'&&!c.name.endsWith('-closed')?'dev':'preview')));
 });
