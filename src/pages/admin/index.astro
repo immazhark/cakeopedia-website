@@ -122,8 +122,8 @@ import Base from '../../layouts/Base.astro';
 
       // status
       const st = select(['new', 'replied', 'quoted', 'confirmed', 'closed'].filter((s) => s !== e.status).map((s) => [s, s])), note = input('text', { maxlength: '1000' });
-      const errs: Record<string, string> = { no_quote: 'Add a quote first.', deposit_not_recorded: 'Record the agreed deposit payment before confirming.', status_changed: 'This enquiry changed elsewhere. Reloaded.' };
-      root.append(h('h3', {}, 'Status'), h('div', { class: 'row-form' }, field('Change to', st), field('Note (optional)', note), btn('Update status', async () => {
+      const errs: Record<string, string> = { no_quote: 'Add a quote first.', deposit_not_recorded: 'Record the agreed deposit payment before confirming.', status_changed: 'This enquiry changed elsewhere. Reloaded.', enquiry_erased: 'This enquiry has been erased and cannot be reopened.', erasure_in_progress: 'Erasure has started. Complete erasure before proceeding.' };
+      root.append(h('h3', {}, 'Status'), p.erased ? h('p', { class: 'hint' }, 'Erased enquiry — retained for financial history only.') : h('div', { class: 'row-form' }, field('Change to', st), field('Note (optional)', note), btn('Update status', async () => {
         const r2 = await api(`/admin/api/enquiries/${id}/status`, 'POST', { status: st.value, expected: e.status, note: note.value || null });
         if (!r2.ok) { notice(errs[r2.data.error] ?? 'Could not update.'); if (r2.status === 409 && r2.data.error === 'status_changed') openDetail(id); return; } openDetail(id);
       })), h('ul', { class: 'hint' }, ...e.events.map((v: Json) => h('li', {}, `${when(v.at)} · ${v.status}${v.note ? ' · ' + v.note : ''}`))));
