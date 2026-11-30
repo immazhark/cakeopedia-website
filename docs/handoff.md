@@ -387,3 +387,7 @@ Worker: every `/admin/api/*` request passes `authorize()` at the top of `handleI
 
 ## 2026-11-30 — Phase 3 checkpoint: PRs #12–#19
 PRs #12–#18 merged; #17 studio transfer regressions and #18 catalogue refresh passed CI. #19 corrects incomplete-run retry and full-schema restore checks (three baseline failures in 46355910913); verify corrected head before merge. No remote backup performed, no credentials retrieved, no schedule registered. Historical staging evidence in backup-operations is not a fresh independent drill. Remaining: verify ledger replay and full picture recovery remotely only after separate approval; actual B2 capacity, revocation and PC task status remain unverified. Frozen screenshots, physical device, screen-reader and current lab metrics still need verification; do not repeat confirmed owner questions. Constitution and production gates unchanged.
+
+
+## 2026-11-30 — PRs #20–#23
+#20 merged `3658565` (46356763310); #22 merged `2619db2` (46356909009), #21 merged `e2395e0` (46356987028). Retrieved actual review archive: 15 passing page/viewport cases, manually inspected screenshots, found initial desktop hero unsettled and missing untracked legacy collection photos. #23 addresses visual evidence honesty and first-paint hero visibility; inspect CI before merging. No fresh Lighthouse/field CWV, remote recovery or production actions. Continue full-media local review when assets available, never substitute unrelated photographs; all existing owner/legal and production gates remain.

@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/review-capture.mjs'
+      - 'scripts/review-image-lib.mjs'
       - '.github/workflows/review-evidence.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/review-capture.mjs'
+      - 'scripts/review-image-lib.mjs'
       - '.github/workflows/review-evidence.yml'
 permissions:
   contents: read
@@ -45,6 +47,8 @@ jobs:
           done
           exit 1
       - run: node scripts/review-capture.mjs
+        env:
+          REVIEW_ALLOW_MISSING_LEGACY: '1' # CI only; full local review is strict by default
       - name: Retain commit-bound visual evidence (no private data)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

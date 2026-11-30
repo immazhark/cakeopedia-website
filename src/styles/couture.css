@@ -142,8 +142,8 @@ html.c-lock{overflow:hidden}
   .c-hero h1{animation-delay:.18s}.c-hero .c-sub{animation-delay:.3s}.c-hero .c-ctas{animation-delay:.4s}
 }
 @keyframes c-archin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes c-settle{from{opacity:0;transform:translateX(-50%) translateY(26px) scale(.98)}to{opacity:1;transform:translateX(-50%)}}
-@keyframes c-fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes c-settle{from{transform:translateX(-50%) translateY(26px) scale(.98)}to{transform:translateX(-50%)}}
+@keyframes c-fup{from{transform:translateY(14px)}to{transform:none}}
 
 /* lookbook */
 .c-chead{display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
