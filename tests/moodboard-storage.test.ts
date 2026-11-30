@@ -4,7 +4,7 @@ import { createStore } from '../src/scripts/storage.ts';
 
 test('a durable removal by another tab does not resurrect the stale in-memory moodboard',()=>{
   const values=new Map<string,string>();
-  const backing=()=>({getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>values.set(k,v),removeItem:(k:string)=>values.delete(k)}) as Storage;
+  const backing=():Storage=>({get length(){return values.size;},key:(i:number)=>[...values.keys()][i]??null,getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);},removeItem:(k:string)=>{values.delete(k);},clear:()=>values.clear()});
   const a=createStore(backing),b=createStore(backing);
   a.set('saved','["blush-gold"]');
   assert.equal(b.get('saved'),'["blush-gold"]');
