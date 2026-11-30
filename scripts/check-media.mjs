@@ -6,11 +6,11 @@ import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
-import { htmlFiles, mediaRefs } from './media-lib.mjs';
+import { htmlFiles, allRefs } from './media-lib.mjs';
 
 const dist = process.env.DIST ?? 'dist';
 const KB = 1024, LIMIT = { image: 400 * KB, poster: 120 * KB, video: 1536 * KB };
-const errors = [], refs = new Set();
+const errors = [], refs = allRefs(dist);
 const bad = (page, msg) => errors.push(`${page}: ${msg}`);
 const attr = (tag, n) => { const m = tag.match(new RegExp(String.raw`\s${n}(?:="([^"]*)")?(?=[\s>/])`)); return m ? m[1] ?? '' : undefined; };
 const file = (u) => join(dist, u);
@@ -31,7 +31,6 @@ async function checkSet(page, set, sizes, what) {
 
 for (const f of htmlFiles(dist)) {
   const page = f.slice(dist.length + 1), html = readFileSync(f, 'utf8');
-  mediaRefs(html).forEach((r) => refs.add(r));
   let eager = 0;
   for (const m of html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>|<img\b[^>]*>/g)) {
     const inner = m[1] ?? '', tag = inner ? inner.match(/<img\b[^>]*>/)?.[0] ?? '' : m[0];
