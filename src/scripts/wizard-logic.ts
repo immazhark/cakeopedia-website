@@ -73,3 +73,11 @@ export function publishedFlavourNames(value: unknown): string[] | null {
   }
   return names.length ? names : null;
 }
+
+
+/** The Worker returns a CK-prefixed UUID; HTTP success alone is not a receipt. */
+export function receiptReference(value: unknown): string | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const ref = (value as {reference?: unknown}).reference;
+  return typeof ref === 'string' && /^CK-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref) ? ref : null;
+}
