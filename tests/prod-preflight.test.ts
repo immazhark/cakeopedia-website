@@ -13,7 +13,7 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
   const prod = {
     name: 'cakeopedia', main: 'worker/index.ts', workers_dev: false, preview_urls: false,
     vars: { SITE_ORIGIN: 'https://cakeopedia.com', ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com',
-      ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0',
+      ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0', ADMIN_ENABLED: '1',
       NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
     d1_databases: [{ binding: 'DB', database_id: 'synthetic-prod' }],
     r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }],
@@ -22,14 +22,14 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
   };
   try {
     write('wrangler.production.jsonc', malformed ? '{"invalid":"synthetic-private-marker",oops}' : JSON.stringify(prod));
-    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, name: 'cakeopedia-staging', vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ binding: 'DB', database_id: 'synthetic-stage' }], r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-stage-bucket' }], ...stageConfig }));
+    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, name: 'cakeopedia-staging', vars: { ...prod.vars, SITE_ORIGIN: 'https://cakeopedia-staging.mazharkhan-it.workers.dev', ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ binding: 'DB', database_id: 'synthetic-stage' }], r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-stage-bucket' }], ...stageConfig }));
     write('.env.production', 'PUBLIC_SITE_ENV=production\nPUBLIC_TURNSTILE_SITE_KEY=synthetic-production-sitekey\n');
     write('.env.staging', `PUBLIC_TURNSTILE_SITE_KEY=${stageSiteKey}\n`);
     if (output !== 'missing') {
       mkdirSync(join(cwd, 'dist/enquiry'), { recursive: true });
       write('dist/_headers', '/*\n  Strict-Transport-Security: max-age=86400\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
       write('dist/index.html', '<link rel="canonical" href="https://cakeopedia.com/">');
-      write('dist/enquiry/index.html', output === 'open' ? '<h1>Tell us about your cake.</h1><form id="wiz-form"></form>' : '<h1>Online enquiries are opening soon</h1>');
+      write('dist/enquiry/index.html', output === 'open' ? '<h1>Tell us about your cake.</h1><form id="wiz-form"></form>' : '<h1>Online enquiries are opening soon</h1>' + (output === 'stale-copy' ? '<p>your style, occasion, date and ideas</p>' : '<p>your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments</p>') + (output === 'other-form' ? '<form id="other"></form>' : output === 'file-input' ? '<input TYPE="file">' : output === 'unquoted-file-input' ? '<input type=file>' : ''));
       write('dist/robots.txt', robots === 'production' ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: https://cakeopedia.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
       write('dist/sitemap.xml', '<urlset><url><loc>https://cakeopedia.com/</loc></url></urlset>');
     }
@@ -129,4 +129,24 @@ test('preflight rejects an alternate media audit directory, even when it exists'
 test('preflight accepts an explicit media directory matching the reviewed artifact', () => {
   const r = run({ mediaDist: './dist' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+
+test('production preflight rejects the wrong staging identity and disabled administration', () => {
+  const wrong = run({ stageConfig: { name: 'unrelated-worker' } });
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+  assert.match(wrong.stdout, /FAIL.*Worker names/);
+  const wrongOrigin = run({ stageConfig: { vars: { ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com', ACCESS_AUD: 'synthetic-stage-aud', SITE_ORIGIN: 'https://unrelated.example.invalid' } } });
+  assert.equal(wrongOrigin.status, 1, wrongOrigin.stdout + wrongOrigin.stderr);
+  assert.match(wrongOrigin.stdout, /FAIL.*staging SITE_ORIGIN/);
+  const disabledAdmin = run({ config: { vars: { SITE_ORIGIN: 'https://cakeopedia.com', ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com', ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0', ADMIN_ENABLED: '0', NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' } } });
+  assert.equal(disabledAdmin.status, 1, disabledAdmin.stdout + disabledAdmin.stderr);
+  assert.match(disabledAdmin.stdout, /FAIL.*administration/);
+});
+test('closed build rejects any enquiry form, file input or stale owner copy', () => {
+  for (const output of ['other-form','file-input','unquoted-file-input','stale-copy']) {
+    const result = run({ output });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /FAIL.*built enquiry page/);
+  }
 });
