@@ -2,6 +2,5 @@
 useDefault = true
 
 [allowlist]
-description = "Synthetic passphrase used only by the DPAPI backup unit test"
-regexes = ['''^synthetic-dpapi-test-passphrase-123
-'']
+description = "Exact synthetic passphrase used by the DPAPI backup unit test"
+regexes = ['^synthetic-dpapi-test-passphrase-123$']
