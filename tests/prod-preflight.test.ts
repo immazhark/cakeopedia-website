@@ -7,11 +7,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../scripts/prod-preflight.mjs', import.meta.url));
-function run({ config = {}, output = 'closed', robots = 'production' }: { config?: object; output?: string; robots?: string } = {}) {
+function run({ config = {}, output = 'closed', robots = 'production', malformed = false }: { config?: object; output?: string; robots?: string; malformed?: boolean } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'cake-preflight-'));
   const write = (p: string, s: string) => writeFileSync(join(cwd, p), s);
   const prod = {
-    name: 'cakeopedia', workers_dev: false, preview_urls: false,
+    name: 'cakeopedia', main: 'worker/index.ts', workers_dev: false, preview_urls: false,
     vars: { SITE_ORIGIN: 'https://cakeopedia.com', ACCESS_ISSUER: 'https://synthetic.cloudflareaccess.com',
       ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0',
       NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
@@ -21,8 +21,8 @@ function run({ config = {}, output = 'closed', robots = 'production' }: { config
     ...config,
   };
   try {
-    write('wrangler.production.jsonc', JSON.stringify(prod));
-    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ database_id: 'synthetic-stage' }], r2_buckets: [{ bucket_name: 'synthetic-stage-bucket' }] }));
+    write('wrangler.production.jsonc', malformed ? '{"invalid":"synthetic-private-marker",oops}' : JSON.stringify(prod));
+    write('wrangler.staging.jsonc', JSON.stringify({ ...prod, name: 'cakeopedia-staging', vars: { ...prod.vars, ACCESS_AUD: 'synthetic-stage-aud' }, d1_databases: [{ database_id: 'synthetic-stage' }], r2_buckets: [{ bucket_name: 'synthetic-stage-bucket' }] }));
     write('.env.production', 'PUBLIC_SITE_ENV=production\nPUBLIC_TURNSTILE_SITE_KEY=synthetic-production-sitekey\n');
     write('.env.staging', 'PUBLIC_TURNSTILE_SITE_KEY=synthetic-stage-sitekey\n');
     if (output !== 'missing') {
@@ -73,4 +73,23 @@ test('a candidate with only the legacy video route cannot pass Atelier video rel
   const r = run({ config: { assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*'] } } });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /FAIL.*video|FAIL.*Worker routes/i);
+});
+
+
+test('preflight rejects wrong worker entry, different artifact directory, or shadowing route exclusions',()=>{
+  for(const config of [
+    {main:'worker/local.ts'},
+    {assets:{directory:'./other-dist',binding:'ASSETS',run_worker_first:['/api/*','/admin/api/*','/health','/media/video/*','/atelier/video/*']}},
+    {assets:{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*','/admin/api/*','/health','/media/video/*','/atelier/video/*','!/api/enquiries']}},
+    {name:'cakeopedia-staging'},
+  ]){
+    const r=run({config});
+    assert.equal(r.status,1,r.stdout+r.stderr);
+  }
+});
+test('malformed private configuration emits only a redacted diagnostic',()=>{
+  const r=run({malformed:true});
+  assert.equal(r.status,1);
+  assert.match(r.stdout,/FAIL.*configuration/i);
+  assert.doesNotMatch(r.stdout+r.stderr,/synthetic-private-marker|SyntaxError/);
 });
