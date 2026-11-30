@@ -23,7 +23,8 @@
     "check:responsive": "node scripts/responsive-check.mjs",
     "backup": "node scripts/backup.ts",
     "dev:stop": "node scripts/stop-dev.mjs",
-    "check:release": "node scripts/prod-preflight.mjs && npm run check:media"
+    "check:release": "node scripts/prod-preflight.mjs && npm run check:media",
+    "check:enquiry-engines": "node scripts/enquiry-engines.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"
