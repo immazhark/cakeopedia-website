@@ -13,6 +13,7 @@ try {
     for (const [path, base] of [['/', preview], ['/collections/', preview], ['/studio/', preview], ['/menu/', preview], ['/enquiry/', dev]]) {
       const c = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
       const p = await c.newPage();
+      p.setDefaultTimeout(15000); p.setDefaultNavigationTimeout(20000);
       const errors = [];
       p.on('pageerror', e => errors.push(String(e)));
       await p.route('**/*', r => new URL(r.request().url()).origin === base ? r.continue() : r.abort());
@@ -23,7 +24,7 @@ try {
       });
       try {
         await p.goto(base + path, { waitUntil: 'load' });
-        await p.evaluate(async () => { await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); });
+        await p.evaluate(async () => { await Promise.race([document.fonts.ready, new Promise((_, reject) => setTimeout(() => reject(new Error('font readiness timed out')), 8000))]); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); });
         const slug = path === '/' ? 'home' : path.replaceAll('/', '');
         const name = width + 'x' + height + '-' + slug;
         await p.screenshot({ path: join(out, name + '.png'), animations: 'disabled' });
@@ -42,9 +43,12 @@ try {
             scrollTo(0,y); await new Promise(r => setTimeout(r,40));
           }
           scrollTo(0,0);
-          await Promise.all([...document.images].filter(i => /\/(?:atelier|brand)\//.test(new URL(i.currentSrc || i.src, location.href).pathname)).map(i => i.decode().catch(() => {})));
+          // The initial transfer observation above is untouched. Eagerly settle tracked images only for the full-page review capture.
+          const approved = [...document.images].filter(i => /\/(?:atelier|brand)\//.test(new URL(i.currentSrc || i.src, location.href).pathname));
+          for (const i of approved) i.loading = 'eager';
+          await Promise.race([Promise.all(approved.map(i => i.decode().catch(() => {}))), new Promise((_, reject) => setTimeout(() => reject(new Error('approved image readiness timed out')), 8000))]);
         });
-        const brokenApproved = await p.evaluate(() => [...document.images].filter(i => /\/(?:atelier|brand)\//.test(new URL(i.currentSrc || i.src,location.href).pathname) && i.complete && i.naturalWidth === 0).map(i => new URL(i.currentSrc || i.src,location.href).pathname));
+        const brokenApproved = await p.evaluate(() => [...document.images].filter(i => /\/(?:atelier|brand)\//.test(new URL(i.currentSrc || i.src,location.href).pathname) && (!i.complete || i.naturalWidth === 0)).map(i => new URL(i.currentSrc || i.src,location.href).pathname));
         assert.deepEqual(brokenApproved, [], name + ': approved tracked images');
         assert.deepEqual(errors, [], name + ': uncaught errors');
         if (width !== 320) await p.screenshot({ path: join(out,name+'-full.png'), fullPage:true, animations:'disabled' });
