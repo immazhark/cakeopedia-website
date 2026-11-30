@@ -49,4 +49,17 @@ Shared context is consolidated in [shared decisions](shared-context-and-decision
 Owner decisions made 26 November 2026: keep closed enquiries until the owner erases them (automatic retention stays off); no automatic customer email at intake; AI crawler policy confirmed (allow search and AI-retrieval, refuse training). Owner decisions still needed: cupcake price and minimum, delivery area and fees, allergen and storage matrix, final policy wording and legal review, logo, media permissions, business email provisioning, review of the new hero.
 
 
-- 2026-11-30: owner feedback change set (nav, Studio removal, Menu and Pricing, size guide art, cake care, hero, mobile type) on branch feat/owner-feedback-2026-11-30; not yet merged.
+## Current checkpoint — 30 November 2026
+
+Historical milestones above are retained for chronology, not as an active backlog. See the canonical [owner confirmations](owner-confirmations.md) and [handoff](handoff.md).
+
+| Area | Current evidence | Remaining gate |
+|---|---|---|
+| Owner amendments | PR #48 merged; #49–#51 integrated visual evidence, navigation and closed enquiry consistency | Final owner/device review |
+| Browser visual evidence | PR #51: 34/34 cases, six navigation states, zero overflow; artifact 15399305182 | Six missing original-media variants; strict media acceptance |
+| Staging smoke | PR #52 merged at `69fd92829ea0f8b4e682e8a5c623ce7d7a82d235`; five safety tests and all three CI jobs passed | Authenticated remote execution |
+| Provider isolation | Distinct D1, R2, Access audiences; private R2 configuration, cleanup enabled and cron configured in both environments | Runtime denial, maintenance and storage proof |
+| Backup | Synthetic staging drill recorded in backup operations | First authorized production backup, restore and schedule |
+| Release | Both Workers deployed closed; no production custom-domain attachment established; intake/notifications off | Separate production, DNS, publication, compliance and activation approvals |
+
+Do not reopen superseded owner questions or assume a passed local check proves the remote deployment.
