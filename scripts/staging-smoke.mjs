@@ -1,11 +1,11 @@
 // Authenticated smoke test of the STAGING Worker with synthetic data only. Cloudflare Access is NOT bypassed: a visible Edge window opens and a
 // human logs in once (email code). Default: closed staging. Open/positive staging writes require explicit authorization.
-// Usage: node scripts/staging-smoke.mjs [outDir] (MODE=closed default; MODE=open CONFIRM_STAGING_WRITES=1 only after operator verifies notifications are off).
+// Usage: node scripts/staging-smoke.mjs [outDir] (MODE=closed default; MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 only after operator verifies notifications are off).
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices } from 'playwright-core';
 
-import { smokeOptions, assertSmokeHealth } from './staging-smoke-options.mjs';
+import { smokeOptions, assertSmokeHealth, assertSmokeMailStatus, assertSmokeMailDraft, OWNER_MAILBOX } from './staging-smoke-options.mjs';
 const options = smokeOptions(process.env);
 const BASE = options.base, out = process.argv[2] ?? 'staging-smoke-out';
 mkdirSync(out, { recursive: true });
@@ -14,7 +14,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`); if (
 const profile = join(process.env.LOCALAPPDATA ?? '.', 'cakeopedia-smoke-profile');
 const ctx = await chromium.launchPersistentContext(profile, { channel: 'msedge', headless: false, ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
 const page = ctx.pages()[0] ?? await ctx.newPage();
-const api = (path, opts = {}) => page.evaluate(async ([p, o]) => { const r = await fetch(p, o); let body = null; try { body = await r.json(); } catch { /* not JSON */ } return { status: r.status, body }; }, [path, opts]);
+const api = (path, opts = {}) => page.evaluate(async ([base, p, o]) => { if (location.origin !== base || !p.startsWith('/') || p.startsWith('//')) throw Error('Unexpected smoke request origin'); const r = await fetch(p, { ...o, redirect: 'error' }); let body = null; try { body = await r.json(); } catch { /* not JSON */ } return { status: r.status, body }; }, [BASE, path, opts]);
 const admin = (path, method = 'GET', body) => api(path, { method, headers: { 'X-Cakeopedia-Admin': '1', 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
 const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
 try {
@@ -56,7 +56,7 @@ try {
     const er = await admin('/admin/api/erasures'); check(er.status === 200 && typeof er.body?.count === 'number' && er.body.items.every((i) => Object.keys(i).sort().join() === 'erasedAt,reference,source'), `erasure ledger endpoint answers with references only (${er.body?.count} entries)`);
     const t = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), t14 = new Date(Date.parse(t + 'T12:00:00Z') + 14 * 86400000).toISOString().slice(0, 10);
     const at = await admin(`/admin/api/attention?from=${t}&to=${t14}`); check(at.status === 200 && typeof at.body?.newCount === 'number' && Array.isArray(at.body.balances), 'owner attention endpoint answers on the real database');
-    const st = await admin('/admin/api/health/storage'); check(st.status === 200 && st.body?.ok === true, `private bucket and uploads table agree (${st.status}: ${JSON.stringify(st.body)})`);
+    const st = await admin('/admin/api/health/storage'); check(st.status === 200 && st.body?.ok === true, `private bucket and uploads table agree (${st.status})`);
     if (failures.length) throw Error('closed capability checks failed');
     if (options.publish) { // publishes the UNCHANGED seed catalogue (same confirmed prices) to staging to prove migration 0020 and rebuild tracking against real D1
       const g = await admin('/admin/api/catalogue'); const rev = g.body?.draft?.revision ?? 0;
@@ -68,21 +68,28 @@ try {
       const pubc = await api('/api/catalogue', { cache: 'no-store' }); check(pubc.status === 200 && pubc.body?.version === first.body?.version, 'public catalogue now serves the published snapshot');
     }
     if (options.mail) { // needs NOTIFICATIONS_ENABLED=1 on staging; the only recipient is the owner's own mailbox, never a customer
-      const OWNER = process.env.OWNER_MAILBOX ?? 'cakeopedia.austin@gmail.com';
-      const e = await admin('/admin/api/enquiries', 'POST', { name: 'Synthetic Mail Test', contact: { kind: 'email', value: OWNER }, dateUndecided: true, notes: 'Synthetic' });
-      const id = e.body?.id ?? (await admin('/admin/api/enquiries?limit=10')).body?.items?.find((x) => x.name === 'Synthetic Mail Test')?.id; check(!!id, 'synthetic enquiry created (owner mailbox as recipient)');
+      assertSmokeMailStatus(await admin(`/admin/api/enquiries/${crypto.randomUUID()}/messages`), true);
+      const name = 'Synthetic Mail Test ' + crypto.randomUUID();
+      const e = await admin('/admin/api/enquiries', 'POST', { name, contact: { kind: 'email', value: OWNER_MAILBOX }, dateUndecided: true, notes: 'Synthetic' });
+      if (e.status !== 201) throw Error('Synthetic mail enquiry creation failed');
+      const id = e.body?.id ?? (await admin('/admin/api/enquiries?limit=10')).body?.items?.find(x => x.name === name)?.id;
+      if (!id) throw Error('Unique synthetic mail enquiry not found');
       if (id) {
         const u = (x) => `/admin/api/enquiries/${id}/${x}`;
-        check((await admin(u('quote'), 'POST', { requestId: crypto.randomUUID(), totalCents: 15000, depositCents: 7500, fulfilment: 'pickup', date: '2027-03-20', time: '14:00', expectedVersion: 0 })).status === 201, 'quote saved');
-        const d = await admin(u('messages/draft'), 'POST', { template: 'quotation' }); check(d.status === 200 && d.body?.to === OWNER, `draft addressed to the owner mailbox only (${d.status})`);
+        if ((await admin(u('quote'), 'POST', { requestId: crypto.randomUUID(), totalCents: 15000, depositCents: 7500, fulfilment: 'pickup', date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0,10), time: '14:00', expectedVersion: 0 })).status !== 201) throw Error('Synthetic mail quote failed');
+        const d = await admin(u('messages/draft'), 'POST', { template: 'quotation' });
+        assertSmokeMailDraft(d);
+        check(true, 'draft addressed to the approved owner mailbox only');
         const sent = await admin(u('messages'), 'POST', { template: 'quotation', requestId: crypto.randomUUID(), subject: '[Staging test] ' + (d.body?.subject ?? 'Quotation'), body: d.body?.body ?? '' });
         check(sent.status === 200 && sent.body?.message?.state === 'accepted', `Resend accepted the message (${sent.status} ${sent.body?.message?.state})`);
         check((await admin(u('erase'), 'POST', { confirmReference: (await admin(`/admin/api/enquiries/${id}`)).body?.reference })).status === 200, 'synthetic data erased');
       }
     }
+    check(errors.length === 0, 'no uncaught closed-mode page errors');
     throw new Error('closed-mode-end');
   }
   check(health.body?.intakeEnabled === true, 'staging intake is enabled for the test (LIVE_ENABLED=1)');
+  assertSmokeMailStatus(await admin(`/admin/api/enquiries/${crypto.randomUUID()}/messages`), false);
 
   // 1. Public pages at phone width.
   for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/creations/']) {
@@ -150,6 +157,7 @@ try {
     await page.waitForFunction(() => /Your Cakeopedia order/.test(document.querySelector('#detail input[maxlength="200"]')?.value ?? ''), null, { timeout: 10000 }).then(() => check(true, 'Messages: confirmation draft prepared from the real quote'), () => check(false, 'Messages: confirmation draft prepared'));
     const body = await page.locator('#detail textarea[maxlength="8000"]').inputValue();
     check(body.includes('$150.00') && body.includes('$75.00') && !/huma|gmail/i.test(body), 'Messages: draft has the right amounts and no owner mailbox');
+    assertSmokeMailStatus(await admin(u('messages')), false);
     await page.getByRole('button', { name: 'Send message' }).click();
     await page.getByText('Sending is switched off.').first().waitFor({ timeout: 8000 }).then(() => check(true, 'Messages: send is refused while email is switched off'), () => check(false, 'Messages: send is refused while email is switched off'));
     const hist = await admin(u('messages'));
