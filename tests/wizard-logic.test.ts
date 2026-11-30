@@ -47,3 +47,8 @@ test('the payload is accepted by the Worker contract and sends no cake selection
   assert.deepEqual(enquiry.creationIds, []); assert.equal(enquiry.notes, null);
   assert.equal('creationIds' in p, false);
 });
+
+
+test('malformed calendar dates are rejected without throwing during form validation', () => {
+  for (const date of ['2027-99-01', '2027-00-00', '2027-04-31']) assert.ok(validate(valid({ date }), FLAVOURS, TODAY).date, date);
+});

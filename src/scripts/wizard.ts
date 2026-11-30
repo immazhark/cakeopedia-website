@@ -16,7 +16,7 @@ let submissionId = sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissio
 const s: FormState = blankState();
 const photos: { id: string; url: string }[] = [];
 let busy = false, botToken = '', widget: string | undefined, botLoading: Promise<void> | undefined;
-let uploadSession = false, pendingBlob: Blob | null = null;
+let uploadSession = false, pendingBlob: Blob | null = null, photoBusy = false;
 const q = <T extends HTMLElement>(sel: string, scope: ParentNode = form) => scope.querySelector<T>(sel)!;
 
 // ---------- small DOM helpers (textContent only) ----------
@@ -26,9 +26,15 @@ const fieldOf: Record<string, string> = { date: 'f-date', servings: 'f-servings'
 function setError(key: string, msg: string | undefined) {
   const slot = form.querySelector<HTMLElement>(`[data-err="${key}"]`); if (!slot) return;
   slot.replaceChildren(); const input = fieldOf[key] ? $(fieldOf[key]!) : null;
-  if (!msg) { input?.removeAttribute('aria-invalid'); input?.removeAttribute('aria-describedby'); return; }
-  slot.append(errNode(msg, key));
-  if (input) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', `err-${key}`); }
+  const errId = `err-${key}`;
+  if (input) {
+    const descriptions = (input.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(id => id && id !== errId);
+    if (msg) { input.setAttribute('aria-invalid', 'true'); descriptions.push(errId); }
+    else input.removeAttribute('aria-invalid');
+    if (descriptions.length) input.setAttribute('aria-describedby', descriptions.join(' '));
+    else input.removeAttribute('aria-describedby');
+  }
+  if (msg) slot.append(errNode(msg, key));
 }
 const clear = (...keys: string[]) => keys.forEach((k) => setError(k, undefined));
 /** Shows every error and focuses the first invalid control. */
@@ -65,7 +71,7 @@ async function mountBot() {
     if (widget !== undefined) { try { ts().remove(widget); } catch { /* already gone */ } widget = undefined; }
     widget = ts().render($('bot-w'), {
       sitekey: root.dataset.sitekey, action: 'enquiry', size: 'flexible', theme: 'light', 'response-field': false,
-      callback: (t: string) => { botToken = t; botMsg(''); if (pendingBlob) { const b = pendingBlob; pendingBlob = null; void upload(b); } },
+      callback: (t: string) => { botToken = t; botMsg(''); resumePendingPhoto(); },
       'expired-callback': () => { botToken = ''; botMsg('The security check expired. Please complete it again.'); },
       'timeout-callback': () => { botToken = ''; botMsg('The security check timed out. Please complete it again.'); },
       'error-callback': () => { botToken = ''; botMsg('The security check could not run. Check your connection and try again.', true); return true; },
@@ -79,11 +85,37 @@ form.addEventListener('focusin', ensureBot, { once: true });
 
 // ---------- photos (re-encoded in the browser, which strips metadata and fits the size limit; uploaded privately; removable) ----------
 const picMsg = (m: string) => setError('photos', m || undefined);
+const photoPending = () => photoBusy || pendingBlob !== null;
+function syncPhotoControls() {
+  const locked = busy || photoPending();
+  const input = $<HTMLInputElement>('f-ph');
+  input.disabled = locked || photos.length >= 3;
+  $('photo-add').setAttribute('aria-disabled', String(input.disabled));
+  $('photo-cancel').hidden = !pendingBlob || photoBusy || busy;
+  $('photos').querySelectorAll<HTMLButtonElement>('[data-rm]').forEach(b => { b.disabled = locked; });
+  if (photoBusy) $('photos').setAttribute('aria-busy', 'true');
+  else $('photos').removeAttribute('aria-busy');
+}
+async function withPhotoWork(task: () => Promise<void>) {
+  if (busy || photoBusy) return;
+  photoBusy = true; syncPhotoControls();
+  try { await task(); }
+  finally { photoBusy = false; syncPhotoControls(); resumePendingPhoto(); }
+}
+function resumePendingPhoto() {
+  if (!pendingBlob || !botToken || busy || photoBusy) return;
+  const blob = pendingBlob; pendingBlob = null;
+  void withPhotoWork(() => upload(blob));
+}
+$('photo-cancel').addEventListener('click', () => {
+  if (photoBusy || busy) return;
+  pendingBlob = null; picMsg(''); syncPhotoControls(); status.textContent = 'Photo cancelled. You can send without it.'; $('f-ph').focus();
+});
 const downscale = async (file: File): Promise<Blob> => {
   const bmp = await createImageBitmap(file); // rejects for formats this browser cannot decode (for example HEIC on desktop)
   const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  const g = c.getContext('2d')!; try { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); } finally { bmp.close(); }
   return new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('encode'))), 'image/jpeg', 0.85));
 };
 function renderPhotos(focusAfter?: 'add') {
@@ -93,47 +125,55 @@ function renderPhotos(focusAfter?: 'add') {
     const tile = h('div', 'c-ph'), img = h('img'), rm = h('button', 'c-rm'); img.src = p.url; img.alt = `Inspiration photo ${i + 1}`; img.width = 200; img.height = 200;
     rm.type = 'button'; rm.dataset.rm = p.id; rm.setAttribute('aria-label', `Remove photo ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
   });
-  add.hidden = photos.length >= 3; $('ph-count').textContent = `${photos.length} of 3 added`; s.photos = photos.length;
+  add.hidden = photos.length >= 3; $('ph-count').textContent = `${photos.length} of 3 added`; s.photos = photos.length; syncPhotoControls();
   if (focusAfter === 'add') (add.hidden ? q<HTMLElement>('[data-rm]') : $('f-ph')).focus();
 }
 async function upload(blob: Blob) {
   if (!uploadSession && !botToken) { pendingBlob = blob; ensureBot(); picMsg('Please complete the security check below and your photo will be added.'); $('bot4').scrollIntoView({ block: 'center' }); return; }
-  $('photos').setAttribute('aria-busy', 'true'); picMsg('');
+  picMsg(''); const hadSession = uploadSession;
   try {
     const res = await fetch('/api/uploads', { method: 'POST', headers: { 'X-Submission-Id': submissionId, 'Content-Type': 'image/jpeg', ...(uploadSession ? {} : { 'X-Bot-Token': botToken }) }, body: blob });
-    if (!uploadSession && res.status !== 429) { botToken = ''; if (res.status !== 201) resetBot(); }
+    if (!hadSession && res.status !== 429) botToken = '';
+    if (res.status !== 201 && res.status !== 429 && !hadSession) resetBot();
     if (res.status === 201) { uploadSession = true; resetBot(); const { attachmentId } = await res.json() as { attachmentId: string }; photos.push({ id: attachmentId, url: URL.createObjectURL(blob) }); renderPhotos(); picMsg(''); }
-    else if (res.status === 403) { uploadSession = false; pendingBlob = blob; picMsg('The security check did not pass. Please complete it again and your photo will be added.'); }
+    else if (res.status === 403) { uploadSession = false; if (hadSession) { pendingBlob = blob; resetBot(); picMsg('The photo session expired. Please complete the security check again, or cancel this photo.'); } else picMsg('The security check did not pass. Please complete it again and add the photo again.'); }
     else if (res.status === 422) picMsg('That photo could not be used. Please try a different JPEG, PNG or WebP image, or remove a photo if you already added three.');
     else if (res.status === 429) picMsg('Too many uploads just now. Please wait a minute and try again.');
     else if (res.status === 409) picMsg('This enquiry was already sent. Please reload the page to start a new one.');
     else picMsg('The photo did not upload. Please try again.');
   } catch { picMsg('The connection dropped. Please try adding the photo again.'); }
-  finally { $('photos').removeAttribute('aria-busy'); }
 }
 $<HTMLInputElement>('f-ph').addEventListener('change', async (e) => {
   const input = e.currentTarget as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return; picMsg('');
+  if (busy || photoPending()) return;
   if (photos.length >= 3) return picMsg('You can add up to three photos.');
-  let blob: Blob; try { blob = await downscale(file); } catch { return picMsg('This photo format is not supported. Please choose a JPEG, PNG or WebP image (on iPhone, pick the photo from your library).'); }
-  await upload(blob);
+  await withPhotoWork(async () => {
+    let blob: Blob; try { blob = await downscale(file); } catch { return picMsg('This photo format is not supported. Please choose a JPEG, PNG or WebP image (on iPhone, pick the photo from your library).'); }
+    await upload(blob);
+  });
 });
 $('photos').addEventListener('click', async (e) => {
   const btn = (e.target as Element).closest<HTMLButtonElement>('[data-rm]'); if (!btn) return;
-  const p = photos.find((x) => x.id === btn.dataset.rm); if (!p) return; btn.setAttribute('aria-disabled', 'true');
-  try { const r = await fetch(`/api/uploads/${p.id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }); if (!r.ok) throw new Error(); URL.revokeObjectURL(p.url); photos.splice(photos.indexOf(p), 1); renderPhotos('add'); picMsg(''); }
-  catch { btn.removeAttribute('aria-disabled'); picMsg('We could not remove that photo. Please try again.'); }
+  const p = photos.find((x) => x.id === btn.dataset.rm); if (!p || busy || photoPending()) return;
+  let removed = false;
+  await withPhotoWork(async () => {
+    try { const r = await fetch(`/api/uploads/${p.id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }); if (!r.ok) throw new Error(); URL.revokeObjectURL(p.url); photos.splice(photos.indexOf(p), 1); removed = true; picMsg(''); }
+    catch { picMsg('We could not remove that photo. Please try again.'); }
+  });
+  if (removed) renderPhotos('add');
 });
 
 // ---------- sending ----------
 function failBox(title: string, text: string) { const box = $('sent-fail'); box.replaceChildren(); const d = h('div', 'c-errbox'), b = h('b', '', title); d.append(b, document.createTextNode(` ${text}`)); box.append(d); box.focus(); box.scrollIntoView({ block: 'center' }); }
 async function send() {
   if (busy) return;
+  if (photoPending()) { const msg = pendingBlob && !photoBusy ? 'Complete the security check or cancel the pending photo before sending.' : 'Please wait for your photo to finish processing before sending.'; picMsg(msg); status.textContent = msg; return; }
   $('sent-fail').replaceChildren(); readForm();
   const errors = validate(s, flavours);
   if (Object.keys(errors).length) { showErrors(errors); status.textContent = 'Please check the highlighted details.'; return; }
   if (!botToken) { ensureBot(); botMsg('Please complete the security check before sending.', !widget); $('bot4').scrollIntoView({ block: 'center' }); return; }
   const body = buildPayload(s, submissionId, photos.map((p) => p.id), botToken);
-  busy = true; setNextLabel(); $('btn-next').setAttribute('aria-disabled', 'true'); status.textContent = 'Sending…';
+  busy = true; syncPhotoControls(); setNextLabel(); $('btn-next').setAttribute('aria-disabled', 'true'); status.textContent = 'Sending…';
   try {
     const res = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (res.ok) {
@@ -153,7 +193,7 @@ async function send() {
   } catch {
     resetBot();
     failBox('We could not confirm that your enquiry arrived.', 'The connection dropped. Your details are still here. Please try again in a moment; sending twice is safe.');
-  } finally { busy = false; $('btn-next').removeAttribute('aria-disabled'); setNextLabel(); status.textContent = ''; }
+  } finally { busy = false; syncPhotoControls(); $('btn-next').removeAttribute('aria-disabled'); setNextLabel(); status.textContent = ''; }
 }
 
 // ---------- events ----------

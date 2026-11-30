@@ -13,7 +13,11 @@ export const blankState = (): FormState => ({ date: '', servings: '', flavour: '
 
 /** Today's calendar date in Austin, so "past" means the same thing for the baker and the customer. */
 export const todayChicago = (now = new Date()) => now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-const realDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 2000 && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+const realDate = (v: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number(v.slice(0, 4)) < 2000) return false;
+  const date = new Date(v + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v;
+};
 
 const contactError = (kind: ContactKind, raw: string): string | null => {
   const v = raw.trim();

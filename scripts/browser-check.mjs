@@ -92,6 +92,13 @@ try {
     await kp.waitForTimeout(400);
     const fe = await kp.evaluate(() => ({ invalid: [...document.querySelectorAll('[data-err]')].filter((e) => e.textContent.trim()).length + document.querySelectorAll('[aria-invalid="true"]').length, focusOnField: !!document.activeElement?.matches('input,select,textarea,[aria-invalid="true"],.err,[role="alert"],[tabindex="-1"]') }));
     check(fe.invalid > 0 && fe.focusOnField, `enquiry blank submit by keyboard: ${fe.invalid} invalid fields flagged, focus moved to a field/error`);
+    check(await kp.evaluate(() => ['servings', 'theme', 'contact'].every((key) => {
+      const tokens = document.getElementById('f-' + key).getAttribute('aria-describedby')?.split(/\s+/) ?? [];
+      const hint = key === 'servings' ? 'serv-h' : key + '-h';
+      return tokens.includes(hint) && tokens.includes('err-' + key);
+    })), 'validation retains field hints alongside error descriptions');
+    await kp.fill('#f-servings', '24');
+    check(await kp.locator('#f-servings').getAttribute('aria-describedby') === 'serv-h', 'clearing the error preserves the serving-size hint');
     check(kerrs.length === 0, 'no uncaught page errors in keyboard pass ' + kerrs.join(' | '));
     await kctx.close();
   }
@@ -115,6 +122,7 @@ try {
     if (!r1 || r1.status() === 403) console.log('SKIP enquiry with pictures: the test widget did not produce a token');
     else {
       check(r1.status() === 201 && uploads[0] === true, `first picture accepted (${r1.status()}) with the security token`);
+      await fp.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added' && !document.getElementById('f-ph').disabled);
       const second = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
       await fp.setInputFiles('#f-ph', { name: 'two.png', mimeType: 'image/png', buffer: await pic('#91ae8f') });
       const r2 = await second.catch(() => null);
@@ -125,6 +133,49 @@ try {
       await fp.waitForURL('**/enquiry-received/**', { timeout: 20000 }).then(() => check(true, 'enquiry with two pictures submits and reaches the thank-you page'), () => check(false, 'enquiry with two pictures submits: still on ' + fp.url()));
     }
     await fctx.close();
+  }
+
+  // Deterministic UI race regression. Stub the external widget and hold the upload response;
+  // the real local Worker flow above remains separate. No customer data or real notification.
+  {
+    const c = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
+    const p = await c.newPage();
+    const picture = (await import('sharp')).default;
+    let releaseUpload;
+    const held = new Promise((resolve) => { releaseUpload = resolve; });
+    const attachmentId = '89ac434f-763c-4568-9db1-7ffba3c6dbf4';
+    const submitted = [];
+    await p.route('https://challenges.cloudflare.com/turnstile/v0/api.js?*', (route) => route.fulfill({
+      contentType: 'application/javascript',
+      body: "window.turnstile={render(el,o){this.o=o;queueMicrotask(()=>o.callback('synthetic-ui-token'));return 'test-widget'},reset(){queueMicrotask(()=>this.o?.callback('synthetic-ui-token'))},remove(){}}",
+    }));
+    await p.route('**/api/uploads', async (route) => {
+      await held;
+      await route.fulfill({ status: 201, json: { attachmentId } });
+    });
+    await p.route('**/api/enquiries', async (route) => {
+      submitted.push(route.request().postDataJSON());
+      await route.fulfill({ status: 503, json: { error: 'receipt_unconfirmed' } });
+    });
+    try {
+      await p.goto(BASE + '/enquiry/', { waitUntil: 'load' });
+      await p.fill('#f-date', '2099-01-15'); await p.fill('#f-servings', '24');
+      await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Synthetic upload race');
+      await p.fill('#f-name', 'Synthetic Test'); await p.fill('#f-contact', 'test@example.invalid'); await p.check('#f-ack');
+      await p.waitForFunction(() => !!window.turnstile);
+      const started = p.waitForRequest((r) => new URL(r.url()).pathname === '/api/uploads');
+      await p.setInputFiles('#f-ph', { name: 'synthetic.png', mimeType: 'image/png', buffer: await picture({ create: { width: 100, height: 100, channels: 3, background: '#91ae8f' } }).png().toBuffer() });
+      await started;
+      await p.locator('#btn-next').evaluate((e) => e.click());
+      await p.waitForTimeout(200);
+      check(submitted.length === 0, 'enquiry cannot submit before selected photo finishes uploading');
+      check(await p.locator('#f-ph').isDisabled(), 'file input cannot start a second concurrent photo operation');
+      releaseUpload();
+      await p.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added');
+      await p.locator('#btn-next').evaluate((e) => e.click());
+      await p.waitForTimeout(300);
+      check(submitted.length === 1 && submitted[0].attachmentIds?.[0] === attachmentId, 'enquiry submits once with the completed attachment');
+    } finally { releaseUpload(); await c.close(); }
   }
 
   // 2. Owner journey at 390px: prices, enquiries and calendar.
