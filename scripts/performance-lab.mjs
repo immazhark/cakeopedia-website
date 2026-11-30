@@ -47,7 +47,8 @@ try {
         assert.ok(Number.isFinite(metrics.lcp)&&metrics.lcp>0,path+': observed LCP');
         assert.equal(metrics.overflow,0,path+': no horizontal overflow');
         assert.deepEqual(errors,[],path+': no uncaught errors');
-        assert.deepEqual(media,[],path+': no offscreen MP4 request');
+        if(path!=='/studio/') assert.deepEqual(media,[],path+': no offscreen MP4 request');
+        else assert.ok(media.every(p=>p==='/atelier/video/minis-loop.mp4'),path+': only the visible first clip may load');
         assert.deepEqual(failed.filter(f=>!f.path.startsWith('/media/')),[],path+': no unexpected failed assets');
         if(path==='/')assert.ok(metrics.heroDecoded>0,'hero decoded');
         if(path==='/enquiry/')assert.equal(metrics.enquiryOpen,false,'closed preview; no intake');
