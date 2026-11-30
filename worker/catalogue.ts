@@ -42,26 +42,41 @@ export async function routeCatalogue(request: Request, db: AdminDb, actor: strin
   if ((publish || rollback) && m === 'POST') {
     const b = await read(request); if (b === 'too_large') return out(413, { error: 'too_large' }); if (!b) return out(400, { error: 'invalid_input' });
     const at = new Date(now()).toISOString();
-    let res: unknown;
-    if (publish) { // only the exact draft revision the owner previewed; re-validated here so a corrupt draft can never go public
+    let inserted: { version: number } | null;
+    if (publish) { // only the exact draft revision the owner previewed
       if (!positive(b.expectedRevision)) return out(400, { error: 'invalid_input' });
       const d = await db.prepare('SELECT data_json AS d FROM catalogue_draft WHERE id = 1 AND revision = ?').bind(b.expectedRevision).first<{ d: string }>();
       if (!d) return out(409, { error: 'catalogue_changed' });
-      const prior = await latest(db); // the same draft revision already live as the newest version: a retry, not a new publication
-      if (prior && prior.source === 'publish' && prior.draftRevision === b.expectedRevision) return out(200, { version: prior.version, replay: true, rebuild: (await rebuildState(db, prior.version))?.status ?? 'not_configured' });
+      const prior = await latest(db);
+      const replay = async (v: NonNullable<Awaited<ReturnType<typeof latest>>>) => out(200, { version: v.version, replay: true, rebuild: (await rebuildState(db, v.version))?.status ?? 'not_configured' });
+      if (prior && prior.source === 'publish' && prior.draftRevision === b.expectedRevision) return replay(prior);
       try { parseCatalogue(JSON.parse(d.d)); } catch { return out(422, { error: 'draft_invalid' }); }
-      res = await db.prepare(`INSERT INTO catalogue_published (version, published_at, actor, source, from_version, data_json, draft_revision)
-        SELECT COALESCE((SELECT max(version) FROM catalogue_published), 0) + 1, ?1, ?2, 'publish', NULL, data_json, ?3 FROM catalogue_draft WHERE id = 1 AND revision = ?3`).bind(at, actor, b.expectedRevision).run().catch(() => null);
+      // The duplicate guard lives in the INSERT, not just the pre-read. Two simultaneous requests can both see the old head.
+      inserted = await db.prepare(`INSERT INTO catalogue_published (version, published_at, actor, source, from_version, data_json, draft_revision)
+        SELECT COALESCE((SELECT max(version) FROM catalogue_published), 0) + 1, ?1, ?2, 'publish', NULL, data_json, ?3 FROM catalogue_draft
+        WHERE id = 1 AND revision = ?3 AND NOT EXISTS (
+          SELECT 1 FROM catalogue_published WHERE version = (SELECT max(version) FROM catalogue_published)
+          AND source = 'publish' AND draft_revision = ?3)
+        RETURNING version`).bind(at, actor, b.expectedRevision).first<{ version: number }>().catch(() => null);
+      if (!inserted) {
+        const current = await latest(db);
+        if (current && current.source === 'publish' && current.draftRevision === b.expectedRevision) return replay(current);
+        return out(409, { error: 'catalogue_changed' });
+      }
     } else {
       if (!positive(b.version) || !positive(b.expectedCurrent)) return out(400, { error: 'invalid_input' });
-      res = await db.prepare(`INSERT INTO catalogue_published (version, published_at, actor, source, from_version, data_json)
+      // Old snapshots may be compatible or malformed. Never promote malformed content to the public head.
+      const source = await db.prepare('SELECT data_json AS d FROM catalogue_published WHERE version = ?').bind(b.version).first<{ d: string }>();
+      if (!source) return out(409, { error: 'catalogue_changed' });
+      try { parseCatalogue(JSON.parse(source.d)); } catch { return out(422, { error: 'snapshot_invalid' }); }
+      inserted = await db.prepare(`INSERT INTO catalogue_published (version, published_at, actor, source, from_version, data_json)
         SELECT ?4 + 1, ?1, ?2, 'rollback', version, data_json FROM catalogue_published WHERE version = ?3
-          AND (SELECT max(version) FROM catalogue_published) = ?4 AND version <> ?4`).bind(at, actor, b.version, b.expectedCurrent).run().catch(() => null);
+          AND (SELECT max(version) FROM catalogue_published) = ?4 AND version <> ?4
+        RETURNING version`).bind(at, actor, b.version, b.expectedCurrent).first<{ version: number }>().catch(() => null);
+      if (!inserted) return out(409, { error: 'catalogue_changed' });
     }
-    if (!changed(res)) return out(409, { error: 'catalogue_changed' }); // stale revision, version race (PK) or unknown version
-    const current = await latest(db);
-    if (!current) return out(409, { error: 'catalogue_changed' });
-    return out(200, { version: current.version, rebuild: await requestRebuild(db, current.version, at, rebuild) });
+    // Return and record the exact version created by this write, even if another request publishes before our response.
+    return out(200, { version: inserted.version, rebuild: await requestRebuild(db, inserted.version, at, rebuild) });
   }
   if (p === '/admin/api/catalogue/rebuild' && m === 'POST') { // retry for the version that is live now (older versions need no rebuild)
     const current = await latest(db); if (!current) return out(409, { error: 'nothing_published' });
