@@ -90,3 +90,7 @@ Not done: Lighthouse, real device, real screen reader, 4x CPU / Slow 4G, gallery
 
 ## 2026-11-29 Frozen Couture Atelier status
 Implemented from the frozen prototype with corrections F1-F5, R1-R4, M1-M4. Evidence and UNVERIFIED list: docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md. Reproduce: `npm run dev` + `npm run dev:api`, then `node scripts/atelier-check.mjs`; screenshots via `scripts/atelier-capture.mjs` and `scripts/side-by-side.mjs`.
+
+
+## 2026-11-30 — Commit-bound visual review
+CI run 46356987028 produced 25 PNGs and observations for five routes at 320, 390 and 1440px; manually inspected the mobile/desktop hero, enquiry and collection screenshots. No overflow; early unthrottled local LCP 64–532ms; cumulative movement <0.005 (not field CLS). The initial desktop frame lacked the hero until decode settled; legacy inspiration photographs were absent from the intentionally incomplete Git checkout. Do not certify full visual fidelity from this artifact. PR #23 preserves entrance transform while removing opacity-zero hero animation, saves initial and settled frames separately, reports missing legacy assets, and makes full local review strict. Production media preflight, frozen source comparison and physical-device/screen-reader checks remain required. No production changes.
