@@ -27,10 +27,11 @@ check(!!prod && !!stage, 'production and staging Worker configs exist locally (g
 if (prod && stage) {
   const v = prod.vars ?? {}, sv = stage.vars ?? {};
   check(!/REPLACE/i.test(JSON.stringify(prod)), 'production config has no REPLACE_ placeholders');
-  check(prod.name === 'cakeopedia' && stage.name !== prod.name && typeof stage.name === 'string' && !!stage.name.trim(), 'production Worker name is correct and distinct from staging');
+  check(prod.name === 'cakeopedia' && stage.name === 'cakeopedia-staging', 'production and staging Worker names match the reviewed environments');
   check(prod.main === 'worker/index.ts' || prod.main === './worker/index.ts', 'production Worker uses the reviewed entry point');
   check(sameDirectory(prod.assets?.directory, dist), 'production assets directory is the same existing artifact checked by this preflight');
   check(v.SITE_ORIGIN === 'https://cakeopedia.com', 'SITE_ORIGIN is https://cakeopedia.com');
+  check(sv.SITE_ORIGIN === 'https://cakeopedia-staging.mazharkhan-it.workers.dev', 'staging SITE_ORIGIN matches the protected staging environment');
   check(distinct(v.ACCESS_AUD, sv.ACCESS_AUD), 'production and staging ACCESS_AUD are set and distinct');
   check(v.ACCESS_ISSUER === sv.ACCESS_ISSUER && /^https:\/\/[\w-]+\.cloudflareaccess\.com$/.test(v.ACCESS_ISSUER ?? ''), 'ACCESS_ISSUER is the Access team domain');
   check((v.OPERATORS ?? '').split(',').filter(Boolean).length >= 1, 'operators configured');
@@ -44,6 +45,7 @@ if (prod && stage) {
   check(Array.isArray(routes) && routes.length === requiredRoutes.length && requiredRoutes.every(p => routes.includes(p)), 'all required Worker routes are configured, without shadowing exclusions or unreviewed routes');
   check(['TURNSTILE_SECRET', 'RATE_SECRET', 'RESEND_API_KEY', 'CATALOGUE_REBUILD_HOOK'].every(k => !Object.hasOwn(v, k)), 'secrets are not plain variables');
   check(v.LIVE_ENABLED === '0' && v.NOTIFICATIONS_ENABLED === '0', 'first deploy is CLOSED: LIVE_ENABLED=0 and NOTIFICATIONS_ENABLED=0 (flip only on release authorisation)');
+  check(v.ADMIN_ENABLED === '1', 'closed production administration remains enabled');
   check(v.RATE_CLEANUP_ENABLED === '1' && v.UPLOAD_CLEANUP_ENABLED === '1' && !('RETENTION_DAYS' in v), 'cleanup switches on, retention unset');
   check(prod.assets?.binding === 'ASSETS' && Array.isArray(prod.assets?.run_worker_first) && ['/media/video/*', '/atelier/video/*'].every(p => prod.assets.run_worker_first.includes(p)), 'legacy and Atelier video byte-range routes configured');
   check(!JSON.stringify(prod).match(/re_[A-Za-z0-9]{20,}|0x4AAAAAA\w{20,}secret/i), 'no API keys or Turnstile secrets in the config');
@@ -66,6 +68,7 @@ check(/Strict-Transport-Security: max-age=[1-9]\d*/.test(rootHeaders) && !/X-Rob
 check(/User-agent: \*\r?\nAllow: \/\r?\nDisallow: \/api\/\r?\nDisallow: \/admin\//.test(robots) && /^Sitemap: https:\/\/cakeopedia\.com\/sitemap\.xml\r?$/m.test(robots), 'production robots policy and sitemap declaration');
 check(/<loc>https:\/\/cakeopedia\.com\/<\/loc>/.test(sitemap), 'production sitemap contains the canonical home URL');
 check(!!home && !/noindex/i.test(home) && /rel="canonical" href="https:\/\/cakeopedia\.com\/"/.test(home), 'home page is indexable with the production canonical');
-check(enquiry.includes('Online enquiries are opening soon') && !/<form\b[^>]*\bid=["']wiz-form["']/i.test(enquiry), 'built enquiry page is closed');
+check(enquiry.includes('Online enquiries are opening soon') && !/<form\b|<input\b[^>]*\s+type\s*=\s*(?:"file"|'file'|file(?=[\s/>]))/i.test(enquiry), 'built enquiry page is closed: no form or file input');
+check(enquiry.includes('your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments') && !enquiry.includes('your style, occasion, date and ideas'), 'built enquiry page describes the current owner-approved fields');
 console.log(bad ? `\n${bad} preflight check(s) FAILED` : '\nPreflight passed (config only: no remote state was read or changed)');
 process.exit(bad ? 1 : 0);
