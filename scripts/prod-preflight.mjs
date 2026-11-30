@@ -1,9 +1,18 @@
 // Read-only production preflight: nothing is deployed or changed. Prints PASS/FAIL per check and exits 1 on any failure.
 // Usage: node scripts/prod-preflight.mjs [distDir]    (run after a production build; first deploy is expected to be CLOSED)
 // Secrets are never printed: only whether values exist and whether production differs from staging.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
 const strip = (s) => { let o = '', q = false; for (let i = 0; i < s.length; i++) { const c = s[i], n = s[i + 1]; if (q) { o += c; if (c.charCodeAt(0) === 92) o += s[++i] ?? ''; else if (c === '"') q = false; } else if (c === '"') { q = true; o += c; } else if (c === '/' && n === '/') { while (i < s.length && s[i] !== '\n') i++; } else o += c; } return o; };
-const cfg = (f) => existsSync(f) ? JSON.parse(strip(readFileSync(f, 'utf8'))) : null;
+const cfg = (f) => {
+  if (!existsSync(f)) return null;
+  try { const parsed = JSON.parse(strip(readFileSync(f,'utf8'))); if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error(); return parsed; }
+  catch { console.log('FAIL private Worker configuration is unreadable or malformed: '+f); process.exit(1); }
+};
+const sameDirectory = (configured, candidate) => {
+  if (typeof configured !== 'string' || !configured) return false;
+  try { return realpathSync(resolve(configured)) === realpathSync(resolve(candidate)); } catch { return false; }
+};
 const env = (f) => existsSync(f) ? Object.fromEntries(readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
 let bad = 0; const check = (ok, m) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${m}`); if (!ok) bad++; };
 const dist = process.argv[2] ?? 'dist';
@@ -11,7 +20,10 @@ const prod = cfg('wrangler.production.jsonc'), stage = cfg('wrangler.staging.jso
 check(!!prod && !!stage, 'production and staging Worker configs exist locally (gitignored)');
 if (prod && stage) {
   const v = prod.vars ?? {}, sv = stage.vars ?? {};
-  check(!/REPLACE/.test(JSON.stringify(prod)), 'production config has no REPLACE_ placeholders');
+  check(!/REPLACE/i.test(JSON.stringify(prod)), 'production config has no REPLACE_ placeholders');
+  check(prod.name === 'cakeopedia' && stage.name !== prod.name && typeof stage.name === 'string' && !!stage.name.trim(), 'production Worker name is correct and distinct from staging');
+  check(prod.main === 'worker/index.ts' || prod.main === './worker/index.ts', 'production Worker uses the reviewed entry point');
+  check(sameDirectory(prod.assets?.directory, dist), 'production assets directory is the same existing artifact checked by this preflight');
   check(v.SITE_ORIGIN === 'https://cakeopedia.com', 'SITE_ORIGIN is https://cakeopedia.com');
   check(!!v.ACCESS_AUD && v.ACCESS_AUD !== sv.ACCESS_AUD, 'production ACCESS_AUD is set and differs from staging');
   check(v.ACCESS_ISSUER === sv.ACCESS_ISSUER && /^https:\/\/[\w-]+\.cloudflareaccess\.com$/.test(v.ACCESS_ISSUER ?? ''), 'ACCESS_ISSUER is the Access team domain');
@@ -21,7 +33,9 @@ if (prod && stage) {
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
   check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
-  check(Array.isArray(prod.assets?.run_worker_first) && ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'].every(p => prod.assets.run_worker_first.includes(p)), 'all required Worker routes are configured');
+  const requiredRoutes = ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'];
+  const routes = prod.assets?.run_worker_first;
+  check(Array.isArray(routes) && routes.length === requiredRoutes.length && requiredRoutes.every(p => routes.includes(p)), 'all required Worker routes are configured, without shadowing exclusions or unreviewed routes');
   check(['TURNSTILE_SECRET', 'RATE_SECRET', 'RESEND_API_KEY', 'CATALOGUE_REBUILD_HOOK'].every(k => !Object.hasOwn(v, k)), 'secrets are not plain variables');
   check(v.LIVE_ENABLED === '0' && v.NOTIFICATIONS_ENABLED === '0', 'first deploy is CLOSED: LIVE_ENABLED=0 and NOTIFICATIONS_ENABLED=0 (flip only on release authorisation)');
   check(v.RATE_CLEANUP_ENABLED === '1' && v.UPLOAD_CLEANUP_ENABLED === '1' && !('RETENTION_DAYS' in v), 'cleanup switches on, retention unset');

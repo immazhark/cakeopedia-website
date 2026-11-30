@@ -40,3 +40,7 @@ Google Search Console and Bing Webmaster Tools: add the domain property via a DN
 
 ### Video playback release gate
 The tracked production template requires both `/media/video/*` and `/atelier/video/*` in `assets.run_worker_first`. Reconcile these routes in the existing gitignored staging/production config locally before any separately authorised deployment; do not change resources, DNS, or deploy now. On protected staging, run `BASE=<approved-staging-origin> npm run check:media:origin` against the matching built output and verify every MP4 returns `206` for `Range: bytes=0-1`. The origin check now verifies status, Content-Range, Accept-Ranges and exact response length. Verify actual studio playback on iPhone separately. Cloudflare static assets do not provide partial-content responses without Worker routing (https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+
+
+### Release artifact identity
+Local preflight now requires the production Worker name and reviewed entry point, a separate staging Worker name, and an assets directory resolving to the exact existing directory inspected by the release command. Its reviewed Worker-first routes must be exact, not augmented by exclusions. Invalid private configuration produces a redacted error rather than a JSON parser excerpt. These checks do not validate deployed resources or authorize publication; reconcile local private configuration without committing credentials.
