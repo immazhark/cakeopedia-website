@@ -14,8 +14,9 @@ import { fulfilment } from '../data/business';
     </div></section>
   </div>
   <script>
-    const ref = new URLSearchParams(location.search).get('ref');
-    if (ref && /^CK-[0-9a-f-]{36}$/i.test(ref)) { document.getElementById('ref-value')!.textContent = ref; document.getElementById('ref')!.hidden = false; }
+    import { receiptReference } from '../scripts/wizard-logic';
+    const ref = receiptReference({ reference: new URLSearchParams(location.search).get('ref') });
+    if (ref) { document.getElementById('ref-value')!.textContent = ref; document.getElementById('ref')!.hidden = false; }
     document.getElementById('snt')!.focus({ preventScroll: true });
   </script>
 </Base>

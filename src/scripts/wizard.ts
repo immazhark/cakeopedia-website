@@ -3,7 +3,7 @@
 //   -> POST /api/enquiries {submissionId, ..., attachmentIds, botToken}: validated, replay-checked, D1 + outbox, then 201/200 {reference}.
 // The same submissionId is reused for every retry, so a lost response is replay-safe. Confirmation appears only after that success.
 import { icons } from './icons.ts';
-import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
+import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = $('wiz'), form = $<HTMLFormElement>('wiz-form'), status = $('wiz-status');
@@ -179,7 +179,12 @@ async function send() {
   try {
     const res = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (res.ok) {
-      const { reference } = await res.json() as { reference: string };
+      const reference = (res.status === 200 || res.status === 201) ? receiptReference(await res.json().catch(() => null)) : null;
+      if (!reference) {
+        resetBot();
+        failBox('We could not confirm that your enquiry was received.', 'Your details are still here. Please try again; the same enquiry reference will be recovered if it was saved.');
+        return;
+      }
       sidStore.del(); photos.forEach((p) => URL.revokeObjectURL(p.url));
       location.assign(`/enquiry-received/?ref=${encodeURIComponent(reference)}`); return;
     }
