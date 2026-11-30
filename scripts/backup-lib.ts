@@ -45,4 +45,4 @@ export function checkRestore(sql: string, required: string[]): RestoreReport {
 }
 
 /** Tables a usable backup of this application must contain. */
-export const REQUIRED_TABLES = ['enquiries', 'enquiry_events', 'quotes', 'payments', 'uploads', 'notification_outbox', 'catalogue_published', 'upload_sessions'];
+export const REQUIRED_TABLES = ['enquiries', 'enquiry_references', 'enquiry_events', 'quotes', 'payments', 'busy_dates', 'uploads', 'upload_sessions', 'notification_outbox', 'notification_snapshots', 'request_rate_windows', 'menu_history', 'menu_items', 'catalogue_draft', 'catalogue_published', 'catalogue_rebuilds', 'communications', 'maintenance_runs', 'erasure_ledger'];

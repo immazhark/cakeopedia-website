@@ -9,7 +9,7 @@ Status (27 Nov 2026): tooling built and VALIDATED END TO END ON STAGING with syn
 
 ## Running a backup
 - `node scripts/backup-run.ts --source production` does: export, restore-check the encrypted file in a scratch database, upload to `backups/d1/<source>/YYYY-MM-DD.ckbak`, record the result. Backblaze rejects an upload whose signed payload hash does not match, so a corrupted upload fails.
-- It skips when a backup succeeded in the last 20 hours (`--force` overrides), so a catch-up start never uploads twice.
+- It skips when a **complete** backup succeeded in the last 20 hours (`--force` overrides). For remote sources, success requires the database export/restore check/upload AND the ledger and picture stages. An incomplete/failed run remains retryable even within 20 hours; an interrupted attempt or backwards clock change cannot masquerade as healthy. A retry may create another retained database object version; storage alerts still apply.
 - `node scripts/backup-run.ts --status [--source X]` shows freshness, consecutive failures and projected storage; it exits 1 when stale (over 36 h) or when projected storage passes 50% of the free 10 GB.
 - State and a log live in `%LOCALAPPDATA%/cakeopedia-backup/` (one folder per source, so staging or test runs never affect production). The log holds only: time, event, source, stage, exit code, object key, byte count. No customer data, keys or passphrase.
 
@@ -47,7 +47,7 @@ The database backup holds only picture metadata. `scripts/backup-r2.ts` (run aut
 - Tools: `backup-drill.ts setup|verify|cleanup` (staging only), `backup-audit.ts --source staging|production`, `b2-reader-import.ts` (put the recovery key on the PC for a drill; `--remove` afterwards).
 
 ## Release-time activation (production), in order, each step needs the owner's go-ahead
-1. Production migrations 0001-0021 applied and the Worker deployed (release checklist). The exporter refuses a database with no tables.
+1. All tracked production migrations (including 0022 erasure ledger) applied and the Worker deployed (release checklist). The exporter refuses a database with no tables.
 2. `node scripts/backup-run.ts --source production --force` from the build mirror folder (D1 export, restore check, upload, then new pictures).
 3. Restore drill on the production objects: `node scripts/b2-reader-import.ts` (hidden prompt, key from Bitwarden), `node scripts/backup.ts download backups/d1/production/DATE.ckbak drill.ckbak`, `node scripts/backup.ts check drill.ckbak`, `node scripts/backup-audit.ts --source production`, then delete drill.ckbak and run `node scripts/b2-reader-import.ts --remove`.
 4. Preview then register the schedule: `powershell -ExecutionPolicy Bypass -File scriptsegister-backup-task.ps1` then the same with `-Register`.
@@ -62,3 +62,6 @@ Every restore must go through this before the restored data is used:
 4. node scripts/reapply-erasures.ts --dump restore.sql --ledger erasure-ledger.txt --out restore-reerased.sql . It appends idempotent anonymising statements (same effect as the owner Erase action; payments, amounts and dates are kept), loads the result into a scratch database, and refuses to write unless every ledger enquiry present in the backup comes out erased and the integrity check passes.
 5. Import restore-reerased.sql (never restore.sql) into the new database. Restore customer pictures only for uploads rows that remain in that database: erased enquiries lose their upload rows, so their pictures are not restored.
 6. Delete restore.sql, restore-reerased.sql, db.ckbak, the ledger files and the reader key file (node scripts/b2-reader-import.ts --remove).
+
+
+The restore checker requires every current application table. Older pre-migration dumps are historical recovery inputs, not complete current-schema release proofs; restore and reconcile them in isolation before use. Database capacity projection is not total B2 usage (pictures, ledger, repeated versions are additional); provider usage remains the authoritative cap.
