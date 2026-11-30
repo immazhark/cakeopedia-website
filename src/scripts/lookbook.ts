@@ -28,7 +28,7 @@ export function toggleSave(id: string) {
 }
 
 const dlg = document.getElementById('detail') as HTMLDialogElement | null;
-let idx = 0, opener: HTMLElement | null = null, closing = false;
+let idx = 0, opener: HTMLElement | null = null, closing = false, expansionFocused = false;
 const wide = matchMedia('(min-width:1024px)');
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -36,6 +36,8 @@ function syncExpansion() {
   const expanded = $('detail-info').classList.contains('c-exp');
   $('detail-more').inert = !wide.matches && !expanded;
   $('detail-exp').setAttribute('aria-expanded', String(expanded || wide.matches));
+  // A breakpoint can hide the focused expansion button before the media-query event fires.
+  if (dlg?.open && wide.matches && (expansionFocused || document.activeElement === $('detail-exp'))) $('detail-close').focus({ preventScroll: true });
 }
 function fillDetail() {
   if (!dlg) return;
@@ -87,6 +89,7 @@ if (dlg) {
   $('detail-next').addEventListener('click', () => page(1));
   $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
   $('detail-exp').addEventListener('click', () => { $('detail-info').classList.toggle('c-exp'); syncExpansion(); });
+  dlg.addEventListener('focusin', e => { expansionFocused = e.target === $('detail-exp'); });
   wide.addEventListener('change', syncExpansion);
   $('detail-enq').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); });
   const fromHash = () => { const m = /^#cake-([a-z0-9-]+)$/.exec(location.hash); if (m && designById(m[1]!)) show(m[1]!); else hide(); };

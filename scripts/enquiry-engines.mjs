@@ -47,12 +47,16 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
           assert.equal(await more.evaluate(e=>e.inert),false);
           await p.locator('#detail-exp').click();
           assert.equal(await more.evaluate(e=>e.inert),true);
+          await p.locator('#detail-exp').focus();
           await p.setViewportSize({width:1440,height:900});
           await p.waitForFunction(()=>!document.getElementById('detail-more').inert);
+          await p.waitForFunction(()=>document.activeElement?.id==='detail-close');
           await p.setViewportSize({width:320,height:844});
           await p.waitForFunction(()=>document.getElementById('detail-more').inert);
         }
+        await p.locator('#detail-next').focus();
         await p.keyboard.press('ArrowRight');
+        await p.waitForFunction(()=>document.getElementById('detail-title').textContent==='Blush roses');
         assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
         assert.match(await p.locator('#detail-announcement').textContent(),/Blush roses/,'live announcement identifies current cake');
         await p.addScriptTag({path:axePath});

@@ -238,7 +238,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-drow{display:flex;gap:10px;margin-top:16px}
 .c-drow .c-btn{flex:1}
 .c-det{max-height:0;overflow:hidden;transition:max-height .32s var(--ease)}
-.c-info.c-exp .c-det{max-height:260px}
+ .c-info.c-exp .c-det{max-height:none}
 .c-det ul{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line-l)}
 .c-det li{padding:12px 0;border-bottom:1px solid var(--line-l);font-size:15px;color:var(--brown)}
 .c-det li b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--forest);margin-bottom:2px}
