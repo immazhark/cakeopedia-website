@@ -15,7 +15,7 @@
     "test": "node --test tests/*.test.ts",
     "dev:api": "wrangler dev --config wrangler.local.jsonc --local",
     "db:local": "wrangler d1 migrations apply DB --config wrangler.local.jsonc --local",
-    "verify": "npm run check && npm test && npm run build && node --test tests/build.test.mjs tests/production-output.test.mjs tests/atelier-output.test.mjs && node --test tests/seo-output.test.mjs tests/media-origin.test.mjs tests/media-browser.test.mjs tests/media-release.test.mjs tests/media-refs.test.mjs tests/review-image.test.mjs",
+    "verify": "npm run check && npm test && npm run build && node --test tests/build.test.mjs tests/production-output.test.mjs tests/atelier-output.test.mjs && node --test tests/seo-output.test.mjs tests/media-origin.test.mjs tests/media-browser.test.mjs tests/media-release.test.mjs tests/media-refs.test.mjs tests/review-image.test.mjs tests/staging-smoke-options.test.mjs",
     "media": "node scripts/build-media.mjs",
     "check:media": "node scripts/check-media.mjs",
     "check:media:origin": "node scripts/check-media-origin.mjs",
