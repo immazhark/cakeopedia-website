@@ -34,3 +34,11 @@ export function assertStagingVerification(staging, args) {
     throw new Error('A staging candidate requires full verification; omit the custom command');
   }
 }
+
+// The final staging artifact, not merely the preceding preview, must pass closed-output and strict media checks.
+export function closedStagingChecks(run, env) {
+  const stagingEnv = { ...cleanBuildEnvironment(env), PUBLIC_SITE_ENV: 'staging', PUBLIC_ENQUIRY_FORM: 'off', DIST: 'dist' };
+  for (const command of ['npx astro build --mode staging', 'node --test tests/build.test.mjs', 'npm run check:media']) {
+    run(command, stagingEnv);
+  }
+}

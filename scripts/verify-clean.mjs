@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import path, { join, resolve, dirname, basename } from 'node:path';
-import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification } from './verify-clean-policy.mjs';
+import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification, closedStagingChecks } from './verify-clean-policy.mjs';
 
 const args = process.argv.slice(2);
 assertStagingVerification(process.env.STAGING_BUILD, args);
@@ -35,7 +35,7 @@ for (const c of cmds) run(c, dest);
 // Deployable staging build, only after everything above passed: STAGING_BUILD=1 copies the gitignored staging env and Worker config into the mirror.
 if (process.env.STAGING_BUILD === '1') {
   for (const f of ['.env.staging', 'wrangler.staging.jsonc']) if (existsSync(join(src, f))) copyFileSync(join(src, f), join(dest, f)); else { console.error(`missing ${f}`); process.exit(1); }
-  run('npx astro build --mode staging', dest, true, { ...cleanEnv, PUBLIC_SITE_ENV: 'staging' });
-  console.log('staging build ready: deploy with  (cd mirror) npx wrangler deploy --config wrangler.staging.jsonc');
+  closedStagingChecks((command, env) => run(command, dest, true, env), cleanEnv);
+  console.log('Closed staging artifact passed output and strict media checks. Deployment requires existing authorization and revision/version reconciliation.');
 }
 console.log(`ok (mirror: ${dest})`);
