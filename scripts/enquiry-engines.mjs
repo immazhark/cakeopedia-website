@@ -72,6 +72,32 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await dialog.waitFor({state:'visible'});
         await p.waitForFunction(()=>document.activeElement?.id==='detail-close');
         assert.equal(await dialog.getAttribute('aria-labelledby'),'detail-title');
+        const heart=p.locator('#detail-heart'), feedback=p.locator('#detail-save-status');
+        await heart.click();
+        assert.equal(await heart.getAttribute('aria-pressed'),'true');
+        assert.equal(await feedback.textContent(),'Saved to your moodboard');
+        assert.equal(await feedback.getAttribute('data-persisted'),'true');
+        assert.equal(await feedback.evaluate(e=>e.closest('dialog')?.open),true,'feedback is in the active top-layer dialog');
+        assert.equal(await p.locator('#toast').evaluate(e=>e.classList.contains('c-on')),false,'no hidden background toast');
+        await heart.click();
+        assert.equal(await feedback.textContent(),'Removed from your moodboard');
+        // Simulate denied writes in this isolated browser context; never touch actual user storage.
+        await p.evaluate(()=>{
+          window.__originalSaveWrite=Storage.prototype.setItem;
+          Storage.prototype.setItem=function(){throw Error('synthetic storage denial')};
+        });
+        try{
+          await heart.click();
+          assert.equal(await heart.getAttribute('aria-pressed'),'true');
+          assert.equal(await feedback.textContent(),'Saved for this page only. Browser storage is unavailable.');
+          assert.equal(await feedback.getAttribute('data-persisted'),'false');
+          await feedback.scrollIntoViewIfNeeded();
+          assert.equal(await feedback.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===e||e.contains(hit)}),true,'feedback remains visible and unobscured');
+          await heart.click();
+          assert.equal(await feedback.textContent(),'Removed for this page only. Browser storage is unavailable.');
+        }finally{await p.evaluate(()=>{Storage.prototype.setItem=window.__originalSaveWrite;delete window.__originalSaveWrite;});}
+        await heart.click();await heart.click();
+        assert.equal(await feedback.getAttribute('data-persisted'),'true','recovery resumes durable saving');
         assert.equal(await more.evaluate(e=>e.inert),width<1024,'collapsed mobile content excluded; desktop exposed');
         if(width<1024){
           await p.locator('#detail-exp').click();
@@ -91,6 +117,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await p.waitForFunction(()=>document.getElementById('detail-title').textContent==='Blush roses');
         assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
         assert.match(await p.locator('#detail-announcement').textContent(),/Blush roses/,'live announcement identifies current cake');
+        assert.equal(await feedback.textContent(),'','feedback does not follow a different cake');
         await p.addScriptTag({path:axePath});
         const violations=await p.evaluate(async()=>(await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>v.id));
         assert.deepEqual(violations,[]);
