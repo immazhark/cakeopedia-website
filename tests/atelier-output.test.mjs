@@ -64,3 +64,18 @@ test('hero preload and image select the same responsive derivative without an un
     assert.ok(mae<4,'mean absolute pixel error '+mae);
   }
 });
+
+
+test('all public tab bars use the four meaningful icons in equal slots', () => {
+  for (const p of ['index','collections/index','menu/index','how-it-works/index','enquiry/index','saved/index','faq/index']) {
+    const html=read(p+'.html');
+    const tab=html.match(/<nav[^>]*aria-label="Primary mobile"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(tab,p);
+    assert.deepEqual([...tab.matchAll(/data-icon="([^"]+)"/g)].map(m=>m[1]),['home','grid','enquiry','heart'],p);
+    assert.equal((tab.match(/class="c-tab-icon"/g)??[]).length,4,p);
+    for(const tag of tab.match(/<svg[^>]*>/g)??[]) {
+      assert.match(tag,/width="24"/);assert.match(tag,/height="24"/);assert.match(tag,/stroke-width="1.65"/);assert.match(tag,/aria-hidden="true"/);assert.match(tag,/focusable="false"/);
+    }
+    assert.doesNotMatch(tab,/data-icon="design"|M4 20l4-1/);
+  }
+});
