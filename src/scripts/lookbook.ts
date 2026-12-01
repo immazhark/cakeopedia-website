@@ -21,8 +21,16 @@ function syncHearts() {
 export function toggleSave(id: string) {
   const saved = getSaved(); const i = saved.indexOf(id);
   if (i > -1) saved.splice(i, 1); else saved.push(id);
-  setSaved(saved); syncHearts();
-  toast(i > -1 ? 'Removed from your moodboard' : 'Saved to your moodboard');
+  const persisted = setSaved(saved); syncHearts();
+  const message = persisted
+    ? (i > -1 ? 'Removed from your moodboard' : 'Saved to your moodboard')
+    : (i > -1 ? 'Removed for this page only. Browser storage is unavailable.' : 'Saved for this page only. Browser storage is unavailable.');
+  // Native dialogs are in the top layer; feedback outside them is visually obscured and inert.
+  if (dlg?.open) {
+    const status = $('detail-save-status');
+    status.textContent = message;
+    status.dataset.persisted = String(persisted);
+  } else toast(message);
   document.querySelectorAll<HTMLElement>(`[data-heart="${id}"]`).forEach((b) => { b.classList.add('c-pop'); setTimeout(() => b.classList.remove('c-pop'), 220); });
   document.dispatchEvent(new CustomEvent('cka:saved'));
 }
@@ -45,6 +53,8 @@ function fillDetail() {
   const img = $<HTMLImageElement>('detail-img');
   img.src = imageOf(d); img.srcset = srcsetOf(d); img.sizes = '(min-width: 1024px) 55vw, 100vw'; img.alt = d.alt; img.style.objectPosition = d.pos;
   $('detail-title').textContent = d.name; $('detail-desc').textContent = d.desc;
+  $('detail-save-status').textContent = '';
+  delete $('detail-save-status').dataset.persisted;
   $('detail-count').textContent = `${idx + 1} of ${designs.length}`;
   $('detail-announcement').textContent = `${d.name}, ${idx + 1} of ${designs.length}`;
   const h = $('detail-heart'); h.setAttribute('aria-pressed', String(getSaved().includes(d.id))); h.setAttribute('aria-label', `Save ${d.name} to moodboard`);
