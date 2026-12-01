@@ -26,6 +26,7 @@ const nextTransition = (d: HTMLDialogElement) => { const n = (transitions.get(d)
 export function openModal(d: HTMLDialogElement) {
   const generation = nextTransition(d);
   if (!d.open) d.showModal();
+  d.scrollTop = 0; // showModal() focuses the first control and scrolls the off-screen sheet into view, which pops it in before the slide
   document.documentElement.classList.add('c-lock');
   if (reduced()) d.classList.add('c-open-now');
   else requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -55,7 +56,7 @@ if (menu) {
   const desktop = matchMedia('(min-width:1024px)');
   const restoreFocus = () => (desktop.matches ? document.querySelector<HTMLElement>('.c-brand') : button)?.focus({ preventScroll: true });
   const close = (immediate = false) => closeModal(menu, restoreFocus, immediate);
-  button.addEventListener('click', () => { if (!desktop.matches) { openModal(menu); menu.querySelector<HTMLElement>('[data-menu-close]')?.focus(); } });
+  button.addEventListener('click', () => { if (!desktop.matches) { openModal(menu); menu.querySelector<HTMLElement>('[data-menu-close]')?.focus({ preventScroll: true }); } }); // the sheet starts off-screen; a scrolling focus() would snap it into view before the slide
   menu.addEventListener('click', (e) => {
     const t = e.target as Element;
     if (t.closest('[data-menu-close]') || t === menu || t.classList.contains('c-scrim')) { close(); return; }
