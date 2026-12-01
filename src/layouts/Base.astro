@@ -24,7 +24,13 @@ const bakeryLd = { '@context': 'https://schema.org', '@type': 'Bakery', '@id': `
 const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Cakeopedia Austin', url: SITE + '/', email: businessEmail, logo: SITE + '/brand/badge-480.webp', sameAs: [INSTAGRAM] }; // owner-supplied logo, confirmed 2026-11-29
 const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Cakeopedia Austin', url: SITE + '/', publisher: { '@id': `${SITE}/#org` } };
 const here = current ?? Astro.url.pathname;
-const active = (p: string) => here === p || (p === '/collections/' && here.startsWith('/creations/'));
+// A section is highlighted throughout its hierarchy, without calling an ancestor the current page.
+const active = (p: string): 'page' | 'location' | undefined => {
+  const pathname = Astro.url.pathname;
+  if (pathname === p) return 'page';
+  if (p === '/collections/' && /^\/(?:collections|creations)\//.test(pathname)) return 'location';
+  return here === p ? 'location' : undefined;
+};
 const nav = [['/collections/', 'Collections'], ['/menu/', 'Menu and Pricing'], ['/how-it-works/', 'How to place an order'], ['/saved/', 'Saved']] as const;
 const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Enquiry', 'enquiry'], ['/saved/', 'Saved', 'heart']] as const;
 const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
@@ -66,8 +72,8 @@ const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], 
       <a class="c-brand" href="/"><b>Cakeopedia</b> <span>Austin</span></a>
       {!isPrivate && <>
         <nav class="c-dnav" aria-label="Primary">
-          {nav.map(([href, label]) => <a href={href} aria-current={active(href) ? 'page' : undefined}>{label}{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}</a>)}
-          <a class="c-btn c-line c-sm" href="/enquiry/" aria-current={active('/enquiry/') ? 'page' : undefined}>Start an enquiry</a>
+          {nav.map(([href, label]) => <a href={href} aria-current={active(href)}>{label}{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}</a>)}
+          <a class="c-btn c-line c-sm" href="/enquiry/" aria-current={active('/enquiry/')}>Start an enquiry</a>
         </nav>
         <button class="c-ico c-menubtn" id="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog"><Icon name="menu" /></button>
       </>}
@@ -92,7 +98,7 @@ const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], 
       </div>
     </footer>
     {!isPrivate && <nav class="cx c-tabbar" aria-label="Primary mobile">
-      {tabs.map(([href, label, icon]) => <a href={href} class:list={[icon === 'enquiry' && 'c-design']} aria-current={active(href) ? 'page' : undefined}>
+      {tabs.map(([href, label, icon]) => <a href={href} class:list={[icon === 'enquiry' && 'c-design']} aria-current={active(href)}>
         <span class="c-tab-icon"><Icon name={icon} size={24} /></span><span class="c-tab-label">{label}</span>{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}
       </a>)}
     </nav>}

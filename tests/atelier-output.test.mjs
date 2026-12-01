@@ -79,3 +79,18 @@ test('all public tab bars use the four meaningful icons in equal slots', () => {
     assert.doesNotMatch(tab,/data-icon="design"|M4 20l4-1/);
   }
 });
+
+
+test('collection hierarchy highlights the section with accurate current-page semantics', () => {
+  for(const [path,state] of [['collections/index.html','page'],['collections/floral/index.html','location'],['collections/custom-theme/index.html','location'],['collections/vintage/index.html','location'],['creations/index.html','location']]){
+    const html=read(path);
+    const navs=[...html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)].map(m=>m[0]).filter(n=>/class="[^"]*\bc-dnav\b|aria-label="Primary mobile"/.test(n));
+    assert.equal(navs.length,2,path);
+    for(const nav of navs){
+      const current=[...nav.matchAll(/<a\b[^>]*aria-current="(?:page|location)"[^>]*>/g)].map(m=>m[0]);
+      assert.equal(current.length,1,path);
+      assert.match(current[0],/href="\/collections\/"/);
+      assert.ok(current[0].includes('aria-current="'+state+'"'),path);
+    }
+  }
+});
