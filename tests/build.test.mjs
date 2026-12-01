@@ -103,3 +103,13 @@ test('30 Nov owner amendments: menu order, price/serving rows, no rejected copy,
   await assert.rejects(read('studio/index.html')); // route removed; _redirects sends /studio/ home
   assert.match(await read('_redirects'), /\/studio\/ \/ 301/);
 });
+
+
+test('closed enquiry guidance agrees across FAQ and ordering guide', async () => {
+  for (const p of ['faq/index.html', 'how-it-works/index.html']) {
+    const html = await read(p);
+    assert.match(html, /When online enquiries are open, you can add up to three pictures from anywhere/, p);
+    assert.match(html, /If the form is closed, please message Cakeopedia on Instagram/, p);
+    assert.doesNotMatch(html, /The enquiry form lets you add|Yes\. Add up to three photos/, p);
+  }
+});
