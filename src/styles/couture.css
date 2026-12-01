@@ -313,9 +313,13 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-chips{display:flex;flex-wrap:wrap;gap:10px}
 .c-stepper2{display:flex;align-items:center;gap:14px}
 .c-stepper2 output{font-family:var(--serif);font-size:34px;min-width:52px;text-align:center;font-weight:500}
-.cx .c-chk{display:flex;align-items:flex-start;gap:12px;min-height:44px;font-size:15px;margin-top:14px;cursor:pointer;font-weight:400}
-.cx label.c-chk{display:flex;min-height:44px}
-.c-chk input{width:22px;height:22px;margin-top:2px;accent-color:#3F5B3E;flex:none}
+.c-consent{margin-top:22px;padding:10px 14px 6px;border:1px solid var(--line-l);border-radius:var(--r);background:var(--beige)}
+.cx .c-chk{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding-block:8px;font-size:15px;line-height:1.55;cursor:pointer;font-weight:400}
+.c-chk input{width:24px;height:24px;margin:0;accent-color:#3F5B3E;flex:none}
+.c-chk span{min-inline-size:0;overflow-wrap:anywhere}
+.cx .c-consent-link{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:36px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.cx .c-consent [data-err=ack]:not(:empty){padding-inline-start:36px;padding-bottom:8px}
+.cx .c-consent [data-err=ack] .c-err{margin-top:0}
 .c-actions{position:static;display:flex;gap:10px;padding:14px 0;margin-top:24px;background:none}
 .c-actions .c-btn{flex:1}
 @media (min-width:1024px){.c-actions{padding:18px 0;margin-top:28px;border-top:1px solid var(--line-l)}.c-actions .c-btn{flex:0 0 auto;min-width:220px;font-size:16px;padding:0 40px}}
@@ -343,7 +347,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 @media (min-width:1024px){.c-deskonly{display:block}}
 /* Header/tab clearance is applied once; duplicating it on fields hides controls in landscape. */
 .c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-block:8px}
-html.c-kb{scroll-padding-bottom:12px}
+@media (max-width:1023px){html.c-kb{scroll-padding-bottom:12px}}
 .c-more-details{margin-top:22px;border-top:1px solid var(--line-l)}
 .cx .c-more-details summary{display:flex;align-items:center;min-height:52px;font-weight:500;cursor:pointer}
 .cx .c-sec{border:0;padding:0;margin:22px 0 0;min-width:0}
@@ -392,7 +396,7 @@ html.c-kb{scroll-padding-bottom:12px}
 
 .c-foot-logo{width:160px;height:160px;border-radius:50%;margin-bottom:6px}
 @media (min-width:1024px){.c-svwrap:not([hidden]){display:flex;flex-direction:column}.c-svwrap .c-selbar{order:-1;margin:24px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line-l)}.c-svwrap .c-look{margin-top:32px!important}.c-svwrap .c-piece{grid-column:span 3}}
-@media (max-width:1023px){.c-kb .c-tabbar{display:none}.c-kb .c-wiz-in{padding-bottom:40px}.c-kb .c-toast{bottom:16px}}
+@media (max-width:1023px){.c-kb .c-tabbar{display:none}.c-kb .c-toast{bottom:16px}}
 .cx .c-hint-s{margin-top:14px;font-size:13px;line-height:1.5;color:var(--brown)}
 /* The legacy pages speak the same typefaces and the same ink-and-gold actions as the new ones */
 :root{--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Jost',system-ui,sans-serif;--cta-bg:#0E1711;--cta-hover:#16241A;--cta-ink:#FFF9F0}
