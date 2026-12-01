@@ -139,6 +139,50 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         console.log('PASS '+engine+' '+width+'px gallery: modal, expansion, resize, keyboard, history, axe');
       }finally{await c.close();}
     }
+    // Actual failed-photo and recovery journey in an isolated local browser. Deliberately
+    // block only the requested design; strict release-media audits remain unchanged.
+    for (const width of [320,1440]) {
+      const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+      try {
+        const p=await context.newPage(), errors=[];
+        p.on('pageerror',e=>errors.push(String(e)));
+        await p.route('**/*',r=>{
+          const u=new URL(r.request().url());
+          if(u.origin!==base.origin)return r.abort();
+          return /^\/atelier\/img\/blush-roses(?:-480)?\.webp$/.test(u.pathname)?r.abort():r.continue();
+        });
+        await p.goto(new URL('/collections/',base).href);
+        await p.locator('[data-open="blush-gold"]').click();
+        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
+        await p.locator('#detail-next').click();
+        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='unavailable');
+        assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
+        const feedback=p.locator('#detail-photo-status'), image=p.locator('#detail-img');
+        assert.equal(await image.isVisible(),false,'broken image is not exposed');
+        assert.equal(await feedback.textContent(),'Photo temporarily unavailable. You can still browse other designs.');
+        assert.equal(await feedback.getAttribute('role'),'status');
+        assert.equal(await feedback.isVisible(),true);
+        assert.equal(await p.locator('#detail-next').isEnabled(),true);
+        await p.evaluate(()=>{window.__oldPhoto=document.getElementById('detail-img')});
+        await p.locator('#detail-next').click();
+        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
+        assert.equal(await p.locator('#detail-title').textContent(),'Tiered with red florals');
+        assert.equal(await image.isVisible(),true);
+        assert.equal(await feedback.textContent(),'','feedback clears on a valid design');
+        await p.evaluate(()=>{window.__oldPhoto.dispatchEvent(new Event('error'));delete window.__oldPhoto;});
+        assert.equal(await image.getAttribute('data-photo-state'),'ready','detached photo cannot corrupt current state');
+        assert.equal(await feedback.textContent(),'');
+        await p.locator('#detail-prev').click();
+        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='unavailable');
+        await p.locator('#detail-prev').click();
+        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
+        assert.equal(await feedback.textContent(),'');
+        await p.keyboard.press('Escape');
+        await p.locator('#detail').waitFor({state:'hidden'});
+        assert.deepEqual(errors,[]);
+        console.log('PASS '+engine+' '+width+'px gallery photo failure, recovery and stale-event isolation');
+      }finally{await context.close()}
+    }
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
