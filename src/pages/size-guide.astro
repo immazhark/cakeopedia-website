@@ -7,13 +7,13 @@ const groups = [['single', 'One tier'], ['two-tier', 'Two tiers'], ['three-tier'
 const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servings, kind: c.kind }));
 ---
 <Base title="Serving size guide · Cakeopedia Austin" description="How many people each Cakeopedia Austin cake size serves, from a 6-inch single tier to a three-tier cake, with a guest-count finder." current="/size-guide/">
-  <div class="wrap page-head prose">
+  <div class="wrap page-head prose c-size-guide">
     <h1>Serving size guide</h1>
 
-    <form id="finder" class="finder" aria-labelledby="finder-h">
-      <h2 id="finder-h" style="font-size:var(--step-1)">Guest count</h2>
+    <form id="finder" class="cx c-cream c-size-finder" aria-labelledby="finder-h" novalidate>
+      <h2 id="finder-h" class="c-hname">Guest count</h2>
       <label for="guests">How many people will be eating cake?</label>
-      <div class="ask"><input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="10000" step="1" /><button class="btn" type="submit">Suggest a size</button></div>
+      <div class="c-size-ask"><input class="c-fi" id="guests" name="guests" type="number" inputmode="numeric" min="1" max="10000" step="1" required aria-describedby="result" /><button class="c-btn c-gold" type="submit">Suggest a size</button></div>
       <div id="result" role="status" aria-live="polite" tabindex="-1"></div>
     </form>
 
@@ -41,10 +41,12 @@ const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servin
     const cfgs: C[] = JSON.parse(document.getElementById('cfg')!.textContent!);
     const form = document.getElementById('finder') as HTMLFormElement, input = document.getElementById('guests') as HTMLInputElement, out = document.getElementById('result')!;
     const enquire = (n: number, _c: C) => `/enquiry/?servings=${n}`;
+    input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); out.replaceChildren(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const n = Number(input.value);
-      if (!Number.isInteger(n) || n < 1 || n > 10000) { out.textContent = 'Please enter a whole number of guests, from 1 up.'; out.focus(); return; }
+      if (!Number.isInteger(n) || n < 1 || n > 10000) { input.setAttribute('aria-invalid', 'true'); out.textContent = 'Please enter a whole number of guests, from 1 to 10,000.'; input.focus(); return; }
+      input.removeAttribute('aria-invalid');
       const fits = cfgs.filter((c) => c.servings >= n).sort((a, b) => a.servings - b.servings);
       out.replaceChildren();
       const p = document.createElement('p');
@@ -63,11 +65,17 @@ const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servin
   </script>
 </Base>
 <style>
-  .finder { margin: var(--space-4) 0; padding: var(--space-3); background: var(--surface-beige); border-radius: var(--radius-s); }
-  .finder .ask { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: .5rem; }
-  .finder input { min-height: 2.75rem; width: 9rem; padding: .5rem .8rem; font: inherit; border: 1px solid var(--border); border-radius: var(--radius-s); }
-  #result { margin-top: var(--space-2); }
-  #result:focus { outline: 2px solid var(--brand-sage); outline-offset: 4px; }
+
+  .c-size-finder { margin: var(--space-4) 0; padding: clamp(20px, 4vw, 32px); background: var(--beige); border: 1px solid var(--line-l); border-radius: var(--r); max-inline-size: 42rem; }
+  .c-size-guide .c-size-finder h2 { margin: 0 0 14px; }
+  .c-size-finder label { display: block; margin-bottom: 8px; font-weight: 500; }
+  .c-size-ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: center; }
+  .c-size-finder .c-size-ask .c-btn { min-height: 52px; block-size: 52px; width: 100%; padding-inline: 20px; }
+  #result:not(:empty) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-l); }
+  #result p + p { margin-top: 10px; }
+  #result a { text-decoration: underline; text-underline-offset: 3px; }
+  #result:focus { outline: 2px solid var(--forest); outline-offset: 4px; }
+  @media (min-width: 640px) { .c-size-ask { grid-template-columns: minmax(0, 1fr) auto; } }
   .cfgs { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
   .cfgs li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-3); align-items: end; padding-block: var(--space-2); border-top: 1px solid var(--border); }
   .cfgs { margin-bottom: var(--space-3); }

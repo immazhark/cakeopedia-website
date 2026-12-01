@@ -88,7 +88,20 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
                 if(!action||getComputedStyle(action).position!=='static')issues.push('submit action must remain in document flow');
                 if(action&&rect(action).top<rect(document.querySelector('#bot4')).bottom-1)issues.push('submit action covers preceding content');
               }
-              return{issues,overflow,hero,fields};
+              const finder=document.querySelector('#finder');
+              let sizeFinder=null;
+              if(finder){
+                const input=finder.querySelector('#guests'),button=finder.querySelector('button'),ask=finder.querySelector('.c-size-ask');
+                if(!input||!button||!ask)issues.push('size finder missing unified controls');else{
+                  const ir=rect(input),br=rect(button),ar=rect(ask);
+                  sizeFinder={input:ir.toJSON(),button:br.toJSON(),ask:ar.toJSON()};
+                  if(Math.abs(ir.height-br.height)>1||ir.height<52||br.height<52)issues.push('size finder control height mismatch');
+                  if(innerWidth<640){
+                    if(Math.abs(ir.left-ar.left)>1||Math.abs(ir.right-ar.right)>1||Math.abs(br.left-ar.left)>1||Math.abs(br.right-ar.right)>1||br.top<ir.bottom+8)issues.push('size finder mobile controls not aligned');
+                  }else if(Math.abs(ir.top-br.top)>1||br.left<ir.right+8||Math.abs(br.right-ar.right)>1)issues.push('size finder wide control alignment');
+                }
+              }
+              return{issues,overflow,hero,fields,sizeFinder};
             });
             const problems=[...report.issues,...errors.map(e=>'page error: '+e)];
             if(path==='/enquiry/'){
@@ -108,10 +121,23 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               }
               await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
             }
+            if(path==='/size-guide/'){
+              const guest=page.locator('#guests'),suggest=page.locator('#finder button'),result=page.locator('#result');
+              await guest.fill('0');await suggest.click();
+              if(await guest.getAttribute('aria-invalid')!=='true'||!(await result.textContent())?.includes('1 to 10,000'))problems.push('size finder invalid count not explained');
+              await guest.fill('24');
+              if(await result.textContent()!==''||await guest.getAttribute('aria-invalid')!==null)problems.push('size finder stale state after editing');
+              await suggest.click();
+              if(!(await result.textContent())?.includes('7 inch round, about 25 servings')||await result.locator('a').getAttribute('href')!=='/enquiry/?servings=24')problems.push('size finder recommendation/handoff mismatch');
+              await guest.fill('101');await suggest.click();
+              if(!(await result.textContent())?.includes('consultation')||await result.locator('a').getAttribute('href')!=='/enquiry/')problems.push('size finder large party consultation mismatch');
+              if(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1))problems.push('size finder result overflows');
+              await guest.fill('');await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+            }
             fail(label,problems);
             observations.push({engine,width,height,path,...report,problems});
-            if((width===390||width===1440||problems.length)&&['/','/enquiry/'].includes(path)){
-              await page.screenshot({path:out+'/'+engine+'-'+width+'x'+height+'-'+(path==='/'?'home':'enquiry')+'.png',animations:'disabled'});
+            if((width===390||width===1440||problems.length)&&['/','/enquiry/','/size-guide/'].includes(path)){
+              await page.screenshot({path:out+'/'+engine+'-'+width+'x'+height+'-'+(path==='/'?'home':path.slice(1,-1))+'.png',animations:'disabled'});
             }
           }catch(error){fail(label,[String(error)]);observations.push({engine,width,height,path,problems:[String(error)]});}
         }
