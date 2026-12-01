@@ -7,6 +7,9 @@ import { fulfilment, ingredientScope, ingredientStatements, paymentTerms } from 
 const usd = (c: number) => '$' + (c % 100 === 0 ? c / 100 : (c / 100).toFixed(2));
 export interface Faq { id: string; q: string; a: string }
 
+// Shared guidance is truthful in both closed and open builds; the live form remains separately gated.
+export const inspirationGuidance = 'When online enquiries are open, you can add up to three pictures from anywhere, plus a note describing what you like. If the form is closed, please message Cakeopedia on Instagram.';
+
 export function buildFaq(cat: Catalogue): Faq[] {
   const sizes = Object.keys(cat.baseCents).sort((a, b) => Number(a) - Number(b));
   const cheapest = sizes.map((d) => `${d}-inch ${usd(cat.baseCents[d]!)}`).join(', ');
@@ -22,7 +25,7 @@ export function buildFaq(cat: Catalogue): Faq[] {
     { id: 'payment', q: 'How do deposits and payment work?', a: `${paymentTerms.slice(0, 3).join(' ')} An enquiry does not reserve a date; your order is confirmed once the quotation is agreed and the advance payment is received.` },
     { id: 'brownies', q: 'What do brownies cost?', a: `A box of nine brownies is ${usd(cat.brownieBoxCents)} and the Fudge Delight Brownie Slab is ${usd(cat.brownieSlabCents)}. A topping (Nutella, Lotus Biscoff or chocolate ganache) adds ${usd(cat.brownieToppingCents)} per box or slab, not per brownie. Unusual quantities are reviewed individually.` },
     { id: 'cupcakes', q: 'What do cupcakes cost?', a: `Cupcakes are ${usd(cat.cupcakeDozenCents)} per dozen. The minimum order is one dozen, and all the cupcakes in a dozen are the same flavour. There is no extra charge for toppings or fillings.` },
-    { id: 'inspiration', q: 'Can I share inspiration pictures?', a: 'Yes. The enquiry form lets you add up to three pictures from anywhere, plus a note describing what you like. Your pictures are stored privately and used only to discuss your order. A picture inspires a conversation; it is not a promise of an exact copy.' },
+    { id: 'inspiration', q: 'Can I share inspiration pictures?', a: `${inspirationGuidance} Pictures uploaded through our enquiry form are stored privately and used only to discuss your order. A picture inspires a conversation; it is not a promise of an exact copy.` },
     { id: 'ingredients', q: 'What ingredients do you use?', a: `${ingredientStatements.join(' ')} ${ingredientScope}` },
   ];
 }
