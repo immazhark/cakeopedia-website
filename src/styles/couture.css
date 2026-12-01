@@ -14,9 +14,9 @@
   --m:20px;--tab:72px;--hdr:60px;--r:12px;--sheet-r:28px;--ease:cubic-bezier(.2,.7,.2,1);--sec:56px;
 }
 @media (min-width:1024px){:root{--m:clamp(48px,5.6vw,80px);--hdr:76px;--sec:104px}}
-html{scroll-padding-bottom:calc(var(--tab) + 120px);scroll-padding-top:calc(var(--hdr) + 12px)}
+html{scroll-padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 12px);scroll-padding-top:calc(var(--hdr) + 12px)}
 html.c-lock{overflow:hidden}
-@media (min-width:1024px){html{scroll-padding-bottom:120px}}
+@media (min-width:1024px){html{scroll-padding-bottom:12px}}
 
 .cx{font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:400;color:var(--cream);-webkit-font-smoothing:antialiased}
 .cx *,.cx *::before,.cx *::after{box-sizing:border-box}
@@ -63,7 +63,7 @@ html.c-lock{overflow:hidden}
 @media (min-width:1024px){.cx .c-btn{min-height:60px}.cx .c-btn.c-sm{min-height:48px}}
 
 /* header + tab bar */
-.c-top{position:sticky;top:0;z-index:30;height:var(--hdr);background:var(--forest);border-bottom:1px solid rgba(233,183,100,.16);display:flex;align-items:center;justify-content:space-between;padding:0 var(--m)}
+.c-top{position:sticky;top:0;z-index:30;height:var(--hdr);flex-shrink:0;min-inline-size:0;max-inline-size:100%;background:var(--forest);border-bottom:1px solid rgba(233,183,100,.16);display:flex;align-items:center;justify-content:space-between;padding:0 var(--m)}
 .cx .c-brand{display:flex;align-items:baseline;gap:10px;min-height:44px}
 .cx .c-brand b{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.005em}
 .cx .c-brand span{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--champ);font-weight:500}
@@ -80,8 +80,11 @@ html.c-lock{overflow:hidden}
 .c-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;color:rgba(255,249,240,.72);min-height:var(--tab)}
 .c-tabbar a[aria-current=page]{color:var(--champ)}
 .c-tabbar a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--champ)}
-.c-ring{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);display:flex;align-items:center;justify-content:center;margin:-11px 0}
-.c-tabbar .c-design{gap:4px}
+.c-tab-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid transparent;border-radius:50%}
+.c-tab-icon svg{display:block;width:24px;height:24px}
+.c-tabbar .c-design .c-tab-icon{border-color:var(--line-d)}
+.c-tabbar .c-design[aria-current=page] .c-tab-icon{border-color:var(--champ)}
+.c-tab-label{line-height:1.2}
 .c-tabbar .c-badge{position:absolute;top:10px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:10px}
 @media (min-width:1024px){.c-tabbar{display:none}}
 .c-main-pad{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
@@ -101,10 +104,11 @@ html.c-lock{overflow:hidden}
 .c-bgp{position:absolute;inset:-60px;background:url(/atelier/img/hero-wash.webp) center/cover;opacity:.2}
 .c-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,17,.55),rgba(14,23,17,0) 35%,rgba(14,23,17,.85) 100%);pointer-events:none}
 .c-hero-in{position:relative;z-index:2;max-width:1320px;margin:0 auto;display:flex;flex-direction:column}
-.c-stage{position:relative;height:330px;order:1}
-.c-arch{position:absolute;left:50%;bottom:0;width:240px;height:300px;margin-left:-120px;border:1px solid var(--line-d);border-bottom:0;border-radius:120px 120px 0 0}
-.c-stage img{position:absolute;left:50%;bottom:-4px;height:336px;width:auto;transform:translateX(-50%);filter:drop-shadow(0 20px 22px rgba(0,0,0,.5))}
-.c-htxt{order:2;margin-top:20px}
+/* Keep the entire cake inside the stage, including a visible gutter during entrance motion. */
+.c-stage{position:relative;height:330px;order:1;min-inline-size:0}
+.c-arch{position:absolute;inset-inline:0;bottom:10px;width:min(240px,100%);height:min(300px,calc(100% - 20px));margin-inline:auto;border:1px solid var(--line-d);border-bottom:0;border-radius:120px 120px 0 0}
+.c-stage img{position:absolute;left:50%;bottom:10px;height:calc(100% - 20px);width:auto;max-inline-size:100%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 20px 22px rgba(0,0,0,.5))}
+.c-htxt{order:2;margin-top:20px;min-inline-size:0}
 .cx .c-hero h1{font-size:40px;line-height:1;margin-top:12px}
 .cx .c-hero h1 .c-script{font-size:46px;display:block;margin-top:2px;line-height:1.05}
 .cx .c-hero .c-sub{margin-top:14px;color:rgba(255,249,240,.85);font-size:16px}
@@ -113,13 +117,13 @@ html.c-lock{overflow:hidden}
 /* R1: budget the hero by available height so headline and CTA clear the tab bar at 320x640 and 320x568 */
 @media (max-width:1023px) and (max-height:700px){
   .c-hero{padding-bottom:20px}
-  .c-stage{height:200px}.c-arch{width:150px;height:176px;margin-left:-75px;border-radius:75px 75px 0 0}.c-stage img{height:204px}
+  .c-stage{height:200px}.c-arch{width:min(150px,100%);height:min(176px,calc(100% - 20px));border-radius:75px 75px 0 0}
   .c-htxt{margin-top:12px}.cx .c-hero h1{font-size:38px;margin-top:8px}.cx .c-hero h1 .c-script{font-size:42px}
   .cx .c-hero .c-sub{margin-top:8px;font-size:15px}.c-ctas{margin-top:12px;gap:0}
   .cx .c-hero .c-btn{min-height:50px}
 }
 @media (max-width:1023px) and (max-height:600px){
-  .c-stage{height:150px}.c-arch{width:120px;height:130px;margin-left:-60px;border-radius:60px 60px 0 0}.c-stage img{height:154px}
+  .c-stage{height:150px}.c-arch{width:min(120px,100%);height:min(130px,calc(100% - 20px));border-radius:60px 60px 0 0}
   .cx .c-hero h1{font-size:34px}.cx .c-hero h1 .c-script{font-size:38px}.cx .c-hero .c-sub{display:none}
 }
 @media (min-width:1024px){
@@ -127,12 +131,12 @@ html.c-lock{overflow:hidden}
   .c-hero-in{flex-direction:row;align-items:stretch;min-height:calc(100vh - var(--hdr));max-height:860px}
   .c-htxt{order:1;flex:0 0 46%;display:flex;flex-direction:column;justify-content:center;margin:0;padding:56px 24px 56px 0}
   .c-stage{order:2;flex:1;height:auto;min-height:620px}
-  .c-arch{left:40%;width:460px;height:min(640px,76vh);margin-left:-230px;border-radius:230px 230px 0 0;bottom:56px}
-  .c-stage img{left:40%;height:min(670px,80vh);bottom:52px}
+  .c-arch{width:min(460px,100%);height:min(640px,76vh,calc(100% - 80px));border-radius:230px 230px 0 0;bottom:56px}
+  .c-stage img{height:min(670px,80vh,calc(100% - 76px));bottom:52px}
   .cx .c-hero h1{font-size:clamp(68px,6.2vw,96px);margin-top:18px}
   .cx .c-hero h1 .c-script{font-size:clamp(74px,6.7vw,104px)}
   .cx .c-hero .c-sub{font-size:19px;margin-top:22px}
-  .c-ctas{flex-direction:row;align-items:center;gap:28px;margin-top:34px}
+  .c-ctas{flex-direction:row;flex-wrap:wrap;align-items:center;gap:28px;margin-top:34px}
   .c-ctas .c-btn{width:auto}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -141,8 +145,8 @@ html.c-lock{overflow:hidden}
   .c-hero .c-eyebrow,.c-hero h1,.c-hero .c-sub,.c-hero .c-ctas{animation:c-fup .7s var(--ease) both}
   .c-hero h1{animation-delay:.18s}.c-hero .c-sub{animation-delay:.3s}.c-hero .c-ctas{animation-delay:.4s}
 }
-@keyframes c-archin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes c-settle{from{transform:translateX(-50%) translateY(26px) scale(.98)}to{transform:translateX(-50%)}}
+@keyframes c-archin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes c-settle{from{transform:translateX(-50%) translateY(6px) scale(.98)}to{transform:translateX(-50%)}}
 @keyframes c-fup{from{transform:translateY(14px)}to{transform:none}}
 
 /* lookbook */
@@ -289,7 +293,13 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-field{margin-top:22px}
 .cx .c-field label,.cx .c-field .c-lbl{display:block;font-weight:500;font-size:15px;margin-bottom:8px}
 .cx .c-field .c-hint{font-size:14px;color:var(--brown);margin-top:6px}
-.cx .c-fi{width:100%;min-height:52px;border-radius:var(--r);border:1px solid rgba(14,23,17,.35);background:var(--white);padding:12px 14px;font:inherit;font-size:16px;color:var(--forest)}
+.cx .c-fi{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%;min-height:52px;border-radius:var(--r);border:1px solid rgba(14,23,17,.35);background:var(--white);padding:12px 14px;font:inherit;font-size:16px;line-height:1.5;color:var(--forest)}
+/* Native iOS date controls must not impose their intrinsic width on the form or exceed other fields.
+   Keep the native date type and picker; do not substitute a text field or mask the overflow. */
+.cx :is(input,select).c-fi{block-size:calc(1.5em + 28px);min-block-size:52px}
+.cx input.c-fi[type=date]{-webkit-appearance:none;appearance:none;text-align:start}
+.cx input.c-fi[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.5em;text-align:start}
+.cx input.c-fi[type=date]::-webkit-datetime-edit{padding:0}
 .cx textarea.c-fi{min-height:120px;resize:vertical}
 .cx .c-fi[aria-invalid=true]{border-color:#8E1B2B;box-shadow:0 0 0 1px #8E1B2B}
 .cx .c-err{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:14px;color:#8E1B2B;font-weight:500;animation:c-fade .18s var(--ease) both}
@@ -300,9 +310,9 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx .c-chk{display:flex;align-items:flex-start;gap:12px;min-height:44px;font-size:15px;margin-top:14px;cursor:pointer;font-weight:400}
 .cx label.c-chk{display:flex;min-height:44px}
 .c-chk input{width:22px;height:22px;margin-top:2px;accent-color:#3F5B3E;flex:none}
-.c-actions{position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom));display:flex;gap:10px;padding:14px 0;margin-top:24px;background:linear-gradient(180deg,rgba(255,249,240,0),var(--cream) 22%);z-index:5}
+.c-actions{position:static;display:flex;gap:10px;padding:14px 0;margin-top:24px;background:none}
 .c-actions .c-btn{flex:1}
-@media (min-width:1024px){.c-actions{bottom:0;background:var(--cream);padding:18px 0;margin-top:28px;border-top:1px solid var(--line-l)}.c-actions .c-btn{flex:0 0 auto;min-width:220px;font-size:16px;padding:0 40px}}
+@media (min-width:1024px){.c-actions{padding:18px 0;margin-top:28px;border-top:1px solid var(--line-l)}.c-actions .c-btn{flex:0 0 auto;min-width:220px;font-size:16px;padding:0 40px}}
 .c-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
 .c-ph{position:relative;aspect-ratio:1;border-radius:var(--r);overflow:hidden}
 .cx .c-ph.c-add{border:1px dashed rgba(14,23,17,.5);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:13px;font-weight:500;cursor:pointer;background:rgba(255,255,255,.5);margin:0}
@@ -325,8 +335,9 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 @media (min-width:1024px){.c-mobsum{display:none}}
 .c-deskonly{display:none}
 @media (min-width:1024px){.c-deskonly{display:block}}
-.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-bottom:calc(var(--tab) + 108px + env(safe-area-inset-bottom))}
-@media (min-width:1024px){.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-bottom:120px}}
+/* Header/tab clearance is applied once; duplicating it on fields hides controls in landscape. */
+.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-block:8px}
+html.c-kb{scroll-padding-bottom:12px}
 .c-more-details{margin-top:22px;border-top:1px solid var(--line-l)}
 .cx .c-more-details summary{display:flex;align-items:center;min-height:52px;font-weight:500;cursor:pointer}
 .cx .c-sec{border:0;padding:0;margin:22px 0 0;min-width:0}
@@ -375,7 +386,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 
 .c-foot-logo{width:160px;height:160px;border-radius:50%;margin-bottom:6px}
 @media (min-width:1024px){.c-svwrap:not([hidden]){display:flex;flex-direction:column}.c-svwrap .c-selbar{order:-1;margin:24px 0 0;padding-bottom:20px;border-bottom:1px solid var(--line-l)}.c-svwrap .c-look{margin-top:32px!important}.c-svwrap .c-piece{grid-column:span 3}}
-@media (max-width:1023px){.c-kb .c-tabbar{display:none}.c-kb .c-actions{bottom:0}.c-kb .c-wiz-in{padding-bottom:140px}.c-kb .c-toast{bottom:16px}}
+@media (max-width:1023px){.c-kb .c-tabbar{display:none}.c-kb .c-wiz-in{padding-bottom:40px}.c-kb .c-toast{bottom:16px}}
 .cx .c-hint-s{margin-top:14px;font-size:13px;line-height:1.5;color:var(--brown)}
 /* The legacy pages speak the same typefaces and the same ink-and-gold actions as the new ones */
 :root{--font-display:'Cormorant Garamond',Georgia,serif;--font-body:'Jost',system-ui,sans-serif;--cta-bg:#0E1711;--cta-hover:#16241A;--cta-ink:#FFF9F0}
@@ -386,7 +397,8 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx #photo-add[aria-disabled=true],.cx .c-rm:disabled{cursor:not-allowed}
 
 /* Native disabled fieldset prevents incomplete/script-blocked forms collecting personal details. */
-#wiz-controls{border:0;margin:0;padding:0;min-inline-size:0}
+#wiz-form,#wiz-controls,.c-wiz .c-field{min-inline-size:0;max-inline-size:100%}
+#wiz-controls{border:0;margin:0;padding:0}
 /* Both intro states share one grid cell. Keep their intrinsic height during the
    handoff so enabling the form does not move its fields. Only the active state
    is visible, focusable or exposed to assistive technology. */

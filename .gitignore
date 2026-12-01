@@ -75,3 +75,6 @@ browser-check-out/
 # Persistent Access browser profile and encrypted backup artifacts
 cakeopedia-smoke-profile/
 *.ckbak
+
+# Local critical layout audit screenshots and measurements
+ui-layout-evidence/

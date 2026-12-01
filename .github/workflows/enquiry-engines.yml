@@ -11,7 +11,7 @@ concurrency:
 jobs:
   enquiry-engines:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -31,6 +31,15 @@ jobs:
           done
           exit 1
       - run: npm run check:enquiry-engines
+      - name: Critical mobile and desktop UI layout audit (three engines)
+        run: node scripts/ui-layout-audit.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ui-layout-evidence-${{ github.sha }}
+          path: ui-layout-evidence/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Local server log on failure
         if: failure()
         run: tail -n 60 web.log

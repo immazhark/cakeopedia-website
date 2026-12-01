@@ -26,7 +26,7 @@ const siteLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `$
 const here = current ?? Astro.url.pathname;
 const active = (p: string) => here === p || (p === '/collections/' && here.startsWith('/creations/'));
 const nav = [['/collections/', 'Collections'], ['/menu/', 'Menu and Pricing'], ['/how-it-works/', 'How to place an order'], ['/saved/', 'Saved']] as const;
-const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Enquiry', 'design'], ['/saved/', 'Saved', 'heart']] as const;
+const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Enquiry', 'enquiry'], ['/saved/', 'Saved', 'heart']] as const;
 const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
 ---
 <!doctype html>
@@ -92,8 +92,8 @@ const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], 
       </div>
     </footer>
     {!isPrivate && <nav class="cx c-tabbar" aria-label="Primary mobile">
-      {tabs.map(([href, label, icon]) => <a href={href} class:list={[icon === 'design' && 'c-design']} aria-current={active(href) ? 'page' : undefined}>
-        {icon === 'design' ? <span class="c-ring"><Icon name={icon} /></span> : <Icon name={icon} />}<span>{label}</span>{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}
+      {tabs.map(([href, label, icon]) => <a href={href} class:list={[icon === 'enquiry' && 'c-design']} aria-current={active(href) ? 'page' : undefined}>
+        <span class="c-tab-icon"><Icon name={icon} size={24} /></span><span class="c-tab-label">{label}</span>{href === '/saved/' && <span class="c-badge" data-saved-badge hidden>0</span>}
       </a>)}
     </nav>}
     {!isPrivate && <dialog id="menu" class="cx c-menu" aria-label="Menu">
