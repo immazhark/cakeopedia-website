@@ -67,6 +67,15 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
                 }
                 if(links.length!==4||slots.length!==4||Math.max(...slots)-Math.min(...slots)>1||Math.max(...labels)-Math.min(...labels)>1)issues.push('tab icon or label baselines differ');
               }
+              // A collection descendant retains the section highlight; exact routes use page semantics.
+              const pathname=location.pathname;
+              if(/^\/(?:collections|creations)\//.test(pathname)){
+                for(const selector of ['.c-dnav','.c-tabbar']){
+                  const nav=document.querySelector(selector), active=nav?.querySelectorAll('a[aria-current]');
+                  const link=nav?.querySelector('a[href="/collections/"]');
+                  if(!link||active?.length!==1||link.getAttribute('aria-current')!==(pathname==='/collections/'?'page':'location'))issues.push('collection navigation loses section context '+selector);
+                }
+              }
               const stage=document.querySelector('.c-stage'), cake=stage?.querySelector('img');
               let hero=null;
               if(stage&&cake){
