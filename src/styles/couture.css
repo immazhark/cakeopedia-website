@@ -232,6 +232,10 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-info{position:relative;background:var(--cream);color:var(--forest);border-radius:var(--sheet-r) var(--sheet-r) 0 0;margin-top:-28px;padding:12px var(--m) calc(20px + env(safe-area-inset-bottom))}
 .c-grab{width:44px;height:4px;border-radius:2px;background:#D8C8B2;margin:0 auto 14px}
 .cx .c-info p.c-d{margin-top:6px;color:var(--brown);font-size:16px}
+/* Keep save feedback inside the native dialog and in flow, never over the photograph or action. */
+.cx .c-save-feedback{font-size:14px;line-height:1.45;overflow-wrap:anywhere;color:var(--forest)}
+.cx .c-save-feedback:not(:empty){margin-top:10px;padding:8px 12px;border-inline-start:2px solid var(--sage);background:var(--beige);border-radius:0 6px 6px 0}
+.cx .c-save-feedback[data-persisted=false]:not(:empty){border-inline-start-color:var(--brown);color:var(--brown)}
 .c-drow{display:flex;gap:10px;margin-top:16px}
 .c-drow .c-btn{flex:1}
 .c-det{max-height:0;overflow:hidden;transition:max-height .32s var(--ease)}
