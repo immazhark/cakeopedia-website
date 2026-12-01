@@ -1,6 +1,7 @@
 ---
 // The three inspiration categories as an editorial row: one genuine photograph each, linking to its gallery.
 import Picture from './Picture.astro';
+import Icon from './Icon.astro';
 import { categories, categoryBlurb, bySlug, type Category } from '../data/creations';
 interface Props { level?: 2 | 3; eager?: boolean }
 const { level = 3, eager = false } = Astro.props;
@@ -11,7 +12,7 @@ const keys = Object.keys(categories) as Category[];
   {keys.map((k, i) => { const p = bySlug(categoryBlurb[k].cover); return (
     <li class={`c-cat c-cat--${i + 1}`}>
       <a href={`/collections/${k}/`}>
-        <span class="c-catpic"><Picture slug={p.slug} alt={p.alt} sizes="(min-width: 1024px) 30vw, 92vw" focus={p.focus} eager={eager && i === 0} /></span>
+        <span class="c-catpic"><Picture slug={p.slug} alt={p.alt} sizes="(min-width: 1024px) 30vw, 92vw" focus={p.focus} eager={eager && i === 0} /><span class="c-catfallback" hidden><Icon name="img" size={28} /><span>Photo temporarily unavailable</span></span></span>
         <span class="c-catcap"><H class="c-hname">{categories[k]}</H><span class="c-catline">{categoryBlurb[k].line}</span><span class="c-catgo">View the collection <span aria-hidden="true">→</span></span></span>
       </a>
     </li>); })}
@@ -19,7 +20,10 @@ const keys = Object.keys(categories) as Category[];
 <style is:global>
   .c-cats{list-style:none;margin:0;padding:0;display:grid;gap:36px}
   .c-cat a{display:block;color:inherit;text-decoration:none}
-  .c-catpic{display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r);background:var(--beige)}
+  .c-catpic{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r);background:var(--beige)}
+  .c-catpic[data-photo-state=unavailable] img{visibility:hidden}
+  .c-catfallback:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;color:var(--brown);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  .c-catfallback svg{flex:none}
   .c-catpic img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
   .c-catcap{display:grid;gap:6px;padding-top:14px}
   .c-catline{color:var(--brown);font-size:15px;line-height:1.5}
@@ -29,3 +33,19 @@ const keys = Object.keys(categories) as Category[];
   @media (min-width:1024px){.c-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}.c-cat--2{margin-top:72px}.c-cat--3{margin-top:36px}}
   @media (prefers-reduced-motion:reduce){.c-catpic img{transition:none}}
 </style>
+
+<script>
+  // Keep the real image source intact. The strict media audit still sees every missing request.
+  // Handle both cached failures before hydration and later lazy image load/error events.
+  for (const cover of document.querySelectorAll<HTMLElement>('.c-catpic')) {
+    const img = cover.querySelector('img'), fallback = cover.querySelector<HTMLElement>('.c-catfallback');
+    if (!img || !fallback) continue;
+    const settle = (ready: boolean) => {
+      cover.dataset.photoState = ready ? 'ready' : 'unavailable';
+      fallback.hidden = ready;
+    };
+    img.addEventListener('load', () => settle(img.naturalWidth > 0));
+    img.addEventListener('error', () => settle(false));
+    if (img.complete && img.currentSrc) settle(img.naturalWidth > 0);
+  }
+</script>
