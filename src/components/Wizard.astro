@@ -36,7 +36,11 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
         <div class="c-field"><span class="c-lbl" id="kind-l">Best way to reach you</span><div class="c-chips" role="group" aria-labelledby="kind-l">
           <button class="c-chip" type="button" data-kind="email" aria-pressed="true">Email</button><button class="c-chip" type="button" data-kind="phone" aria-pressed="false">Phone or text</button><button class="c-chip" type="button" data-kind="instagram" aria-pressed="false">Instagram</button></div></div>
         <div class="c-field"><label for="f-contact" id="contact-l">Email address</label><input class="c-fi" id="f-contact" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="contact-h" /><p class="c-hint" id="contact-h">We only use this to reply to your enquiry.</p><div data-err="contact"></div></div>
-        <label class="c-chk"><input type="checkbox" id="f-ack" /><span>I understand this is an enquiry, not a booking, and I agree that Cakeopedia may use these details to reply to me. <a href="/privacy/" style="text-decoration:underline">Privacy</a></span></label><div data-err="ack"></div>
+        <div class="c-consent">
+          <label class="c-chk" for="f-ack"><input type="checkbox" id="f-ack" required aria-describedby="ack-privacy" /><span id="ack-copy">I understand this is an enquiry, not a booking, and I agree that Cakeopedia may use these details to reply to me.</span></label>
+          <a class="c-consent-link" id="ack-privacy" href="/privacy/">Privacy policy</a>
+          <div data-err="ack"></div>
+        </div>
         <div class="c-bot" id="bot4"><div id="bot-w" role="group" aria-label="Security check"></div><div data-err="bot" role="alert"></div><button class="c-chip" type="button" id="bot-retry" hidden>Try the security check again</button></div>
         <div class="c-actions"><button class="c-btn c-gold" type="submit" id="btn-next">Send enquiry</button></div>
         </fieldset>
