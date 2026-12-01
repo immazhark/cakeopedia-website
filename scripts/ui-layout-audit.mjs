@@ -54,7 +54,18 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               if(tab&&visible(tab)){
                 const tr=rect(tab);
                 if(Math.abs(tr.left)>1||Math.abs(tr.right-vw)>1)issues.push('bottom navigation does not span viewport');
-                for(const e of tab.querySelectorAll('a')){bounded(e);const r=rect(e);if(r.width<44||r.height<44)issues.push('undersized mobile navigation target')}
+                const links=[...tab.querySelectorAll('a')];
+                const expected=['home','grid','enquiry','heart'];
+                const slots=[],labels=[];
+                for(const [i,e] of links.entries()){
+                  bounded(e);const r=rect(e);if(r.width<44||r.height<44)issues.push('undersized mobile navigation target');
+                  const slot=e.querySelector('.c-tab-icon'),glyph=slot?.querySelector('svg'),label=e.querySelector('.c-tab-label');
+                  if(!slot||!glyph||!label||glyph.dataset.icon!==expected[i]){issues.push('incorrect tab icon '+i);continue}
+                  const sr=rect(slot),gr=rect(glyph),lr=rect(label);slots.push(sr.top);labels.push(lr.top);
+                  if(Math.abs(sr.width-34)>1||Math.abs(sr.height-34)>1||Math.abs(gr.width-24)>1||Math.abs(gr.height-24)>1||Math.abs((gr.left+gr.right-r.left-r.right)/2)>1)issues.push('inconsistent tab icon geometry '+i);
+                  if(lr.top<sr.bottom-1)issues.push('tab label overlaps icon '+i);
+                }
+                if(links.length!==4||slots.length!==4||Math.max(...slots)-Math.min(...slots)>1||Math.max(...labels)-Math.min(...labels)>1)issues.push('tab icon or label baselines differ');
               }
               const stage=document.querySelector('.c-stage'), cake=stage?.querySelector('img');
               let hero=null;
