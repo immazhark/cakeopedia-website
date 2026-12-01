@@ -618,3 +618,9 @@ PRs #12–#18 merged; #17 studio transfer regressions and #18 catalogue refresh 
 - Erasure via the owner "Erase customer data" control (typed reference): remote D1 read before = 2 upload rows, after = 0; enquiries count unchanged at 8 (row retained and anonymised by design). Private R2 object deletion was not independently listed.
 - Staging restored closed after the test: version 3f90de9c-0fb7-432c-afc5-4dbd1f53bdfe, LIVE_ENABLED "0", NOTIFICATIONS_ENABLED "0", no form in the build. No mail sent. Production untouched.
 - Remaining: iPhone and screen-reader acceptance (device), mail test (separate opt-in), remote backup/restore drill (separate approval), and all production gates.
+
+
+## 2026-12-01 — Mobile menu sheet open jerk (iPhone review feedback)
+- Owner-side iPhone review: the menu sheet appeared with a jerk on open, closing was smooth. Cause (measured in Edge at iPhone 14 size, per-frame sheet top and dialog scrollTop): `showModal()` focuses the first control inside the off-screen sheet and scrolls the dialog by 368px, so the sheet popped partway up before the slide and the transition then clamped the scroll. Fix: `d.scrollTop = 0` straight after `showModal()` in `openModal` (shared by the menu and the gallery dialogs) and `focus({ preventScroll: true })` for the menu close button.
+- Evidence: before, sheet top 296 px at the first frame with dialog scrollTop 368; after, 664 px (off-screen) easing to the resting position with scrollTop 0 on every frame. `npm test` 374/374 pass, `astro check` 0 errors. Local Chromium/Edge only; not yet seen on a real iPhone and not deployed to staging.
+- Open design feedback, no change made: hero arch outline crosses the top flowers (by design, DESIGN.md); the pink carnation is clipped by the top edge of `public/atelier/img/cut-blush.webp` (opaque on row 0), so it needs a fresh cutout from the original photo with headroom.
