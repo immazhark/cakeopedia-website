@@ -71,3 +71,7 @@ browser-check-out/
 /public/atelier/img/cut-blush-448.webp
 /review-evidence/
 /performance-evidence/
+
+# Persistent Access browser profile and encrypted backup artifacts
+cakeopedia-smoke-profile/
+*.ckbak
