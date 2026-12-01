@@ -1,7 +1,8 @@
 import { inspectImage, LIMITS, RejectedImage } from './image.ts';
 
 // Private inspiration uploads. Objects live in a private bucket under unguessable keys; there is no public
-// read path. Owner reads need authenticated access (not built yet) and must go through a signed, expiring route.
+// read path. Attached, non-deleted images are streamed by GET /admin/api/uploads/:id in inbox.ts,
+// after Access JWT/operator authorisation on every request; responses are private and no-store.
 export interface Bucket {
   put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
   delete(key: string): Promise<void>;
