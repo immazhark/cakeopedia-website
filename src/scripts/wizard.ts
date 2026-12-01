@@ -17,7 +17,9 @@ let submissionId = sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissio
 const s: FormState = blankState();
 const photos: { id: string; url: string }[] = [];
 let busy = false, botToken = '', widget: string | undefined, botLoading: Promise<void> | undefined;
-let uploadSession = false, pendingBlob: Blob | null = null, photoBusy = false;
+let uploadSession = false, pendingBlob: Blob | null = null;
+type PhotoActivity = 'Adding photo…' | 'Removing photo…';
+let photoActivity: PhotoActivity | null = null;
 const q = <T extends HTMLElement>(sel: string, scope: ParentNode = form) => scope.querySelector<T>(sel)!;
 
 // ---------- small DOM helpers (textContent only) ----------
@@ -86,30 +88,34 @@ form.addEventListener('focusin', ensureBot, { once: true });
 
 // ---------- photos (re-encoded in the browser, which strips metadata and fits the size limit; uploaded privately; removable) ----------
 const picMsg = (m: string) => setError('photos', m || undefined);
-const photoPending = () => photoBusy || pendingBlob !== null;
+const photoBusy = () => photoActivity !== null;
+const photoPending = () => photoBusy() || pendingBlob !== null;
 function syncPhotoControls() {
   const locked = busy || photoPending();
   const input = $<HTMLInputElement>('f-ph');
   input.disabled = locked || photos.length >= 3;
   $('photo-add').setAttribute('aria-disabled', String(input.disabled));
-  $('photo-cancel').hidden = !pendingBlob || photoBusy || busy;
+  $('photo-cancel').hidden = !pendingBlob || photoBusy() || busy;
   $('photos').querySelectorAll<HTMLButtonElement>('[data-rm]').forEach(b => { b.disabled = locked; });
-  if (photoBusy) $('photos').setAttribute('aria-busy', 'true');
+  if (photoBusy()) $('photos').setAttribute('aria-busy', 'true');
   else $('photos').removeAttribute('aria-busy');
+  const count = $('ph-count');
+  const message = `${photos.length} of 3 added${photoActivity ? ` · ${photoActivity}` : ''}`;
+  if (count.textContent !== message) count.textContent = message;
 }
-async function withPhotoWork(task: () => Promise<void>) {
-  if (busy || photoBusy) return;
-  photoBusy = true; syncPhotoControls();
+async function withPhotoWork(activity: PhotoActivity, task: () => Promise<void>) {
+  if (busy || photoBusy()) return;
+  photoActivity = activity; syncPhotoControls();
   try { await task(); }
-  finally { photoBusy = false; syncPhotoControls(); resumePendingPhoto(); }
+  finally { photoActivity = null; syncPhotoControls(); resumePendingPhoto(); }
 }
 function resumePendingPhoto() {
-  if (!pendingBlob || !botToken || busy || photoBusy) return;
+  if (!pendingBlob || !botToken || busy || photoBusy()) return;
   const blob = pendingBlob; pendingBlob = null;
-  void withPhotoWork(() => upload(blob));
+  void withPhotoWork('Adding photo…', () => upload(blob));
 }
 $('photo-cancel').addEventListener('click', () => {
-  if (photoBusy || busy) return;
+  if (photoBusy() || busy) return;
   pendingBlob = null; picMsg(''); syncPhotoControls(); status.textContent = 'Photo cancelled. You can send without it.'; $('f-ph').focus();
 });
 const downscale = async (file: File): Promise<Blob> => {
@@ -126,7 +132,7 @@ function renderPhotos(focusAfter?: 'add') {
     const tile = h('div', 'c-ph'), img = h('img'), rm = h('button', 'c-rm'); img.src = p.url; img.alt = `Inspiration photo ${i + 1}`; img.width = 200; img.height = 200;
     rm.type = 'button'; rm.dataset.rm = p.id; rm.setAttribute('aria-label', `Remove photo ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
   });
-  add.hidden = photos.length >= 3; $('ph-count').textContent = `${photos.length} of 3 added`; s.photos = photos.length; syncPhotoControls();
+  add.hidden = photos.length >= 3; s.photos = photos.length; syncPhotoControls();
   if (focusAfter === 'add') (add.hidden ? q<HTMLElement>('[data-rm]') : $('f-ph')).focus();
 }
 async function upload(blob: Blob) {
@@ -148,7 +154,7 @@ $<HTMLInputElement>('f-ph').addEventListener('change', async (e) => {
   const input = e.currentTarget as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return; picMsg('');
   if (busy || photoPending()) return;
   if (photos.length >= 3) return picMsg('You can add up to three photos.');
-  await withPhotoWork(async () => {
+  await withPhotoWork('Adding photo…', async () => {
     let blob: Blob; try { blob = await downscale(file); } catch { return picMsg('This photo format is not supported. Please choose a JPEG, PNG or WebP image (on iPhone, pick the photo from your library).'); }
     await upload(blob);
   });
@@ -157,7 +163,7 @@ $('photos').addEventListener('click', async (e) => {
   const btn = (e.target as Element).closest<HTMLButtonElement>('[data-rm]'); if (!btn) return;
   const p = photos.find((x) => x.id === btn.dataset.rm); if (!p || busy || photoPending()) return;
   let removed = false;
-  await withPhotoWork(async () => {
+  await withPhotoWork('Removing photo…', async () => {
     try { const r = await fetch(`/api/uploads/${p.id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }); if (!r.ok) throw new Error(); URL.revokeObjectURL(p.url); photos.splice(photos.indexOf(p), 1); removed = true; picMsg(''); }
     catch { picMsg('We could not remove that photo. Please try again.'); }
   });
@@ -168,7 +174,7 @@ $('photos').addEventListener('click', async (e) => {
 function failBox(title: string, text: string) { const box = $('sent-fail'); box.replaceChildren(); const d = h('div', 'c-errbox'), b = h('b', '', title); d.append(b, document.createTextNode(` ${text}`)); box.append(d); box.focus(); box.scrollIntoView({ block: 'center' }); }
 async function send() {
   if (busy) return;
-  if (photoPending()) { const msg = pendingBlob && !photoBusy ? 'Complete the security check or cancel the pending photo before sending.' : 'Please wait for your photo to finish processing before sending.'; picMsg(msg); status.textContent = msg; return; }
+  if (photoPending()) { const msg = pendingBlob && !photoBusy() ? 'Complete the security check or cancel the pending photo before sending.' : 'Please wait for your photo to finish processing before sending.'; picMsg(msg); status.textContent = msg; return; }
   $('sent-fail').replaceChildren(); readForm();
   const errors = validate(s, flavours);
   if (Object.keys(errors).length) { showErrors(errors); status.textContent = 'Please check the highlighted details.'; return; }

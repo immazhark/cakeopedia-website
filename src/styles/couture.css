@@ -408,6 +408,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .cx .c-field:has(#f-ph:focus-visible) #photo-add{outline:2px solid var(--forest);outline-offset:3px}
 .cx #photo-add[hidden],.cx #photo-cancel[hidden]{display:none}
 .cx #photo-add[aria-disabled=true],.cx .c-rm:disabled{cursor:not-allowed}
+.c-photos[aria-busy=true] .c-add{opacity:.65}
 
 /* Native disabled fieldset prevents incomplete/script-blocked forms collecting personal details. */
 #wiz-form,#wiz-controls,.c-wiz .c-field{min-inline-size:0;max-inline-size:100%}
