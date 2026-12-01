@@ -14,9 +14,9 @@
   --m:20px;--tab:72px;--hdr:60px;--r:12px;--sheet-r:28px;--ease:cubic-bezier(.2,.7,.2,1);--sec:56px;
 }
 @media (min-width:1024px){:root{--m:clamp(48px,5.6vw,80px);--hdr:76px;--sec:104px}}
-html{scroll-padding-bottom:calc(var(--tab) + 120px);scroll-padding-top:calc(var(--hdr) + 12px)}
+html{scroll-padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 12px);scroll-padding-top:calc(var(--hdr) + 12px)}
 html.c-lock{overflow:hidden}
-@media (min-width:1024px){html{scroll-padding-bottom:120px}}
+@media (min-width:1024px){html{scroll-padding-bottom:12px}}
 
 .cx{font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:400;color:var(--cream);-webkit-font-smoothing:antialiased}
 .cx *,.cx *::before,.cx *::after{box-sizing:border-box}
@@ -80,8 +80,11 @@ html.c-lock{overflow:hidden}
 .c-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;color:rgba(255,249,240,.72);min-height:var(--tab)}
 .c-tabbar a[aria-current=page]{color:var(--champ)}
 .c-tabbar a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--champ)}
-.c-ring{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);display:flex;align-items:center;justify-content:center;margin:-11px 0}
-.c-tabbar .c-design{gap:4px}
+.c-tab-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid transparent;border-radius:50%}
+.c-tab-icon svg{display:block;width:24px;height:24px}
+.c-tabbar .c-design .c-tab-icon{border-color:var(--line-d)}
+.c-tabbar .c-design[aria-current=page] .c-tab-icon{border-color:var(--champ)}
+.c-tab-label{line-height:1.2}
 .c-tabbar .c-badge{position:absolute;top:10px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:10px}
 @media (min-width:1024px){.c-tabbar{display:none}}
 .c-main-pad{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
@@ -332,8 +335,9 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 @media (min-width:1024px){.c-mobsum{display:none}}
 .c-deskonly{display:none}
 @media (min-width:1024px){.c-deskonly{display:block}}
-.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-bottom:calc(var(--tab) + 108px + env(safe-area-inset-bottom))}
-@media (min-width:1024px){.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-bottom:120px}}
+/* Header/tab clearance is applied once; duplicating it on fields hides controls in landscape. */
+.c-wiz :is(button,input,textarea,label,output,select,summary){scroll-margin-block:8px}
+html.c-kb{scroll-padding-bottom:12px}
 .c-more-details{margin-top:22px;border-top:1px solid var(--line-l)}
 .cx .c-more-details summary{display:flex;align-items:center;min-height:52px;font-weight:500;cursor:pointer}
 .cx .c-sec{border:0;padding:0;margin:22px 0 0;min-width:0}
