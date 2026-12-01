@@ -114,8 +114,23 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               });
               if(filled.type!=='date'||filled.value!=='2099-12-17'||Math.abs(filled.leftDelta)>1||Math.abs(filled.rightDelta)>1||Math.abs(filled.heightDelta)>2||filled.overflow>1)problems.push('filled native date alignment '+JSON.stringify(filled));
               report.filled=filled;
+              // Focus transitions must not shrink the form and move controls as the keyboard/nav changes.
+              const padding=()=>page.locator('#wiz').evaluate(e=>getComputedStyle(e).paddingBottom);
+              await page.locator('#f-ack').focus();
+              await page.waitForFunction(()=>!document.documentElement.classList.contains('c-kb'));
+              const restingPadding=await padding();
+              await page.locator('#f-contact').focus();
+              if(await padding()!==restingPadding)problems.push('form padding changes when text input gains focus');
+              await page.locator('#f-ack').focus();
+              await page.waitForFunction(()=>!document.documentElement.classList.contains('c-kb'));
+              const consent=await page.locator('#f-ack').evaluate(e=>{
+                const label=e.labels[0],link=document.getElementById('ack-privacy');
+                return{labelHeight:label.getBoundingClientRect().height,explicitLabel:label.htmlFor==='f-ack',separateLink:!!link&&!label.contains(link),linkHeight:link?.getBoundingClientRect().height??0};
+              });
+              report.consent=consent;
+              if(consent.labelHeight<44||!consent.explicitLabel||!consent.separateLink||consent.linkHeight<44)problems.push('consent touch targets or privacy link not independent');
               // Exercise scrolling to each field/submit without invoking a live submission.
-              for(const id of ['f-date','f-servings','f-flavour','f-theme','f-notes','f-name','f-contact','btn-next']){
+              for(const id of ['f-date','f-servings','f-flavour','f-theme','f-notes','f-name','f-contact','f-ack','ack-privacy','btn-next']){
                 const hit=await page.locator('#'+id).evaluate(e=>{e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return !!hit&&(hit===e||e.contains(hit))});
                 if(!hit)problems.push('control obscured after scrolling #'+id);
               }
