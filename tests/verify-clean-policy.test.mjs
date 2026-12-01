@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { win32, posix } from 'node:path';
-import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification } from '../scripts/verify-clean-policy.mjs';
+import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification, closedStagingChecks } from '../scripts/verify-clean-policy.mjs';
 test('disposable mirror excludes private configs, raw assets, session profiles and backup files', () => {
   const args = mirrorArgs('source','destination');
   assert.deepEqual(args.slice(0,4),['source','destination','/MIR','/XJ']);
@@ -34,4 +34,22 @@ test('staging candidate build requires the complete verification command', () =>
   for (const args of [['echo','ok'],['npm','run','check'],['npm','run','verify','&&','echo','ok']]) assert.throws(()=>assertStagingVerification('1',args),/full verification/i);
   for (const args of [[],['npm','run','verify']]) assert.doesNotThrow(()=>assertStagingVerification('1',args));
   assert.doesNotThrow(()=>assertStagingVerification(undefined,['npm','run','check']));
+});
+
+
+test('staging candidate checks the actual closed build and strict media in order', () => {
+  const steps = [];
+  closedStagingChecks((command,env) => steps.push({command,env}), {
+    PATH:'fixture', PUBLIC_SITE_ENV:'production', PUBLIC_ENQUIRY_FORM:'on', DIST:'other-output',
+    SKIP_IMAGE_CHECK:'1', REVIEW_ALLOW_MISSING_LEGACY:'1', CATALOGUE_URL:'https://example.invalid'
+  });
+  assert.deepEqual(steps.map(x=>x.command),['npx astro build --mode staging','node --test tests/build.test.mjs','npm run check:media']);
+  for (const step of steps) assert.deepEqual(step.env,{PATH:'fixture',DIST:'dist',PUBLIC_SITE_ENV:'staging',PUBLIC_ENQUIRY_FORM:'off'});
+});
+test('failure at any final staging check prevents completion', () => {
+  for(const failure of [0,1,2]) {
+    const calls=[];
+    assert.throws(()=>closedStagingChecks((cmd)=>{calls.push(cmd); if(calls.length===failure+1) throw Error('synthetic gate failure');},{}),/synthetic gate failure/);
+    assert.equal(calls.length,failure+1);
+  }
 });
