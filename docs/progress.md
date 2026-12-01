@@ -15,6 +15,9 @@ actual Git HEAD rather than treating its text as an immutable live deployment re
 | CMS/auth/provider resources | Not verified or provisioned by this change | Terms/quotas/phone and security trial required. |
 | Domain/public launch | Not established by repo evidence | Separate authorisation and release gates. |
 
+## Update 1 December 2026
+Strict media (244/244), strict clean staging build and 128-check complete-media browser pass recorded on the Windows checkout; see handoff. Staging deploy, physical device and screen reader remain open.
+
 ## Next scoped work
 
 F04 and the local E01 proof are implemented; see [local development](local-development.md).
