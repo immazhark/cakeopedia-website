@@ -1,5 +1,7 @@
 # Local application foundation
 
+**Current-state note (1 December 2026):** the foundation descriptions and counts below record the original 24 November milestone. The current site, live composition and verification commands are in `package.json`, `worker/live.ts` and the current handoff; the original “shell only” and “not wired” statements are historical. Activation and deployment remain independently gated.
+
 Use Node 24.22.3 (recorded in `.node-version`). Exact direct versions and the npm lockfile
 are committed. Astro 7.4.13 requires Node >=22.23.4; the selected Node 24 release satisfies
 that. TypeScript 6.0.3 meets @astrojs/check 0.9.12's declared ^5 || ^6 peer range;
@@ -72,3 +74,6 @@ The sender remains injected and offline; no public intake or scheduler is wired.
 The mirror now rejects identical or nested source/destination paths (including canonicalized directory aliases) before any cleanup or `/MIR` copy. `STAGING_BUILD=1` requires the default full verification command; a custom partial check cannot produce a staging candidate. A missing destination parent or redirected destination fails safely. This is a local build only; deployment approval and strict original-media checks still apply.
 
 The explicit closed staging build now overrides any stale enquiry flag with `PUBLIC_ENQUIRY_FORM=off` and performs the existing built-output tests followed by the strict media audit on its own `dist`. A failed check prevents a ready message. This is not permission to deploy; use the exact checked artifact under the existing approval gate.
+
+### Linux scratch verification
+The clean-mirror script requires Windows Robocopy. On Linux, use a clean isolated checkout with no private environment files for local verification; this does not produce the operator staging candidate. If the checkout and system temporary directory are on different filesystems, Astro's production-output test can fail with `EXDEV` when moving assets. Create an ignored temporary directory on the checkout filesystem (`mkdir -p .cache/tmp`) and set `TMPDIR="$PWD/.cache/tmp"` for `npm run verify`. Do not change the test or suppress that error. CI's `SKIP_IMAGE_CHECK=1` is only an explicit incomplete-media test mode; run the separate strict `npm run check:media` on the actual release output with no bypass. Original media, private provenance and matching staging configuration are still required for staging readiness.

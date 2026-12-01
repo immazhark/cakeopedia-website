@@ -78,3 +78,9 @@ This supersedes the 30 November table where its states differ. See [handoff](han
 | Release | Existing protected staging deployed 30 Nov; both Workers closed, no production domain attachment established | Updated matching staging deployment under applicable authorization, owner acceptance, separate publication and commercial gates |
 
 No further independent implementation task is identified at this checkpoint. Resume at the original-media operator environment, not another speculative audit. The current staging URL is https://cakeopedia-staging.mazharkhan-it.workers.dev/; it is not evidence of current Git revision.
+
+
+## 1 December 2026 — collection cover recovery and scope reconciliation
+- PR #72 integrated at `4854d4d` after six green exact-head checks, four Firefox/WebKit cover journeys and actual 390/1440px artifact review. Stable fallback presentation is verified; missing originals remain unresolved.
+- Current design/backlog/freeze/foundation descriptions reconciled with the canonical owner register; private owner image-read comment corrected after tracing server authentication. Local verification passed (373 unit tests, one skipped; 68 output/policy checks), dependency audit zero vulnerabilities. Reconciliation branch CI/integration must be recorded at completion.
+- Strict media gate remains failed: 222 missing of 244 references in this fresh checkout. Windows operator provenance/originals and private staging configuration are still needed for the strict staging candidate; current cloud revision/physical-device acceptance remains unverified. Existing publication/activation gates unchanged.

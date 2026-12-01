@@ -3,6 +3,10 @@
 Status: controlling for the visual layer. Design is CLOSED (six rounds, final freeze); no Round 7, no redesign. Implement faithfully; do not reinterpret.
 Existing business truth, security, privacy, accessibility, performance and release safeguards in AGENTS.md and docs/directives/ remain binding. This file does not authorise remote pushes, PRs, merges, deployments, production migrations, live submissions, paid services or provider changes: local and synthetic verification only.
 
+## Current-state clarification — 1 December 2026
+
+The dated implementation/evidence sections below preserve the 29 November freeze history. Later owner amendments in `docs/owner-confirmations.md` supersede their wizard, five-tab, Studio and pending-owner descriptions: one simple enquiry form; Home/Collections/Enquiry/Saved tabs; no Studio; three inspiration categories; descriptive portfolio titles approved and special names optional. `DESIGN.md` describes the current presentation. Do not restore superseded UI or resend the historical owner questions. Standing development integration authority is recorded separately in `docs/directives/PHASE3-WAR-FOOTING.md`; this design document itself grants no deployment or activation permission. Current acceptance evidence belongs in handoff/progress.
+
 ## Authority order
 1. This directive. 2. Existing owner-approved business, truth, security, privacy and release rules. 3. The frozen prototype, assets and screenshots (subject to the corrections below). 4. Frozen DESIGN-SYSTEM and MOTION specs. 5. Earlier directives where compatible. The frozen look supersedes Cake Kit and other earlier creative exploration (kept in history at the "preserve" commit only).
 

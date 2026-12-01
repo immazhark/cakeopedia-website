@@ -1,6 +1,24 @@
 # Prioritised backlog
 
-Updated 24 November 2026. P0 means prerequisite/release-critical; P1 core product; P2 completion; P3 conditional/postlaunch. Priority does not grant authority. F01 assessment scope approval and F02 documentation content are addressed by this foundation; F04 and the local E01 proof are implemented (see progress.md); other runtime tasks remain pending. F03 private reporting setup remains pending. Track future active work through scoped issues/PRs, not assumed technical locks.
+## Current execution status — 1 December 2026
+
+Use [owner-confirmations](owner-confirmations.md) for business decisions and [handoff](handoff.md)/[progress](progress.md) for revision-bound verification. The original scope table below is historical; its dependencies and gates do not mean the corresponding implementation is still missing.
+
+| Scope | Implementation evidence | Remaining acceptance |
+|---|---|---|
+| E01/E02/E04/E06, U02/U03 | Worker persistence/replay, Access auth, outbox, abuse controls and owner inbox exist with CI coverage; see `worker/`, `tests/` and handoff | Exact deployed runtime acceptance; public intake and notifications remain separately gated |
+| X01 | Private image upload/session/delete/cleanup and authenticated owner reads implemented (`worker/uploads.ts`, `worker/inbox.ts`, `worker/live.ts`, upload/owner tests) | Actual configured private-storage and cleanup proof before live intake; no public image route |
+| D02/D03/D04, U01 | Frozen Couture Atelier implemented with later owner amendments; PR #72 fixes collection cover failure presentation | Complete original-media checks, physical-device/screen-reader and owner acceptance; no new concept round |
+| C01/C03/Q01 | Public catalogue/menu, approved content and discovery/output checks implemented | Only canonical outstanding owner/legal facts and matching release output acceptance |
+| C02/E07 | Current implementation uses the owner catalogue/publish workflow (`worker/catalogue.ts`); the early Sanity trial is historical | Operator acceptance and rebuild recovery; do not provision another CMS from the original table |
+| E05/Q02/Q03/Q04/R01 | Backup/recovery tooling, automated device/lab checks and closed environment release safeguards exist | Authorised operational recovery proof, complete-media staging identity/acceptance and separate release permissions |
+| X02 | Conditional future commerce scope | No checkout or new commerce implementation authorised by this reconciliation |
+
+**Next:** PR #72 is integrated at `4854d4d`; verify approved original media in the operator environment, then accept the matching protected closed staging candidate under its deployment gate. Do not reopen confirmed owner questions or infer completion from this summary alone.
+
+## Original scope — 24 November 2026 (historical)
+
+P0 means prerequisite/release-critical; P1 core product; P2 completion; P3 conditional/postlaunch. Priority does not grant authority. Consult the current evidence above before acting on these original task cards.
 
 | Priority / ID | Task | Responsible | Dependencies | Acceptance | Gate |
 |---|---|---|---|---|---|
@@ -34,7 +52,7 @@ Updated 24 November 2026. P0 means prerequisite/release-critical; P1 core produc
 | P2 / Q04 | Domain sender preview/production separation | Sponsor/implementer | Name/domain approval | DNS/HTTPS/sender verified; preview protected; production indexing explicit | Before launch |
 | P3 / G01 | Eligible local profiles/community directory | Owner/sponsor | Actual operations/final domain | GBP eligibility/hide-address correct; organisers consent | After launch |
 | P3 / G02 | Search and business-outcome maintenance | Owner/implementer | Production data | GSC/Bing verified; 7/30/90 checks; response/failure metrics private-safe | After launch |
-| P1 / X01 | Private reference uploads | Owner/implementer | Owner-approved F12; private storage/security/cost gates | Up to three optional images from any source; type/content/size/auth/retention/cleanup/overage tests; Additional comments | Before live form release; approved, not implemented |
+| P1 / X01 | Private reference uploads | Owner/implementer | Owner-approved F12; private storage/security/cost gates | Up to three optional images from any source; type/content/size/auth/retention/cleanup/overage tests; Additional comments | Before live form release; implemented, runtime acceptance gated (see current status) |
 | P3 / X02 | Seasonal preorder/checkout/capacity | Owner/implementer | B01 and approved commerce spec | Server prices/disclosures/payment events/booking reconciliation | Future feature |
 
 Current evidence lives in [progress](progress.md); source references in [research evidence](research-evidence.md). All live sales, publication and provider activation remain gated by appropriate facts, tests and authority.
