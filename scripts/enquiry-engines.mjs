@@ -199,8 +199,25 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.locator('[data-kind="phone"]').click();
         assert.equal(await page.locator('#f-contact').getAttribute('type'), 'tel');
         await page.fill('#f-contact', '(512) 555-0100');
-        // Repeat real pointer toggles; preserve the original check and report geometry on failure.
+        // Preserve the real repeated native checkbox checks. Record pointer/focus event order only,
+        // never input values, to diagnose the intermittent desktop Firefox click if it recurs.
         const ack=page.locator('#f-ack');
+        await page.evaluate(()=>{
+          const events=[];
+          const capture=e=>{
+            const target=e.target;
+            const ack=document.getElementById('f-ack'),r=ack.getBoundingClientRect();
+            events.push({type:e.type,target:target.id||target.tagName,active:document.activeElement?.id,checked:ack.checked,x:r.x,y:r.y,scrollY,fonts:document.fonts.status,kb:document.documentElement.classList.contains('c-kb'),t:Math.round(performance.now())});
+            if(events.length>40)events.shift();
+          };
+          for(const type of ['pointerdown','pointerup','click','focusin','focusout','input','change'])document.addEventListener(type,capture,true);
+          window.__consentEvents=events;
+        });
+        assert.equal(await ack.evaluate(e=>e.labels.length),1,'one explicit native label');
+        assert.equal(await ack.evaluate(e=>e.labels[0].htmlFor), 'f-ack');
+        assert.equal(await ack.evaluate(e=>e.labels[0].querySelector('a')===null),true,'privacy link is independent');
+        assert.equal(await page.locator('#ack-privacy').getAttribute('href'),'/privacy/');
+        assert.equal(await ack.evaluate(e=>e.labels[0].getBoundingClientRect().height>=44),true,'label has a generous touch area');
         for(let i=0;i<4;i++){
           try {
             await page.check('#f-ack');
@@ -212,9 +229,18 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
               const r=e.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
               return {checked:e.checked,active:document.activeElement?.id,rect:r.toJSON(),hit:hit?.id,hitClass:hit?.className,scrollY,viewport:[innerWidth,innerHeight]};
             })));
+            console.error('CHECKBOX_EVENTS '+JSON.stringify(await page.evaluate(()=>window.__consentEvents)));
             throw error;
           }
         }
+        await page.locator('#ack-copy').click();
+        assert.equal(await ack.isChecked(),true,'label activates native checkbox');
+        await page.locator('#ack-copy').click();
+        assert.equal(await ack.isChecked(),false,'label deactivates native checkbox');
+        await ack.focus();await page.keyboard.press('Space');
+        assert.equal(await ack.isChecked(),true,'keyboard activates native checkbox');
+        await page.keyboard.press('Space');
+        assert.equal(await ack.isChecked(),false,'keyboard deactivates native checkbox');
         await page.check('#f-ack');
         await page.waitForFunction(() => typeof window.syntheticUnlock === 'function');
         // A pending selection must be cancellable even before the widget issues a token.
