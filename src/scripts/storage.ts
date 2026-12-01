@@ -1,5 +1,5 @@
 // Browser storage is a convenience only. Everything is try/catch'd, falls back to memory, and never holds personal data.
-export interface Store { get(key: string): string | null; set(key: string, value: string): void; del(key: string): void }
+export interface Store { get(key: string): string | null; set(key: string, value: string): boolean; del(key: string): void }
 export function createStore(backing?: () => Storage): Store {
   const mem = new Map<string, string | null>(), pending = new Set<string>();
   const area = () => { try { return backing ? backing() : localStorage; } catch { return null; } };
@@ -11,7 +11,8 @@ export function createStore(backing?: () => Storage): Store {
     },
     set(key, value) {
       mem.set(key, value); pending.add(key);
-      try { const storage = area(); if (storage) { storage.setItem(key, value); pending.delete(key); } } catch { /* blocked: memory copy remains */ }
+      try { const storage = area(); if (storage) { storage.setItem(key, value); pending.delete(key); return true; } } catch { /* blocked: memory copy remains */ }
+      return false;
     },
     del(key) {
       mem.set(key, null); pending.add(key);
