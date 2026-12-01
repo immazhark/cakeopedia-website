@@ -226,8 +226,10 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [], submissions = [];
-      let uploads = 0, removals = 0, releaseFirst;
+      let uploads = 0, removals = 0, releaseFirst, releaseUpload, releaseRemoval;
       const firstResponse = new Promise(resolve=>{releaseFirst=resolve;});
+      const uploadResponse = new Promise(resolve=>{releaseUpload=resolve;});
+      const removalResponse = new Promise(resolve=>{releaseRemoval=resolve;});
       page.on('pageerror', e => errors.push(String(e)));
       await page.route('**/*', async route => {
         const url = new URL(route.request().url());
@@ -245,10 +247,12 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         if (url.pathname === '/api/uploads' && route.request().method() === 'POST') {
           uploads++;
           assert.equal(route.request().headers()['x-bot-token'], 'synthetic-test-token');
+          await uploadResponse;
           return route.fulfill({ status: 201, json: { attachmentId } });
         }
         if (url.pathname === '/api/uploads/' + attachmentId && route.request().method() === 'DELETE') {
           removals++;
+          await removalResponse;
           return route.fulfill({ status: 204 });
         }
         if (url.pathname === '/api/enquiries') {
@@ -337,11 +341,22 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.evaluate(() => window.syntheticUnlock());
         assert.equal(uploads, 0, 'cancelled photo never uploads');
         await page.setInputFiles('#f-ph', { name: 'synthetic.png', mimeType: 'image/png', buffer: picture });
+        try {
+          await page.waitForFunction(()=>document.getElementById('photos')?.getAttribute('aria-busy')==='true');
+          assert.equal(await page.locator('#ph-count').textContent(),'0 of 3 added · Adding photo…');
+          assert.equal(await page.locator('#f-ph').isDisabled(),true);
+        } finally { releaseUpload(); }
         await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added' && !document.getElementById('f-ph').disabled);
         assert.equal(uploads, 1);
         await page.getByRole('button', { name: 'Remove photo 1' }).click();
+        try {
+          await page.waitForFunction(()=>document.getElementById('photos')?.getAttribute('aria-busy')==='true');
+          assert.equal(await page.locator('#ph-count').textContent(),'1 of 3 added · Removing photo…');
+          assert.equal(await page.locator('#f-ph').isDisabled(),true);
+        } finally { releaseRemoval(); }
         await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '0 of 3 added');
         assert.equal(removals, 1);
+        await page.waitForFunction(()=>document.activeElement?.id==='f-ph');
         assert.equal(await page.evaluate(() => document.activeElement?.id), 'f-ph', 'focus returns after photo removal');
         await page.addScriptTag({ path: axePath });
         const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] } })).violations.map(v => v.id));
