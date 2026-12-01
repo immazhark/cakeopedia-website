@@ -65,3 +65,17 @@ test('closed production enquiry describes the approved form and does not expose 
   assert.doesNotMatch(html, /your style, occasion, date and ideas/);
   assert.match(html, /An enquiry is a request, not an order/);
 });
+
+
+test('closed production guidance and FAQ structured data accurately describe gated uploads', () => {
+  const guidance = 'When online enquiries are open, you can add up to three pictures from anywhere, plus a note describing what you like. If the form is closed, please message Cakeopedia on Instagram.';
+  const faq = read('faq/index.html');
+  for (const html of [faq, read('how-it-works/index.html')]) {
+    assert.ok(html.includes(guidance));
+    assert.doesNotMatch(html, /The enquiry form lets you add|Yes\. Add up to three photos/);
+  }
+  const blocks = [...faq.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+  const answer = blocks.find(b => b['@type'] === 'FAQPage').mainEntity.find(q => q.name === 'Can I share inspiration pictures?').acceptedAnswer.text;
+  assert.ok(answer.startsWith(guidance));
+  assert.ok(answer.includes('Pictures uploaded through our enquiry form are stored privately'));
+});
