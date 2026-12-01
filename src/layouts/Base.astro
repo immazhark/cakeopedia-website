@@ -90,7 +90,7 @@ const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], 
           {more.map(([href, label]) => <a href={href}>{label}</a>)}
         </nav>}
         <div>
-          <a href={INSTAGRAM} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a>
+          <a class="c-ig" href={INSTAGRAM} target="_blank" rel="noopener"><Icon name="instagram" size={24} /><span class="c-ig-t"><b>@cakeopedia.austin</b><em>Find us on Instagram</em></span></a>
           <small>{ingredientStatements.join(' ')} {ingredientScopeShort}</small>
           <small>Enquiries are answered with availability and a quote.{!enquiryOpen && ' Online enquiries are not open yet.'}</small>
           {!indexable && <small>Development preview.</small>}

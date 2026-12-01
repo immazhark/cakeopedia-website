@@ -618,3 +618,9 @@ PRs #12–#18 merged; #17 studio transfer regressions and #18 catalogue refresh 
 - Erasure via the owner "Erase customer data" control (typed reference): remote D1 read before = 2 upload rows, after = 0; enquiries count unchanged at 8 (row retained and anonymised by design). Private R2 object deletion was not independently listed.
 - Staging restored closed after the test: version 3f90de9c-0fb7-432c-afc5-4dbd1f53bdfe, LIVE_ENABLED "0", NOTIFICATIONS_ENABLED "0", no form in the build. No mail sent. Production untouched.
 - Remaining: iPhone and screen-reader acceptance (device), mail test (separate opt-in), remote backup/restore drill (separate approval), and all production gates.
+
+
+## 2026-12-01 — Footer Instagram link and header hover underline (owner-side review requests)
+- Footer: the Instagram link is now an outline Instagram glyph in the champagne brand colour with the handle @cakeopedia.austin and "Find us on Instagram" beneath (52px high target, same link and handle as before; the mobile menu link is unchanged). The glyph is a faithful redraw in our existing icon family (`instagram` in src/scripts/icons.ts), single flat brand colour, not Meta's supplied artwork; swap in Meta's official asset if the owner wants the exact mark.
+- Header: desktop nav links draw a 1px champagne underline from the left on hover/keyboard focus (transform transition .35s; none under prefers-reduced-motion). Current-page border unchanged.
+- Evidence: Edge screenshots at 1440px (hover, mid-animation, footer) inspected; `npm test` 374/374. Not checked on a real device; not deployed.
