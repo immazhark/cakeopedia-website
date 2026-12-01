@@ -63,7 +63,7 @@ html.c-lock{overflow:hidden}
 @media (min-width:1024px){.cx .c-btn{min-height:60px}.cx .c-btn.c-sm{min-height:48px}}
 
 /* header + tab bar */
-.c-top{position:sticky;top:0;z-index:30;height:var(--hdr);flex-shrink:0;min-inline-size:0;max-inline-size:100%;background:var(--forest);border-bottom:1px solid rgba(233,183,100,.16);display:flex;align-items:center;justify-content:space-between;padding:0 var(--m)}
+.c-top{position:sticky;top:0;z-index:30;height:var(--hdr);flex-shrink:0;min-inline-size:0;max-inline-size:100%;background:var(--forest);border-bottom:1px solid rgba(233,183,100,.16);display:flex;align-items:center;justify-content:space-between;padding:0 max(var(--m),calc((100% - 1320px) / 2))}
 .cx .c-brand{display:flex;align-items:baseline;gap:10px;min-height:44px}
 .cx .c-brand b{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.005em}
 .cx .c-brand span{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--champ);font-weight:500}
