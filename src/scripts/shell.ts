@@ -5,7 +5,7 @@ import { createStore, parseSaved } from './storage.ts';
 export const store = createStore();
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const getSaved = () => parseSaved(store.get(SAVED_KEY), (id) => !!designById(id));
-export const setSaved = (ids: string[]) => { store.set(SAVED_KEY, JSON.stringify(ids)); renderBadges(); };
+export const setSaved = (ids: string[]) => { const persisted = store.set(SAVED_KEY, JSON.stringify(ids)); renderBadges(); return persisted; };
 
 export function renderBadges() {
   const n = getSaved().length;
