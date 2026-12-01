@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Steps from '../components/Steps.astro';
+import { inspirationGuidance } from '../data/faq';
 import { fulfilment, ingredientScope, ingredientStatements } from '../data/business';
 // Confirmed arrangements come from business.ts (docs/owner-confirmations.md). Delivery boundaries, allergens and cancellation wording stay out until supplied.
 const answers: [string, string][] = [
@@ -18,7 +19,7 @@ const answers: [string, string][] = [
       <div class="c-faq">
         <div class="reveal"><h3>Is sending an enquiry the same as booking?</h3><p>No. We reply with availability and a quote.</p></div>
         {answers.map(([q, a]) => <div class="reveal"><h3>{q}</h3><p>{a}</p></div>)}
-        <div class="reveal"><h3>Can I share my own inspiration?</h3><p>Yes. Add up to three photos and notes in the enquiry.</p></div>
+        <div class="reveal"><h3>Can I share my own inspiration?</h3><p>{inspirationGuidance}</p></div>
       </div>
       <div style="margin-top:36px"><a class="c-btn c-gold" href="/enquiry/">Start an enquiry</a></div>
     </div></section>
