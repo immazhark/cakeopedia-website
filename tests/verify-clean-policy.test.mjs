@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mirrorArgs, isLocalConfig, cleanBuildEnvironment } from '../scripts/verify-clean-policy.mjs';
+import { win32, posix } from 'node:path';
+import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification } from '../scripts/verify-clean-policy.mjs';
 test('disposable mirror excludes private configs, raw assets, session profiles and backup files', () => {
   const args = mirrorArgs('source','destination');
   assert.deepEqual(args.slice(0,4),['source','destination','/MIR','/XJ']);
@@ -18,4 +19,19 @@ test('clean verification cannot inherit publication flags, catalogue network fet
   const input = {PATH:'fixture',SystemRoot:'fixture',PUBLIC_SITE_ENV:'production',PUBLIC_ENQUIRY_FORM:'on',public_turnstile_site_key:'test',CATALOGUE_URL:'https://example.invalid',SKIP_IMAGE_CHECK:'1',REVIEW_ALLOW_MISSING_LEGACY:'1'};
   assert.deepEqual(cleanBuildEnvironment(input),{PATH:'fixture',SystemRoot:'fixture'});
   assert.equal(input.PUBLIC_SITE_ENV,'production');
+});
+
+test('mirror roots must be absolute and disjoint, including case-insensitive Windows paths', () => {
+  for (const [source,destination] of [['C:\\repo','c:\\REPO'],['C:\\repo','C:\\repo\\build'],['C:\\repo\\child','C:\\repo'],['C:\\repo','C:\\repo\\..\\repo'],['repo','C:\\build']]) {
+    assert.throws(()=>assertDisjointMirror(source,destination,win32),/mirror roots/i);
+  }
+  assert.doesNotThrow(()=>assertDisjointMirror('C:\\repo','C:\\repo-build',win32));
+  assert.doesNotThrow(()=>assertDisjointMirror('C:\\repo','D:\\build',win32));
+  assert.throws(()=>assertDisjointMirror('/checkout','/checkout/build',posix),/mirror roots/i);
+  assert.doesNotThrow(()=>assertDisjointMirror('/checkout','/tmp/cakeopedia-build',posix));
+});
+test('staging candidate build requires the complete verification command', () => {
+  for (const args of [['echo','ok'],['npm','run','check'],['npm','run','verify','&&','echo','ok']]) assert.throws(()=>assertStagingVerification('1',args),/full verification/i);
+  for (const args of [[],['npm','run','verify']]) assert.doesNotThrow(()=>assertStagingVerification('1',args));
+  assert.doesNotThrow(()=>assertStagingVerification(undefined,['npm','run','check']));
 });
