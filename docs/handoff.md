@@ -618,3 +618,8 @@ PRs #12–#18 merged; #17 studio transfer regressions and #18 catalogue refresh 
 - Erasure via the owner "Erase customer data" control (typed reference): remote D1 read before = 2 upload rows, after = 0; enquiries count unchanged at 8 (row retained and anonymised by design). Private R2 object deletion was not independently listed.
 - Staging restored closed after the test: version 3f90de9c-0fb7-432c-afc5-4dbd1f53bdfe, LIVE_ENABLED "0", NOTIFICATIONS_ENABLED "0", no form in the build. No mail sent. Production untouched.
 - Remaining: iPhone and screen-reader acceptance (device), mail test (separate opt-in), remote backup/restore drill (separate approval), and all production gates.
+
+
+## 2026-12-01 — Header/content alignment on wide desktop (owner-side review)
+- On screens wider than the 1320px content column (measured 1919px) the header brand and navigation sat at the page margin (x=80..1825) while body and footer content sat in the centred column (x=300..1620). Fix: `.c-top` padding is now `max(var(--m), (100% - 1320px) / 2)` so the header shares the container edges.
+- Evidence (Edge, built preview, per-element left/right edges): header brand left, nav right, body wrap and footer wrap are identical at 1919 (300/1620), 1440 (80/1360), 1100 (62/1038) and 1024 (57/967); zero horizontal overflow; `/enquiry/` form is a deliberate narrow centred column. `npm test` 374/374. Not yet visually checked on a real device or deployed to staging.
