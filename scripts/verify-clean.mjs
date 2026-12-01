@@ -2,12 +2,22 @@
 // Vite/Astro fail to resolve them ("Tsconfig not found astro/tsconfigs/strictest"). The original folder is only read, never changed.
 // Usage: node scripts/verify-clean.mjs [command ...]   (default: the same sequence as `npm run verify`, with no .env files)
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
-import { mirrorArgs, isLocalConfig, cleanBuildEnvironment } from './verify-clean-policy.mjs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import path, { join, resolve, dirname, basename } from 'node:path';
+import { mirrorArgs, isLocalConfig, cleanBuildEnvironment, assertDisjointMirror, assertStagingVerification } from './verify-clean-policy.mjs';
 
-const src = process.cwd();
-const dest = join(process.env.LOCALAPPDATA ?? process.env.TMPDIR ?? '/tmp', 'cakeopedia-build');
+const args = process.argv.slice(2);
+assertStagingVerification(process.env.STAGING_BUILD, args);
+const source = resolve(process.cwd());
+const requested = resolve(process.env.LOCALAPPDATA ?? process.env.TMPDIR ?? '/tmp', 'cakeopedia-build');
+// Validate paths before mkdir, stale-config cleanup, or Robocopy /MIR.
+assertDisjointMirror(source, requested, path);
+const src = realpathSync(source);
+const dest = join(realpathSync(dirname(requested)), basename(requested));
+assertDisjointMirror(src, dest, path);
+if (existsSync(dest) && path.relative(dest, realpathSync(dest)) !== '') {
+  throw new Error('Verification mirror destination must not redirect to another directory');
+}
 const cleanEnv = cleanBuildEnvironment(process.env);
 const run = (cmd, cwd, shell = true, env = cleanEnv) => { const r = spawnSync(cmd, { cwd, stdio: 'inherit', shell, env }); if (r.status !== 0) { console.error(`failed: ${cmd}`); process.exit(r.status ?? 1); } };
 mkdirSync(dest, { recursive: true });
@@ -20,7 +30,7 @@ if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== readFileSync(lock, 'ut
 // Hermetic by design: gitignored .env files are never mirrored, so the default build is a closed, non-indexable preview and every
 // built-output test starts closed. Generate media in the source checkout first; only approved derivatives are mirrored.
 // The separate explicit staging-build step below may copy its operator config after verification.
-const cmds = process.argv.length > 2 ? [process.argv.slice(2).join(' ')] : ['npm run verify'];
+const cmds = args.length ? [args.join(' ')] : ['npm run verify'];
 for (const c of cmds) run(c, dest);
 // Deployable staging build, only after everything above passed: STAGING_BUILD=1 copies the gitignored staging env and Worker config into the mirror.
 if (process.env.STAGING_BUILD === '1') {
