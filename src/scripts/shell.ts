@@ -1,6 +1,7 @@
 // Shared shell behaviour: saved-count badges, toast, modal sheets (menu and cake detail).
 import { SAVED_KEY, designById } from '../data/atelier.ts';
 import { createStore, parseSaved } from './storage.ts';
+import { navigatesHere } from './menu-navigation.ts';
 
 export const store = createStore();
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +32,7 @@ export function openModal(d: HTMLDialogElement) {
     if (d.open && transitions.get(d) === generation) d.classList.add('c-open-now');
   }));
 }
-export function closeModal(d: HTMLDialogElement, done?: () => void) {
+export function closeModal(d: HTMLDialogElement, done?: () => void, immediate = false) {
   if (!d.open) return;
   const generation = nextTransition(d);
   d.classList.remove('c-open-now');
@@ -41,7 +42,7 @@ export function closeModal(d: HTMLDialogElement, done?: () => void) {
     if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('c-lock');
     done?.();
   };
-  if (reduced()) finish(); else setTimeout(finish, 260);
+  if (immediate || reduced()) finish(); else setTimeout(finish, 260);
 }
 
 renderBadges();
@@ -51,8 +52,18 @@ addEventListener('pageshow', renderBadges);
 const menu = document.getElementById('menu') as HTMLDialogElement | null;
 if (menu) {
   const button = document.getElementById('menu-btn') as HTMLButtonElement;
-  const close = () => closeModal(menu, () => button.focus());
-  button.addEventListener('click', () => { openModal(menu); menu.querySelector<HTMLElement>('[data-menu-close]')?.focus(); });
-  menu.addEventListener('click', (e) => { const t = e.target as Element; if (t.closest('[data-menu-close]') || t === menu || t.classList.contains('c-scrim')) close(); else if (t.closest('a')) document.documentElement.classList.remove('c-lock'); });
+  const desktop = matchMedia('(min-width:1024px)');
+  const restoreFocus = () => (desktop.matches ? document.querySelector<HTMLElement>('.c-brand') : button)?.focus({ preventScroll: true });
+  const close = (immediate = false) => closeModal(menu, restoreFocus, immediate);
+  button.addEventListener('click', () => { if (!desktop.matches) { openModal(menu); menu.querySelector<HTMLElement>('[data-menu-close]')?.focus(); } });
+  menu.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t.closest('[data-menu-close]') || t === menu || t.classList.contains('c-scrim')) { close(); return; }
+    const link = t.closest<HTMLAnchorElement>('a[href]');
+    // Do not leave a native modal open with an unlocked page, or cache it during navigation.
+    if (link && navigatesHere(e, link.target, link.hasAttribute('download'))) close(true);
+  });
   menu.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  desktop.addEventListener('change', () => { if (desktop.matches && menu.open) close(true); });
+  addEventListener('pageshow', e => { if (e.persisted && menu.open) close(true); });
 }

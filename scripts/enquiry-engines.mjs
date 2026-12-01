@@ -15,6 +15,45 @@ const widget = "window.turnstile={render(el,o){this.o=o;return 'synthetic-widget
 for (const [engine, type] of Object.entries({ firefox, webkit })) {
   const browser = await type.launch();
   try {
+    // Menu links must dismiss the native dialog and restore the scroll state before navigation.
+    // The pre-navigation snapshot catches the defect even when back navigation is not cached by CI.
+    for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+      const context=await browser.newContext({viewport,reducedMotion:'reduce'});
+      try{
+        const p=await context.newPage(),errors=[];
+        p.on('pageerror',e=>errors.push(String(e)));
+        await p.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+        await p.goto(new URL('/story/',base).href);
+        const menu=p.locator('#menu'),button=p.locator('#menu-btn');
+        await button.click();
+        await menu.waitFor({state:'visible'});
+        assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('c-lock')),true);
+        await p.evaluate(()=>{
+          document.addEventListener('click',e=>{
+            if(e.target.closest('#menu a[href="/size-guide/"]')){
+              const menu=document.getElementById('menu');
+              sessionStorage.setItem('synthetic-menu-state',JSON.stringify({open:menu.open,animated:menu.classList.contains('c-open-now'),locked:document.documentElement.classList.contains('c-lock')}));
+            }
+          });
+        });
+        await Promise.all([p.waitForURL('**/size-guide/'),menu.locator('a[href="/size-guide/"]').click()]);
+        assert.deepEqual(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('synthetic-menu-state'))),{open:false,animated:false,locked:false},'menu fully dismissed before navigation');
+        await p.goBack();await p.waitForURL('**/story/');
+        assert.equal(await menu.evaluate(e=>e.open),false,'back returns to an unobstructed page');
+        assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('c-lock')),false);
+        await button.click();await menu.waitFor({state:'visible'});
+        await p.setViewportSize({width:1440,height:900});
+        await menu.waitFor({state:'hidden'});
+        assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('c-lock')),false,'desktop resize releases menu scroll lock');
+        assert.equal(await p.locator('.c-brand').evaluate(e=>e===document.activeElement),true,'focus moves to visible brand on desktop');
+        await p.setViewportSize(viewport);
+        await button.click();await menu.waitFor({state:'visible'});
+        await p.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+        assert.equal(await button.evaluate(e=>e===document.activeElement),true,'Escape restores mobile menu button focus');
+        assert.deepEqual(errors,[]);
+        console.log('PASS '+engine+' '+viewport.width+'px menu navigation, back, resize and focus');
+      }finally{await context.close()}
+    }
     // With scripts blocked, do not invite someone to type details into a non-working form.
     const offline = await browser.newContext({viewport:{width:390,height:844}, javaScriptEnabled:false});
     try {
