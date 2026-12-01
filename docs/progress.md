@@ -63,3 +63,18 @@ Historical milestones above are retained for chronology, not as an active backlo
 | Release | Both Workers deployed closed; no production custom-domain attachment established; intake/notifications off | Separate production, DNS, publication, compliance and activation approvals |
 
 Do not reopen superseded owner questions or assume a passed local check proves the remote deployment.
+
+
+## Current acceptance checkpoint — 1 December 2026
+
+This supersedes the 30 November table where its states differ. See [handoff](handoff.md) for exact commit, CI and artifact evidence.
+
+| Area | Current evidence | Remaining gate |
+|---|---|---|
+| Owner amendments / guidance | #61 integrated at `a342d0b`; six CI jobs passed; preview/production guidance and FAQ JSON-LD tested | Owner review of the final matching staging candidate |
+| Visual / performance | 34/34 captures, zero overflow, artifact 15447789219, independently matched checksum; incomplete-media median lab LCP 680–940 ms | Strict complete original media, physical devices; no field claim |
+| Windows release build | #59 real Robocopy synthetic integration 3/3; #60 final closed artifact check sequence and failure propagation CI-verified | Actual operator checkout and strict media execution |
+| Provider operations | Deployed schema parity (19 tables and 10 explicit indexes), latest maintenance success in both environments, zero failures and consistent empty upload inventories verified 30 Nov | Authenticated runtime acceptance, populated storage proof and approved production recovery drill |
+| Release | Existing protected staging deployed 30 Nov; both Workers closed, no production domain attachment established | Updated matching staging deployment under applicable authorization, owner acceptance, separate publication and commercial gates |
+
+No further independent implementation task is identified at this checkpoint. Resume at the original-media operator environment, not another speculative audit. The current staging URL is https://cakeopedia-staging.mazharkhan-it.workers.dev/; it is not evidence of current Git revision.
