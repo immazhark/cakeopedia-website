@@ -50,8 +50,23 @@ function syncExpansion() {
 function fillDetail() {
   if (!dlg) return;
   const d = designs[idx]!;
-  const img = $<HTMLImageElement>('detail-img');
-  img.src = imageOf(d); img.srcset = srcsetOf(d); img.sizes = '(min-width: 1024px) 55vw, 100vw'; img.alt = d.alt; img.style.objectPosition = d.pos;
+  // Give each design its own image element so a late load/error from another design cannot
+  // overwrite the current photo or announce the wrong failure. Never substitute a different cake.
+  const previous = $<HTMLImageElement>('detail-img'), status = $('detail-photo-status');
+  const img = document.createElement('img');
+  img.id = previous.id; img.alt = d.alt; img.width = d.w; img.height = 1400;
+  img.decoding = 'async'; img.loading = 'eager'; img.style.objectPosition = d.pos;
+  img.dataset.photoState = 'loading'; status.textContent = '';
+  const settle = (ready: boolean) => {
+    if (document.getElementById(img.id) !== img) return;
+    img.dataset.photoState = ready ? 'ready' : 'unavailable';
+    status.textContent = ready ? '' : 'Photo temporarily unavailable. You can still browse other designs.';
+  };
+  img.addEventListener('load', () => settle(img.naturalWidth > 0));
+  img.addEventListener('error', () => settle(false));
+  previous.replaceWith(img);
+  img.sizes = '(min-width: 1024px) 55vw, 100vw';
+  img.srcset = srcsetOf(d); img.src = imageOf(d);
   $('detail-title').textContent = d.name; $('detail-desc').textContent = d.desc;
   $('detail-save-status').textContent = '';
   delete $('detail-save-status').dataset.persisted;
