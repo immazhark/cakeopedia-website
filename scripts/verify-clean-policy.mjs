@@ -16,3 +16,21 @@ export function cleanBuildEnvironment(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
     !/^PUBLIC_/i.test(key) && !/^(?:CATALOGUE_URL|SKIP_IMAGE_CHECK|REVIEW_ALLOW_MISSING_LEGACY)$/i.test(key)));
 }
+
+
+// A mirror operation may delete destination files; reject equal or nested roots in either direction.
+export function assertDisjointMirror(source, destination, paths) {
+  const within = (parent, child) => {
+    const rel = paths.relative(parent, child);
+    return rel === '' || (!paths.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + paths.sep));
+  };
+  if (!paths.isAbsolute(source) || !paths.isAbsolute(destination) || within(source, destination) || within(destination, source)) {
+    throw new Error('Verification mirror roots must be absolute and disjoint');
+  }
+}
+
+export function assertStagingVerification(staging, args) {
+  if (staging === '1' && args.length && args.join(' ') !== 'npm run verify') {
+    throw new Error('A staging candidate requires full verification; omit the custom command');
+  }
+}
