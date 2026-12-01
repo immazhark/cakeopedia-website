@@ -17,7 +17,7 @@ import { designs } from '../data/atelier';
             <button class="c-ico c-rmbtn" type="button" data-unsave={d.id} aria-label={`Remove ${d.name} from moodboard`}><Icon name="close" size={18} /></button>
           </Piece>)}
         </div>
-        <div class="c-selbar"><p class="c-lead" id="saved-note"></p><a class="c-btn c-gold" href="/enquiry/">Start your enquiry</a></div>
+        <div class="c-selbar"><p class="c-lead" id="saved-note" role="status" aria-live="polite" aria-atomic="true"></p><a class="c-btn c-gold" href="/enquiry/">Start your enquiry</a></div>
       </div>
     </div></section>
   </div>

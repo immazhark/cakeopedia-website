@@ -208,6 +208,23 @@ try {
       await saved.locator('[data-card="blush-gold"]:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects a save from another tab'),()=>check(false,'moodboard reflects a save from another tab'));
       await heart.click();
       await saved.locator('#saved-empty:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects removal from another tab'),()=>check(false,'moodboard reflects removal from another tab'));
+      // Local-only moodboard focus journey. Removing a middle card should not jump
+      // back to the first card; removing the last card should use the nearest predecessor.
+      for(const id of ['blush-gold','blush-roses','tiered-red','red-roses']){
+        await p.locator('[data-heart="'+id+'"]').click();
+      }
+      await saved.locator('[data-card="red-roses"]:not([hidden])').waitFor();
+      await saved.bringToFront();
+      check(await saved.locator('#saved-note').textContent().then(t=>t.includes('4 saved designs')&&t.includes('When online enquiries are open')), 'moodboard note reflects count and gated photo guidance');
+      await saved.locator('[data-unsave="blush-roses"]').click();
+      check(await saved.locator('[data-open="tiered-red"]').evaluate(e=>e===document.activeElement),'removal preserves forward gallery reading order');
+      await saved.locator('[data-unsave="red-roses"]').focus();
+      await saved.keyboard.press('Enter');
+      check(await saved.locator('[data-open="tiered-red"]').evaluate(e=>e===document.activeElement),'last card removal restores nearest previous design');
+      await saved.locator('[data-unsave="tiered-red"]').click();
+      check(await saved.locator('[data-open="blush-gold"]').evaluate(e=>e===document.activeElement),'remaining design receives focus');
+      await saved.locator('[data-unsave="blush-gold"]').click();
+      check(await saved.locator('#saved-empty a').evaluate(e=>e===document.activeElement),'empty moodboard restores focus to explore collections');
       await saved.close();
     } catch(e) {check(false,'gallery journey: '+e.message);}
     finally {await c.close();}
