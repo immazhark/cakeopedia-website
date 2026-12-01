@@ -75,9 +75,9 @@ html.c-lock{overflow:hidden}
   .cx .c-dnav a:not(.c-btn){font-size:14px;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border-bottom:1px solid transparent;font-weight:500}
   .cx .c-dnav a:is([aria-current=page],[aria-current=location]):not(.c-btn){border-bottom-color:var(--champ)}
   .cx .c-dnav a:not(.c-btn){position:relative}
-  .cx .c-dnav a:not(.c-btn)::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1px;background:var(--champ);transform:scaleX(0);transform-origin:left center}
-  .cx .c-dnav a:not(.c-btn):is(:hover,:focus-visible)::after{transform:scaleX(1)}
-  @media (prefers-reduced-motion:no-preference){.cx .c-dnav a:not(.c-btn)::after{transition:transform .35s var(--ease)}}
+  .cx .c-dnav a:not(.c-btn)::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:2px;border-radius:2px;background:var(--champ);transform:scaleX(0);transform-origin:right center}
+  .cx .c-dnav a:not(.c-btn):is(:hover,:focus-visible)::after{transform:scaleX(1);transform-origin:left center}
+  @media (prefers-reduced-motion:no-preference){.cx .c-dnav a:not(.c-btn)::after{transition:transform .5s cubic-bezier(.65,0,.35,1)}}
   .c-menubtn{display:none!important}
 }
 .c-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--atelier);border-top:1px solid var(--line-d);display:grid;grid-template-columns:repeat(4,1fr)}
@@ -433,3 +433,9 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 /* Keep expanded detail content reachable at compact heights and increased text sizes. */
 .c-info{max-height:75%;overflow-y:auto;overscroll-behavior:contain}
 @media(min-width:1024px){.c-info{max-height:none;justify-content:safe center}}
+
+/* Cross-page transition. The opt-in rule is inline in Base.astro's head because an external stylesheet arrives too late for the new page to join the transition. Header and mobile tab bar stay put as their own layers while only the page content fades. */
+.c-top{view-transition-name:site-header}
+.c-tabbar{view-transition-name:site-tabbar}
+::view-transition-group(root){animation-duration:.3s;animation-timing-function:var(--ease)}
+::view-transition-group(site-header),::view-transition-group(site-tabbar){animation-duration:0s}
