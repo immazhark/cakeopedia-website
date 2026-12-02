@@ -9,7 +9,8 @@ p { margin: 0 0 1em; max-width: var(--measure); text-wrap: pretty; }
 a { color: var(--link); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cta-hover); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
-.wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
+/* Same edges as the header (.c-top) and footer (.c-ft .c-wrap): 1320px max, --m side margin. Change all three together. */
+.wrap { width: min(1320px, 100% - 2 * var(--m)); margin-inline: auto; }
 .skip { position: absolute; left: var(--space-2); top: -6rem; z-index: 20; background: var(--bg-raised); padding: .8rem 1.1rem; border-radius: var(--radius-s); }
 .skip:focus { top: var(--space-2); }
 .eyebrow { font-size: var(--step--1); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--butter-deep); margin: 0 0 var(--space-2); }

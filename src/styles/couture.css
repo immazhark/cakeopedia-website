@@ -73,10 +73,9 @@ html.c-lock{overflow:hidden}
 @media (min-width:1024px){
   .c-dnav{display:flex;align-items:center;gap:28px}
   .cx .c-dnav a:not(.c-btn){font-size:14px;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border-bottom:1px solid transparent;font-weight:500}
-  .cx .c-dnav a:is([aria-current=page],[aria-current=location]):not(.c-btn){border-bottom-color:var(--champ)}
   .cx .c-dnav a:not(.c-btn){position:relative}
   .cx .c-dnav a:not(.c-btn)::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:2px;border-radius:2px;background:var(--champ);transform:scaleX(0);transform-origin:right center}
-  .cx .c-dnav a:not(.c-btn):is(:hover,:focus-visible)::after{transform:scaleX(1);transform-origin:left center}
+  .cx .c-dnav a:not(.c-btn):is(:hover,:focus-visible,[aria-current=page],[aria-current=location])::after{transform:scaleX(1);transform-origin:left center}
   @media (prefers-reduced-motion:no-preference){.cx .c-dnav a:not(.c-btn)::after{transition:transform .5s cubic-bezier(.65,0,.35,1)}}
   .c-menubtn{display:none!important}
 }
@@ -367,6 +366,8 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-bot{margin-top:18px}
 .cx .c-bot .c-chip{margin-top:10px}
 .cx .c-closedbox{max-width:620px}
+/* A narrow column inside .c-wrap starts at the container's left edge (the logo's edge), not centred */
+.cx .c-closedbox,.c-wrap.c-narrow{margin-left:max(0px,calc((100% - 1320px) / 2));margin-right:auto}
 
 /* saved / sent / how */
 .c-pagehead{padding:36px var(--m) 8px}
