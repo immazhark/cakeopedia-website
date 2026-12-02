@@ -7,8 +7,9 @@ export const BASE_CENTS: Record<Size, number> = { 6: 13500, 7: 14500, 8: 17000, 
 // The amount is a constant derived from the flavour name; nothing the browser sends is ever trusted or summed. Per-tier, batch or other-product application is NOT decided: those stay in the owner's quotation.
 export const SPECIALTY_FLAVOUR_CENTS = 1500;
 const flavourKey = (name: string) => name.trim().toLowerCase().replace(/\s+cake$/, '');
-export const isSpecialtyFlavour = (name: string) => ['rasmalai', 'lemon blueberry'].includes(flavourKey(name));
-export const specialtySurchargeCents = (name: string) => (isSpecialtyFlavour(name) ? SPECIALTY_FLAVOUR_CENTS : 0);
+/** Takes anything: stored enquiries (for example one the owner created by hand) may have no flavour. */
+export const isSpecialtyFlavour = (name: unknown) => typeof name === 'string' && ['rasmalai', 'lemon blueberry'].includes(flavourKey(name));
+export const specialtySurchargeCents = (name: unknown) => (isSpecialtyFlavour(name) ? SPECIALTY_FLAVOUR_CENTS : 0);
 export const SPECIALTY_NOTE = 'Specialty flavours are available for an additional $15 on the applicable cake price.';
 
 export type Quote = { kind: 'starting'; cents: number } | { kind: 'quote-required'; reason: string };

@@ -13,7 +13,7 @@ const keys = Object.keys(categories) as Category[];
   {keys.map((k, i) => { const p = bySlug(categoryBlurb[k].cover); return (
     <li class="c-cat">
       <a href={`/collections/${k}/`}>
-        <span class="c-catpic"><Picture slug={p.slug} alt={p.alt} sizes="(min-width: 1024px) 30vw, 31vw" focus={p.focus} eager={eager && i === 0} /><span class="c-catfallback" hidden><Icon name="img" size={22} /></span></span>
+        <span class="c-catpic"><Picture slug={p.slug} alt={p.alt} sizes="(min-width: 1024px) 30vw, 31vw" focus={p.focus} eager={eager && i === 0} /><span class="c-catfallback" hidden><Icon name="img" size={22} /><span class="c-sr">Photo temporarily unavailable</span></span></span>
         <H class="c-catname">{categories[k]}</H>
       </a>
     </li>); })}

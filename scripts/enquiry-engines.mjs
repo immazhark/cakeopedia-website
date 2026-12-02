@@ -69,20 +69,20 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
           return r.continue();
         });
         await p.goto(new URL('/collections/',base).href);
-        const failed=p.locator('.c-cat--1 .c-catpic'),ok=p.locator('.c-cat--2 .c-catpic');
+        const failed=p.locator('.c-cat:nth-child(1) .c-catpic'),ok=p.locator('.c-cat:nth-child(2) .c-catpic');
         await failed.scrollIntoViewIfNeeded();
-        await p.waitForFunction(()=>document.querySelector('.c-cat--1 .c-catpic')?.getAttribute('data-photo-state')==='unavailable');
+        await p.waitForFunction(()=>document.querySelector('.c-cat:nth-child(1) .c-catpic')?.getAttribute('data-photo-state')==='unavailable');
         assert.equal(await failed.locator('img').isVisible(),false,'broken browser photo is not visible');
         const fallback=failed.locator('.c-catfallback');
         assert.equal(await fallback.textContent().then(t=>t.trim()),'Photo temporarily unavailable');
         assert.equal(await fallback.isVisible(),true);
         const geometry=await failed.evaluate(el=>{const r=el.getBoundingClientRect(),f=el.querySelector('.c-catfallback').getBoundingClientRect();return{ratio:r.width/r.height,contained:f.left>=r.left-1&&f.right<=r.right+1&&f.top>=r.top-1&&f.bottom<=r.bottom+1}});
-        assert.ok(Math.abs(geometry.ratio-.8)<.015&&geometry.contained,'stable contained 4:5 cover');
+        assert.ok(Math.abs(geometry.ratio-.75)<.015&&geometry.contained,'stable contained 3:4 cover');
         await ok.scrollIntoViewIfNeeded();
-        await p.waitForFunction(()=>document.querySelector('.c-cat--2 .c-catpic')?.getAttribute('data-photo-state')==='ready');
+        await p.waitForFunction(()=>document.querySelector('.c-cat:nth-child(2) .c-catpic')?.getAttribute('data-photo-state')==='ready');
         assert.equal(await ok.locator('img').isVisible(),true);
         assert.equal(await ok.locator('.c-catfallback').isVisible(),false);
-        await Promise.all([p.waitForURL('**/collections/floral/'),p.locator('.c-cat--1 a').click()]);
+        await Promise.all([p.waitForURL('**/collections/floral/'),p.locator('.c-cat:nth-child(1) a').click()]);
         assert.deepEqual(errors,[]);
         console.log('PASS '+engine+' '+width+'px collection cover failure presentation, successful photo and navigation');
       }finally{await context.close()}
