@@ -46,13 +46,19 @@ html.c-lock{overflow:hidden}
 
 /* buttons: one gold action per screen */
 .cx .c-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:999px;border:1px solid transparent;font-weight:500;font-size:15px;letter-spacing:.02em;white-space:nowrap;transition:transform .18s var(--ease),background .2s;background:none;text-decoration:none}
-.cx .c-btn:active{transform:scale(.97)}
-.cx .c-gold{background:linear-gradient(135deg,#F3D79B 0%,#E9B764 52%,#FFB64F 100%);color:var(--forest);box-shadow:0 2px 6px rgba(0,0,0,.10)}
+.cx .c-btn,.cx .c-chip,.cx .c-link{font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.cx .c-btn{font-weight:400;font-size:15px;letter-spacing:.05em;text-transform:none;transition:transform .2s var(--ease),box-shadow .25s var(--ease),background .25s,border-color .25s,color .25s}
+.cx .c-btn:active{transform:scale(.98)}
+.cx .c-gold{background:linear-gradient(180deg,#F6DFAA 0%,#E9B764 55%,#DDA24F 100%);color:#1a1409;border-color:rgba(255,236,196,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18),0 8px 20px -8px rgba(233,183,100,.55)}
+.cx .c-gold:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.2),0 12px 26px -8px rgba(233,183,100,.7)}
+.cx .c-line:hover{background:rgba(255,249,240,.08);border-color:rgba(233,183,100,.85)}
+.cx :is(.c-cream,.c-beige,.c-light) .c-line:hover{background:rgba(14,23,17,.06);border-color:var(--forest)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.cx .c-btn:hover{transform:translateY(-1px)}.cx .c-btn:active{transform:scale(.98)}}
 .cx .c-line{border-color:var(--line-d);color:var(--cream)}
 .cx :is(.c-cream,.c-beige,.c-light) .c-line{border-color:rgba(14,23,17,.45);color:var(--forest)}
 .cx .c-btn[disabled]{opacity:.5;cursor:not-allowed}
 .cx .c-sm{min-height:44px;padding:0 20px;font-size:14px}
-.cx .c-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;font-size:15px;border-bottom:1px solid var(--line-d)}
+.cx .c-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:400;letter-spacing:.04em;font-size:15px;border-bottom:1px solid var(--line-d)}
 .cx :is(.c-cream,.c-beige,.c-light) .c-link{border-color:rgba(14,23,17,.35)}
 .cx .c-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);background:transparent;color:var(--cream);padding:0}
 .cx :is(.c-cream,.c-beige,.c-light) .c-ico{border-color:rgba(14,23,17,.3);color:var(--forest)}
@@ -74,7 +80,7 @@ html.c-lock{overflow:hidden}
   .c-dnav{display:flex;align-items:center;gap:28px}
   .cx .c-dnav a:not(.c-btn){font-size:14px;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border-bottom:1px solid transparent;font-weight:500}
   .cx .c-dnav a:not(.c-btn){position:relative}
-  .cx .c-dnav a:not(.c-btn)::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:2px;border-radius:2px;background:var(--champ);transform:scaleX(0);transform-origin:right center}
+  .cx .c-dnav a:not(.c-btn)::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;border-radius:2px;background:var(--champ);transform:scaleX(0);transform-origin:right center}
   .cx .c-dnav a:not(.c-btn):is(:hover,:focus-visible,[aria-current=page],[aria-current=location])::after{transform:scaleX(1);transform-origin:left center}
   @media (prefers-reduced-motion:no-preference){.cx .c-dnav a:not(.c-btn)::after{transition:transform .5s cubic-bezier(.65,0,.35,1)}}
   .c-menubtn{display:none!important}
@@ -108,7 +114,7 @@ html.c-lock{overflow:hidden}
 .c-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,23,17,.55),rgba(14,23,17,0) 35%,rgba(14,23,17,.85) 100%);pointer-events:none}
 .c-hero-in{position:relative;z-index:2;max-width:1320px;margin:0 auto;display:flex;flex-direction:column}
 /* Keep the entire cake inside the stage, including a visible gutter during entrance motion. */
-.c-stage{position:relative;height:330px;order:1;min-inline-size:0}
+.c-stage{position:relative;height:420px;order:1;min-inline-size:0}
 .c-arch{position:absolute;inset-inline:0;bottom:10px;width:min(240px,100%);height:min(300px,calc(100% - 20px));margin-inline:auto;border:1px solid var(--line-d);border-bottom:0;border-radius:120px 120px 0 0}
 .c-htxt{order:2;margin-top:20px;min-inline-size:0}
 .cx .c-hero h1{font-size:40px;line-height:1;margin-top:12px}
@@ -223,7 +229,7 @@ html.c-lock{overflow:hidden}
 .c-ft + .c-tabspace{height:0}
 
 /* detail dialog (native <dialog>: focus trap, inert page and Esc come from the platform) */
-dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;overflow:hidden;position:fixed;inset:0;z-index:60}
+dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;overflow:hidden;overflow:clip;position:fixed;inset:0;z-index:60}
 .c-dlg::backdrop,.c-menu::backdrop{background:transparent}
 .c-scrim{position:absolute;inset:0;background:rgba(14,23,17,.72);opacity:0;transition:opacity .26s var(--ease)}
 .c-open-now .c-scrim{opacity:1}
@@ -266,7 +272,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 }
 
 /* menu sheet */
-.c-menu .c-sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--cream);color:var(--forest);border-radius:var(--sheet-r) var(--sheet-r) 0 0;padding:14px var(--m) calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .26s cubic-bezier(.4,0,1,1)}
+.c-menu .c-sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--cream);color:var(--forest);border-radius:var(--sheet-r) var(--sheet-r) 0 0;padding:14px var(--m) calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);will-change:transform;transition:transform .26s cubic-bezier(.4,0,1,1)}
 .c-menu.c-open-now .c-sheet{transform:none;transition:transform .36s var(--ease)}
 .cx .c-sheet a{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-family:var(--serif);font-size:24px;font-weight:500;border-bottom:1px solid var(--line-l)}
 .cx .c-sheet a.c-small{font-family:var(--sans);font-size:15px;min-height:48px}
@@ -492,7 +498,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 /* hero orbit: five photographs travelling round an ellipse (cover-flow turned into a circle). --a is the ring angle in 72deg steps and is animated, so every card eases along the same path. Each photograph sits in a gold mat; a sheen slides across it as it moves; a hairline ellipse and a warm pool of light suggest the floor it travels on. */
 @property --a{syntax:'<number>';inherits:true;initial-value:0}
 .c-stage{container-type:size}
-.c-orbit{position:absolute;inset:0;perspective:1100px;--th:min(calc(100cqh - 34px),64cqw);--tw:calc(var(--th)*.8);--rx:calc(50cqw - var(--tw)*.5 - 10px);--rz:calc(var(--tw)*.7)}
+.c-orbit{position:absolute;inset:0;perspective:1100px;--th:min(calc(100cqh - 74px),84cqw);--tw:calc(var(--th)*.72);--rx:calc(50cqw - var(--tw)*.5 - 10px);--rz:calc(var(--tw)*.7)}
 .c-orbit::before{content:"";position:absolute;inset:-10% -4% -4%;background:radial-gradient(ellipse 52% 46% at 50% 56%,rgba(233,183,100,.2),rgba(233,183,100,.06) 55%,transparent 72%);pointer-events:none}
 .c-orbit::after{content:"";position:absolute;left:50%;top:calc(50% - 14px + var(--th)/2 - 16px);width:min(100%,calc(var(--rx)*2 + var(--tw)*.8));height:28px;transform:translateX(-50%);border:1px solid var(--line-d);border-radius:50%;opacity:.6;pointer-events:none}
 .c-ring{position:absolute;left:50%;top:calc(50% - 14px);width:var(--tw);height:var(--th);margin:calc(var(--th)/-2) 0 0 calc(var(--tw)/-2);padding:0;transform-style:preserve-3d;transition:--a 1.2s cubic-bezier(.22,.8,.26,1)}
@@ -500,7 +506,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-ring li::after{content:"";position:absolute;inset:7px;border-radius:21px 21px 4px 4px;background:linear-gradient(105deg,transparent 38%,rgba(255,249,240,.26) 50%,transparent 62%) calc(50% + sin(var(--t))*-120%) 0/300% 100% no-repeat;pointer-events:none}
 .c-ring img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;border-radius:21px 21px 4px 4px}
 .c-orb-ticks{position:absolute;left:50%;top:calc(50% - 14px + var(--th)/2 + 26px);transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-.c-orb-ticks i{width:26px;height:2px;background:rgba(233,183,100,.28);overflow:hidden;border-radius:2px}
+.c-orb-ticks i{width:20px;height:2px;background:rgba(233,183,100,.28);overflow:hidden;border-radius:2px}
 .c-orb-ticks i[data-on]::after{content:"";display:block;height:100%;background:var(--gold,#e9b764)}
 .c-orbit.is-playing .c-orb-ticks i[data-on]::after{animation:c-tick 4.2s linear both}
 @keyframes c-tick{from{width:0}to{width:100%}}
@@ -510,4 +516,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-orb-pause[aria-pressed=false] .c-ic-play,.c-orb-pause[aria-pressed=true] .c-ic-pause{display:none}
 @keyframes c-spin{from{transform:rotateY(-25deg) scale(.95)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.c-ring{transition:none}}
-@media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 70px),60cqw,640px)}.c-orb-prev{left:8px}.c-orb-next{right:8px}}
+@media (max-width:359px){.c-orb-ticks{gap:4px}.c-orb-ticks i{width:12px}}
+/* phones: arrows sit on the row under the photographs (with the ticks), never over the side cards */
+@media (max-width:1023px){.c-orb-prev,.c-orb-next,.c-orb-pause{top:calc(50% - 14px + var(--th)/2 + 5px)}.c-orb-prev{left:0}.c-orb-next{right:52px}}
+@media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 70px),60cqw,640px);--tw:calc(var(--th)*.8)}.c-orb-prev{left:8px}.c-orb-next{right:8px}}

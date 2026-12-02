@@ -30,6 +30,7 @@ export function openModal(d: HTMLDialogElement) {
   if (!d.open) d.showModal();
   d.scrollTop = 0; // showModal() focuses the first control and scrolls the off-screen sheet into view, which pops it in before the slide
   document.documentElement.classList.add('c-lock');
+  void d.offsetHeight; // commit the off-screen start state so iOS Safari animates from it instead of jumping
   if (reduced()) d.classList.add('c-open-now');
   else requestAnimationFrame(() => requestAnimationFrame(() => {
     if (d.open && transitions.get(d) === generation) d.classList.add('c-open-now');

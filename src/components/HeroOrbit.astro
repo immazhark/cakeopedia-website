@@ -22,6 +22,7 @@ const slides = ['gold-leaf-garden', 'ruby-rose-mr-and-mrs', 'white-feather-bloom
     const ring = root.querySelector<HTMLElement>('.c-ring')!;
     const items = [...ring.children] as HTMLElement[];
     const n = items.length;
+    ring.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; }); // lazy images inside the 3D ring can fail to trigger; the first is already eager
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as any).connection?.saveData;
     const pause = root.querySelector<HTMLButtonElement>('[data-orb-pause]')!;
     let i = 0, timer = 0, userPaused = false, hold = false;
