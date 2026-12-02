@@ -14,7 +14,7 @@ Use [owner-confirmations](owner-confirmations.md) for business decisions and [ha
 | E05/Q02/Q03/Q04/R01 | Backup/recovery tooling, automated device/lab checks and closed environment release safeguards exist | Authorised operational recovery proof, complete-media staging identity/acceptance and separate release permissions |
 | X02 | Conditional future commerce scope | No checkout or new commerce implementation authorised by this reconciliation |
 
-**Next:** PR #72 is integrated at `4854d4d`; verify approved original media in the operator environment, then accept the matching protected closed staging candidate under its deployment gate. Do not reopen confirmed owner questions or infer completion from this summary alone.
+**Next (2 December 2026):** main `7648fe9` plus PR #80 (hero cutout) are the current development state; the strict original-media build passed on the Windows checkout on 1 December. Redeploy the matching closed staging candidate only under deployment approval, then iPhone/screen-reader acceptance. Do not reopen confirmed owner questions or infer completion from this summary alone.
 
 ## Original scope — 24 November 2026 (historical)
 
