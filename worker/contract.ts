@@ -69,7 +69,8 @@ export function validate(value: unknown, allowedCreations: ReadonlySet<string>):
   const files = data.attachmentIds ?? [];
   if (!Array.isArray(files) || files.length > 3 || files.some(id => typeof id !== 'string' || !uuid.test(id))) throw new InvalidInput();
   const refs = data.creationIds ?? [];
-  if (!Array.isArray(refs) || refs.length > 5 || refs.some(id => typeof id !== 'string' || !allowedCreations.has(id))) throw new InvalidInput();
+  // Website-selected references count toward the same three-picture limit as uploads (owner, 2 Dec 2026); only known gallery ids are accepted, never URLs or paths.
+  if (!Array.isArray(refs) || refs.some(id => typeof id !== 'string' || !allowedCreations.has(id)) || new Set(refs).size + new Set((files as string[]).map(id => id.toLowerCase())).size > 3) throw new InvalidInput();
   const enquiry: Enquiry = {
     submissionId: data.submissionId.toLowerCase(), name: text(data.name, 100, true)!,
     contact: { kind, value: contactValue }, eventDate, dateUndecided: data.dateUndecided,

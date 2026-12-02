@@ -17,7 +17,7 @@ const visible = (h) => decode(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*
 
 test('every indexable page: one h1, self canonical on the https origin with trailing slash, real og/twitter image and tags', () => {
   const pages = indexablePages();
-  assert.ok(pages.length >= 30);
+  assert.ok(pages.length >= 12);
   for (const f of pages) {
     const h = readFileSync(f, 'utf8');
     assert.equal((h.match(/<h1[\s>]/g) ?? []).length, 1, `${f}: h1 count`);
@@ -83,7 +83,7 @@ test('sitemap and robots follow the policy; admin, thank-you and concept pages s
   for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot']) assert.match(robots, new RegExp(`User-agent: ${bot}\\nDisallow: /\\n`));
   assert.match(robots, /User-agent: \*\nAllow: \/\nDisallow: \/api\/\nDisallow: \/admin\//);
   const nf = read(prod, '404.html');
-  assert.match(nf, /noindex/); assert.match(nf, /href="\/creations\/"/); assert.match(nf, /href="\/"/);
+  assert.match(nf, /noindex/); assert.match(nf, /href="\/collections\/"/); assert.match(nf, /href="\/"/);
 });
 
 test('staging build is closed: noindex meta everywhere, X-Robots-Tag header, Disallow-all robots, empty sitemap, no canonical or JSON-LD', () => {

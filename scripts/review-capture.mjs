@@ -113,7 +113,7 @@ try {
         await opener.click();
         await dialog.waitFor({ state: 'visible' });
         const labels = (await dialog.getByRole('link').allTextContents()).map(s => s.trim());
-        assert.deepEqual(labels, ['How to place an order', 'Menu and Pricing', 'All creations', 'Size guide', 'Cake care', 'Story', 'Questions', 'Privacy', 'Find us on Instagram'], name + ': owner-approved menu labels');
+        assert.deepEqual(labels, ['How to place an order', 'Menu and Pricing', 'Size guide', 'Cake care', 'Story', 'Questions', 'Privacy', 'Find us on Instagram'], name + ': owner-approved menu labels');
         const close = dialog.getByRole('button', { name: 'Close menu', exact: true });
         assert.equal(await close.evaluate(e => document.activeElement === e), true, name + ': menu opening focus');
         const file = name + '-menu-open.png';

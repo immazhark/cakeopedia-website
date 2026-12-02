@@ -7,7 +7,7 @@ const base = new URL(process.env.BASE ?? 'http://127.0.0.1:4321');
 assert.ok(['127.0.0.1','localhost'].includes(base.hostname) && base.protocol==='http:','local UI audit only');
 const out='ui-layout-evidence';
 mkdirSync(out,{recursive:true});
-const pages=['/','/collections/','/collections/floral/','/collections/custom-theme/','/collections/vintage/','/creations/','/menu/','/enquiry/','/story/','/faq/','/size-guide/','/cake-care/','/how-it-works/','/saved/','/privacy/'];
+const pages=['/','/collections/','/collections/floral/','/collections/custom-theme/','/collections/vintage/','/menu/','/enquiry/','/story/','/faq/','/size-guide/','/cake-care/','/how-it-works/','/saved/','/privacy/'];
 const viewports=[[320,568],[360,640],[375,667],[390,844],[412,915],[430,932],[844,390],[768,1024],[1023,768],[1024,768],[1280,800],[1440,900],[2560,1440]];
 const observations=[], failures=[];
 const fail=(label,problems)=>{if(problems.length){failures.push({label,problems});console.error('FAIL '+label+' '+JSON.stringify(problems));}};
@@ -49,7 +49,7 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
                 for(const e of [brand,nav,menu].filter(Boolean))bounded(e);
                 if(brand){const br=rect(brand);for(const e of [nav,menu].filter(e=>e&&visible(e))){if(rect(e).left<br.right-1)issues.push('brand overlaps visible navigation')}}
               }
-              for(const e of document.querySelectorAll('main h1,main h2,main .c-btn,main .btn,main .c-chip,main .c-fi,main .c-field,main .c-open,main .c-cat'))bounded(e);
+              for(const e of document.querySelectorAll('main h1,main h2,main .c-btn,main .btn,main .c-chip,main .c-fi,main .c-field,main .gal-open,main .gal-pick,main .c-pickup,main .c-cat'))bounded(e);
               const tab=document.querySelector('.c-tabbar');
               if(tab&&visible(tab)){
                 const tr=rect(tab);
@@ -69,7 +69,7 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               }
               // A collection descendant retains the section highlight; exact routes use page semantics.
               const pathname=location.pathname;
-              if(/^\/(?:collections|creations)\//.test(pathname)){
+              if(/^\/collections\//.test(pathname)){
                 for(const selector of ['.c-dnav','.c-tabbar']){
                   const nav=document.querySelector(selector), active=nav?.querySelectorAll('a[aria-current]');
                   const link=nav?.querySelector('a[href="/collections/"]');

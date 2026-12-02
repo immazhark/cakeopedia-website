@@ -1,11 +1,20 @@
-// Hearts, the cake detail sheet (own history entry, Esc, arrows, focus return) and the image-failure fallback.
-import { designs, imageOf, srcsetOf, designById } from '../data/atelier.ts';
+// "Use as inspiration" toggles (reusing the on-device Saved list, capped at three), the image-only photograph viewer
+// (own history entry, Esc, arrows, focus return) and the selection summary bar. Nothing here leaves the device.
+import { MAX_INSPIRATION } from '../data/creations.ts';
 import { closeModal, getSaved, openModal, setSaved, toast } from './shell.ts';
 
-/** M1: an image can fail before any listener exists, so check the settled state first, then listen. */
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const dlg = document.getElementById('viewer') as HTMLDialogElement | null;
+interface Item { id: string; full: string; video: string | undefined; alt: string }
+const items = (): Item[] => [...document.querySelectorAll<HTMLElement>('[data-open]')]
+  .filter((b) => !b.closest('[hidden]'))
+  .map((b) => ({ id: b.dataset.open!, full: b.dataset.full!, video: b.dataset.video, alt: b.querySelector('img')?.alt ?? '' }));
+let idx = 0, list: Item[] = [], opener: HTMLElement | null = null, closing = false;
+
+/** An image can fail before any listener exists, so check the settled state first, then listen. */
 function watchImages() {
-  document.querySelectorAll<HTMLImageElement>('.c-open img').forEach((img) => {
-    const box = img.parentElement!;
+  document.querySelectorAll<HTMLImageElement>('.gal-open img').forEach((img) => {
+    const box = img.parentElement!.closest<HTMLElement>('.gal-open')!;
     const ok = () => box.classList.add('c-ld');
     const fail = () => box.classList.add('c-ld', 'c-fail');
     if (img.complete) { img.naturalWidth > 0 ? ok() : fail(); return; }
@@ -13,115 +22,95 @@ function watchImages() {
   });
 }
 
-function syncHearts() {
+const selectedText = (n: number) => `${n} of ${MAX_INSPIRATION} chosen as inspiration`;
+function sync() {
   const saved = getSaved();
-  document.querySelectorAll<HTMLElement>('[data-heart]').forEach((b) => b.setAttribute('aria-pressed', String(saved.includes(b.dataset.heart!))));
-  if (dlg?.open) $('detail-heart').setAttribute('aria-pressed', String(saved.includes(designs[idx]!.id)));
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(saved.includes(b.dataset.pick!))));
+  document.querySelectorAll<HTMLElement>('[data-selbar]').forEach((bar) => { bar.hidden = saved.length === 0; bar.querySelector('[data-selbar-text]')!.textContent = saved.length ? selectedText(saved.length) : ''; });
+  if (dlg?.open && list[idx]) $('viewer-pick').setAttribute('aria-pressed', String(saved.includes(list[idx]!.id)));
 }
-export function toggleSave(id: string) {
-  const saved = getSaved(); const i = saved.indexOf(id);
+
+/** Returns whether the photograph is now selected. A fourth selection is refused with a clear message, never silently dropped. */
+export function toggleSave(id: string): boolean {
+  const saved = getSaved(), i = saved.indexOf(id);
+  if (i < 0 && saved.length >= MAX_INSPIRATION) {
+    notify(`You can choose up to ${MAX_INSPIRATION} inspiration photographs. Remove one to change your choice.`, false);
+    return false;
+  }
   if (i > -1) saved.splice(i, 1); else saved.push(id);
-  const persisted = setSaved(saved); syncHearts();
-  const message = persisted
-    ? (i > -1 ? 'Removed from your moodboard' : 'Saved to your moodboard')
-    : (i > -1 ? 'Removed for this page only. Browser storage is unavailable.' : 'Saved for this page only. Browser storage is unavailable.');
-  // Native dialogs are in the top layer; feedback outside them is visually obscured and inert.
-  if (dlg?.open) {
-    const status = $('detail-save-status');
-    status.textContent = message;
-    status.dataset.persisted = String(persisted);
-  } else toast(message);
-  document.querySelectorAll<HTMLElement>(`[data-heart="${id}"]`).forEach((b) => { b.classList.add('c-pop'); setTimeout(() => b.classList.remove('c-pop'), 220); });
+  const persisted = setSaved(saved);
+  notify(persisted ? (i > -1 ? 'Removed from your inspiration' : 'Added to your inspiration') : (i > -1 ? 'Removed for this page only. Browser storage is unavailable.' : 'Added for this page only. Browser storage is unavailable.'), persisted);
+  sync();
   document.dispatchEvent(new CustomEvent('cka:saved'));
+  return i < 0;
+}
+/** Native dialogs sit in the top layer, so feedback outside them would be hidden and inert. */
+function notify(message: string, persisted: boolean) {
+  if (dlg?.open) { const s = $('viewer-status'); s.textContent = message; s.dataset.persisted = String(persisted); } else toast(message);
 }
 
-const dlg = document.getElementById('detail') as HTMLDialogElement | null;
-let idx = 0, opener: HTMLElement | null = null, closing = false, expansionFocused = false;
-const wide = matchMedia('(min-width:1024px)');
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+function fill() {
+  const it = list[idx]!, stage = $('viewer-stage'), video = $<HTMLVideoElement>('viewer-video');
+  $('viewer-photo-status').textContent = ''; $('viewer-status').textContent = ''; delete $('viewer-status').dataset.persisted;
+  stage.replaceChildren(); video.pause(); video.hidden = !it.video;
+  if (it.video) { video.poster = it.full; video.setAttribute('aria-label', it.alt); video.src = it.video; stage.hidden = true; }
+  else {
+    // A fresh element per photograph, so a late load from another photograph can never replace this one. Never substitute a different cake.
+    const img = document.createElement('img'); img.id = 'viewer-img'; img.alt = it.alt; img.decoding = 'async'; img.dataset.photoState = 'loading'; stage.hidden = false;
+    const settle = (ready: boolean) => {
+      if (!img.isConnected) return;
+      img.dataset.photoState = ready ? 'ready' : 'unavailable';
+      $('viewer-photo-status').textContent = ready ? '' : 'Photo temporarily unavailable. You can still browse other photographs.';
+    };
+    img.addEventListener('load', () => settle(img.naturalWidth > 0)); img.addEventListener('error', () => settle(false));
+    img.src = it.full; stage.append(img);
+  }
 
-function syncExpansion() {
-  const expanded = $('detail-info').classList.contains('c-exp');
-  $('detail-more').inert = !wide.matches && !expanded;
-  $('detail-exp').setAttribute('aria-expanded', String(expanded || wide.matches));
-  // A breakpoint can hide the focused expansion button before the media-query event fires.
-  if (dlg?.open && wide.matches && (expansionFocused || document.activeElement === $('detail-exp'))) $('detail-close').focus({ preventScroll: true });
-}
-function fillDetail() {
-  if (!dlg) return;
-  const d = designs[idx]!;
-  // Give each design its own image element so a late load/error from another design cannot
-  // overwrite the current photo or announce the wrong failure. Never substitute a different cake.
-  const previous = $<HTMLImageElement>('detail-img'), status = $('detail-photo-status');
-  const img = document.createElement('img');
-  img.id = previous.id; img.alt = d.alt; img.width = d.w; img.height = 1400;
-  img.decoding = 'async'; img.loading = 'eager'; img.style.objectPosition = d.pos;
-  img.dataset.photoState = 'loading'; status.textContent = '';
-  const settle = (ready: boolean) => {
-    if (document.getElementById(img.id) !== img) return;
-    img.dataset.photoState = ready ? 'ready' : 'unavailable';
-    status.textContent = ready ? '' : 'Photo temporarily unavailable. You can still browse other designs.';
-  };
-  img.addEventListener('load', () => settle(img.naturalWidth > 0));
-  img.addEventListener('error', () => settle(false));
-  previous.replaceWith(img);
-  img.sizes = '(min-width: 1024px) 55vw, 100vw';
-  img.srcset = srcsetOf(d); img.src = imageOf(d);
-  $('detail-title').textContent = d.name; $('detail-desc').textContent = d.desc;
-  $('detail-save-status').textContent = '';
-  delete $('detail-save-status').dataset.persisted;
-  $('detail-count').textContent = `${idx + 1} of ${designs.length}`;
-  $('detail-announcement').textContent = `${d.name}, ${idx + 1} of ${designs.length}`;
-  const h = $('detail-heart'); h.setAttribute('aria-pressed', String(getSaved().includes(d.id))); h.setAttribute('aria-label', `Save ${d.name} to moodboard`);
+  $('viewer-count').textContent = `${idx + 1} of ${list.length}`;
+  $('viewer-announce').textContent = `Photograph ${idx + 1} of ${list.length}`;
+  sync();
 }
 function show(id: string) {
   if (!dlg) return;
-  const i = designs.findIndex((d) => d.id === id); if (i < 0) return;
-  idx = i; fillDetail();
+  list = items(); const i = list.findIndex((x) => x.id === id); if (i < 0) return;
+  idx = i;
   const fresh = !dlg.open;
-  if (fresh) {
-    const active = document.activeElement as HTMLElement | null;
-    opener ??= active && active !== document.body ? active : document.querySelector<HTMLElement>(`[data-open="${id}"]`) ?? document.getElementById('main');
-    $('detail-info').classList.remove('c-exp');
-  }
-  closing = false; syncExpansion(); openModal(dlg);
-  if (fresh) $('detail-close').focus();
+  if (fresh) { const active = document.activeElement as HTMLElement | null; opener ??= active && active !== document.body ? active : document.querySelector<HTMLElement>(`[data-open="${id}"]`); }
+  fill(); closing = false; openModal(dlg); sync(); // sync after opening: the toggle state is only written while the dialog is open
+  if (fresh) $('viewer-close').focus();
 }
-const pushed = () => (history.state as { cake?: string } | null)?.cake !== undefined;
+const pushed = () => (history.state as { photo?: string } | null)?.photo !== undefined;
 function hide() {
   closing = false;
   if (dlg?.open) closeModal(dlg, () => {
+    $<HTMLVideoElement>('viewer-video').pause();
     const target = opener?.isConnected && opener.getClientRects().length ? opener : document.getElementById('main');
     try { target?.focus({ preventScroll: true }); } catch { /* opener gone */ }
     opener = null;
   });
 }
-/** Back always closes the sheet first because the sheet owns a history entry. A deep link has none, so it replaces the hash instead. */
+/** Back closes the viewer first because it owns a history entry. A deep link has none, so it replaces the hash instead. */
 function requestClose() { if (closing) return; closing = true; if (pushed()) history.back(); else { history.replaceState(history.state, '', location.pathname + location.search); hide(); } }
-function page(delta: number) { idx = (idx + delta + designs.length) % designs.length; fillDetail(); history.replaceState(pushed() ? { ...history.state, cake: designs[idx]!.id } : history.state, '', `#cake-${designs[idx]!.id}`); }
+function page(delta: number) { idx = (idx + delta + list.length) % list.length; fill(); history.replaceState(pushed() ? { ...history.state, photo: list[idx]!.id } : history.state, '', `#photo-${list[idx]!.id}`); }
 
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
   const open = t.closest<HTMLElement>('[data-open]');
-  if (open && dlg) { opener = open; history.pushState({ cake: open.dataset.open }, '', `#cake-${open.dataset.open}`); show(open.dataset.open!); return; }
-  const heart = t.closest<HTMLElement>('[data-heart]'); if (heart) toggleSave(heart.dataset.heart!);
+  if (open && dlg) { opener = open; history.pushState({ photo: open.dataset.open }, '', `#photo-${open.dataset.open}`); show(open.dataset.open!); return; }
+  const pick = t.closest<HTMLElement>('[data-pick]'); if (pick) toggleSave(pick.dataset.pick!);
 });
 if (dlg) {
   dlg.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-dlg-close]')) requestClose(); });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); requestClose(); });
   dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); page(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); page(1); } });
-  $('detail-prev').addEventListener('click', () => page(-1));
-  $('detail-next').addEventListener('click', () => page(1));
-  $('detail-heart').addEventListener('click', () => toggleSave(designs[idx]!.id));
-  $('detail-exp').addEventListener('click', () => { $('detail-info').classList.toggle('c-exp'); syncExpansion(); });
-  dlg.addEventListener('focusin', e => { expansionFocused = e.target === $('detail-exp'); });
-  wide.addEventListener('change', syncExpansion);
-  $('detail-enq').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); });
-  const fromHash = () => { const m = /^#cake-([a-z0-9-]+)$/.exec(location.hash); if (m && designById(m[1]!)) show(m[1]!); else hide(); };
+  $('viewer-prev').addEventListener('click', () => page(-1));
+  $('viewer-next').addEventListener('click', () => page(1));
+  $('viewer-pick').addEventListener('click', () => toggleSave(list[idx]!.id));
+  const fromHash = () => { const m = /^#photo-([a-z0-9-]+)$/.exec(location.hash); if (m && document.querySelector(`[data-open="${m[1]}"]`)) show(m[1]!); else hide(); };
   addEventListener('popstate', fromHash);
   fromHash();
 }
-watchImages(); syncHearts();
-addEventListener('pageshow', syncHearts);
-addEventListener('storage', syncHearts);
-document.addEventListener('cka:saved', syncHearts);
+watchImages(); sync();
+addEventListener('pageshow', sync);
+addEventListener('storage', sync);
+document.addEventListener('cka:saved', sync);

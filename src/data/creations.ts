@@ -5,7 +5,7 @@ import manifest from './media-manifest.json';
 // `confirm` lists provenance questions for the owner (shown in docs/media-plan.md, never on the page).
 // Exactly three inspiration categories (owner, 29 Nov 2026). The retired /collections/celebration/ and /collections/minis/ redirect to custom-theme (astro.config.mjs).
 export type Category = 'floral' | 'custom-theme' | 'vintage';
-export const categories: Record<Category, string> = { floral: 'Floral', 'custom-theme': 'Custom Theme Cakes', vintage: 'Vintage Cakes' };
+export const categories: Record<Category, string> = { floral: 'Floral Cakes', 'custom-theme': 'Custom Theme Cakes', vintage: 'Vintage Cakes' };
 export const categoryTitle = (k: Category) => (categories[k].endsWith('Cakes') ? categories[k] : `${categories[k]} cakes`);
 export const categoryBlurb: Record<Category, { line: string; cover: string }> = {
   floral: { line: 'Roses, blooms and garden colour, piped or placed by hand.', cover: 'pink-rose-crown' },
@@ -13,8 +13,12 @@ export const categoryBlurb: Record<Category, { line: string; cover: string }> = 
   vintage: { line: 'Scalloped piping, borders and keepsake detail in the classic style.', cover: 'vintage-fig-cross-stitch' },
 };
 
+/** Combined limit across website-selected and customer-uploaded inspiration photographs (owner, 3 pictures; implementation default 2 Dec 2026). */
+export const MAX_INSPIRATION = 3;
+
 export interface Creation {
   slug: string;
+  /** Internal working title: never shown to customers (owner, 2 Dec 2026: no names under gallery photographs). */
   title: string;
   cats: Category[];
   alt: string;
@@ -57,6 +61,7 @@ export const creations: Creation[] = [
   { slug: 'sage-geometric-florals', title: 'Sage geometry with soft florals', cats: ['floral'], alt: 'Sage green cake with a geometric cream pattern, cream roses, greenery and dried pampas grass on the top' },
 ];
 
+export const isCreation = (id: unknown): id is string => typeof id === 'string' && creations.some((c) => c.slug === id);
 export const bySlug = (s: string): Creation => {
   const c = creations.find((x) => x.slug === s);
   if (!c) throw new Error(`unknown creation ${s}`);

@@ -1,3 +1,11 @@
+# Current handoff — 2 December 2026
+
+## 2 Dec 2026 owner amendments (branch feat/owner-amendments-2026-12-02, based on main 3e9a705 after PR #83 merged)
+Done: Specialty Flavours (Rasmalai, Lemon Blueberry, +$15; menu section, grouped enquiry selector, FAQ, owner email and admin line; amount is a constant in `src/data/pricing.ts`, never client-supplied); pickup wording (Tech Ridge area, 11 AM–4 PM, 30-minute window) on the form, FAQ and How to place an order; compact three-card home categories; photography-only galleries (no names/labels, 4:5, centred last row); image-only viewer; "Use as inspiration" on the existing on-device Saved list, capped at three combined with uploads, sent as `creationIds` (validated against the published slug list, never URLs), shown in the owner email and dashboard; individual cake pages and detail dialog removed, old URLs 301 to categories (`astro.config.mjs`); register updated (`docs/owner-confirmations.md` s.3a).
+Local build note: gitignored `.env.production` makes plain builds indexable; run local builds and output tests with `PUBLIC_SITE_ENV=preview` and `--test-concurrency=1` (parallel prerender collides in `.astro`).
+Not done / holds unchanged: no deploy, no staging update, no real notifications, no cloud verification. The owner's next photograph batch is not yet received (media pipeline `npm run media` unchanged; add entries to `src/data/creations.ts` and `worker/creation-slugs.ts`, slugs test keeps them identical). Catalogue snapshots published earlier may still carry the names "Rasmalai Cake"/"Lemon Blueberry Cake"; classification tolerates a trailing "Cake".
+Next: open PR, wait for CI, then staging deploy only with matching authority; verify specialty and inspiration flow on staging with a synthetic enquiry.
+
 # Current handoff — 29 November 2026
 
 ## 29 Nov 2026 owner update (branch docs/security-review-2, uncommitted until pushed)

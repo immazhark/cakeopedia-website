@@ -1,21 +1,25 @@
 ---
+// Photography-first category gallery (owner, 2 Dec 2026): photographs only, the category is the context. Selection reuses the on-device Saved list.
 import Base from '../../layouts/Base.astro';
-import CreationCard from '../../components/CreationCard.astro';
-import CategoryNav from '../../components/CategoryNav.astro';
-import { creations, categories, categoryTitle, type Category } from '../../data/creations';
+import GalleryPhoto from '../../components/GalleryPhoto.astro';
+import PhotoViewer from '../../components/PhotoViewer.astro';
+import SelectionBar from '../../components/SelectionBar.astro';
+import { creations, categories, categoryTitle, cover, MAX_INSPIRATION, type Category } from '../../data/creations';
 export function getStaticPaths() { return (Object.keys(categories) as Category[]).map((cat) => ({ params: { cat } })); }
 const cat = Astro.params.cat as Category;
 const items = creations.filter((c) => c.cats.includes(cat));
 const label = categories[cat], title = categoryTitle(cat);
 ---
-<Base title={`${title} · Cakeopedia Austin`} description={`${title} made by hand by Cakeopedia Austin. Previous work, shown as it was made.`} current="/creations/">
-  <div class="wrap page-head">
-    <h1>{label}</h1>
-    <p class="lede" style="margin-top:var(--space-2)">{items.length} previous {items.length === 1 ? 'creation' : 'creations'}. Each new cake is designed with you.</p>
+<Base title={`${title} · Cakeopedia Austin`} description={`${title} made by hand by Cakeopedia Austin. Previous work, shown as it was made.`} current="/collections/" image={cover(items[0]!).src}>
+  <div class="cx">
+    <section class="c-chap c-cream c-fill" aria-labelledby="g1"><div class="c-wrap">
+      <div class="c-chead"><div class="c-stack"><h1 class="c-hpage" id="g1">{label}</h1></div><p class="c-lead">Choose up to {MAX_INSPIRATION} photographs with “Use as inspiration”, then start your enquiry. Each cake is designed with you.</p></div>
+      <nav aria-label="Browse by style"><ul class="gal-nav">
+        {(Object.keys(categories) as Category[]).map((k) => <li><a class="c-chip" href={`/collections/${k}/`} aria-current={k === cat ? 'page' : undefined}>{categories[k]}</a></li>)}
+      </ul></nav>
+      <ul class="gal" style={`--count:${items.length}`}>{items.map((c, i) => <GalleryPhoto c={c} n={i + 1} eager={i < 4} />)}</ul>
+      <SelectionBar />
+    </div></section>
   </div>
-  <div class="wrap">
-    <CategoryNav active={cat} />
-    <ul class="grid grid--gallery">{items.map((c, i) => <li><CreationCard c={c} eager={i < 3} level={2} /></li>)}</ul>
-  </div>
-  <div style="height:var(--space-6)"></div>
+  <PhotoViewer />
 </Base>

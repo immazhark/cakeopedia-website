@@ -38,7 +38,7 @@ export function validate(s: FormState, flavours: readonly string[], today = toda
   if (!s.theme.trim()) e.theme = 'Please tell us the theme, even in a few words.';
   else if (s.theme.trim().length > 300) e.theme = 'Please keep the theme under 300 characters.';
   if (s.notes.trim().length > 2000) e.notes = 'Please shorten your comments a little.';
-  if (s.photos < 0 || s.photos > 3) e.photos = 'You can add up to three photos.';
+  if (s.photos < 0 || s.photos > 3) e.photos = 'You can choose up to three inspiration photos in total.';
   if (!s.name.trim() || s.name.trim().length > 100) e.name = 'Please enter your name.';
   const c = contactError(s.kind, s.contact); if (c) e.contact = c;
   if (!s.ack) e.ack = 'Please confirm to continue.';
@@ -48,12 +48,13 @@ export function validate(s: FormState, flavours: readonly string[], today = toda
 export interface Payload {
   submissionId: string; name: string; contact: { kind: ContactKind; value: string };
   eventDate: string; dateUndecided: false; servings: number; flavour: string; theme: string; notes: string | null;
-  attachmentIds: string[]; privacyAck: true; botToken: string;
+  attachmentIds: string[]; creationIds?: string[]; privacyAck: true; botToken: string;
 }
-export const buildPayload = (s: FormState, submissionId: string, attachmentIds: string[], botToken: string): Payload => ({
+/** `creationIds` are gallery photographs chosen as inspiration (stable ids, never URLs); omitted when none, so older payloads are unchanged. */
+export const buildPayload = (s: FormState, submissionId: string, attachmentIds: string[], botToken: string, creationIds: readonly string[] = []): Payload => ({
   submissionId, name: s.name.trim(), contact: { kind: s.kind, value: s.contact.trim() },
   eventDate: s.date, dateUndecided: false, servings: Number(s.servings), flavour: s.flavour, theme: s.theme.trim(), notes: s.notes.trim() || null,
-  attachmentIds, privacyAck: true, botToken,
+  attachmentIds, ...(creationIds.length ? { creationIds: [...creationIds] } : {}), privacyAck: true, botToken,
 });
 
 

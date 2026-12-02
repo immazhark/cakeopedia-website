@@ -3,6 +3,9 @@
 //   -> POST /api/enquiries {submissionId, ..., attachmentIds, botToken}: validated, replay-checked, D1 + outbox, then 201/200 {reference}.
 // The same submissionId is reused for every retry, so a lost response is replay-safe. Confirmation appears only after that success.
 import { icons } from './icons.ts';
+import { getSaved, setSaved } from './shell.ts';
+import { creations, MAX_INSPIRATION } from '../data/creations.ts';
+import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS } from '../data/pricing.ts';
 import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,6 +19,8 @@ let submissionId = sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissio
 // ---------- state (the DOM is never re-rendered, so a recoverable error keeps everything the customer typed) ----------
 const s: FormState = blankState();
 const photos: { id: string; url: string }[] = [];
+let site: string[] = getSaved(); // gallery photographs chosen as inspiration: stable ids only, validated again by the Worker
+const total = () => photos.length + site.length;
 let busy = false, botToken = '', widget: string | undefined, botLoading: Promise<void> | undefined;
 let uploadSession = false, pendingBlob: Blob | null = null;
 type PhotoActivity = 'Adding photo…' | 'Removing photo…';
@@ -49,7 +54,7 @@ function showErrors(e: Errors) {
 function readForm() {
   s.date = $<HTMLInputElement>('f-date').value; s.servings = $<HTMLInputElement>('f-servings').value; s.flavour = $<HTMLSelectElement>('f-flavour').value;
   s.theme = $<HTMLInputElement>('f-theme').value; s.notes = $<HTMLTextAreaElement>('f-notes').value; s.name = $<HTMLInputElement>('f-name').value;
-  s.contact = $<HTMLInputElement>('f-contact').value; s.ack = $<HTMLInputElement>('f-ack').checked; s.photos = photos.length;
+  s.contact = $<HTMLInputElement>('f-contact').value; s.ack = $<HTMLInputElement>('f-ack').checked; s.photos = total();
 }
 const kindCfg = { email: ['Email address', 'email', 'email', 'email'], phone: ['Phone or text number', 'tel', 'tel', 'tel'], instagram: ['Instagram handle', 'text', 'off', 'text'] } as const;
 function syncKind() {
@@ -93,14 +98,14 @@ const photoPending = () => photoBusy() || pendingBlob !== null;
 function syncPhotoControls() {
   const locked = busy || photoPending();
   const input = $<HTMLInputElement>('f-ph');
-  input.disabled = locked || photos.length >= 3;
+  input.disabled = locked || total() >= MAX_INSPIRATION;
   $('photo-add').setAttribute('aria-disabled', String(input.disabled));
   $('photo-cancel').hidden = !pendingBlob || photoBusy() || busy;
-  $('photos').querySelectorAll<HTMLButtonElement>('[data-rm]').forEach(b => { b.disabled = locked; });
+  $('photos').querySelectorAll<HTMLButtonElement>('[data-rm],[data-rm-site]').forEach(b => { b.disabled = locked; });
   if (photoBusy()) $('photos').setAttribute('aria-busy', 'true');
   else $('photos').removeAttribute('aria-busy');
   const count = $('ph-count');
-  const message = `${photos.length} of 3 added${photoActivity ? ` · ${photoActivity}` : ''}`;
+  const message = `${total()} of ${MAX_INSPIRATION} chosen${photoActivity ? ` · ${photoActivity}` : ''}`;
   if (count.textContent !== message) count.textContent = message;
 }
 async function withPhotoWork(activity: PhotoActivity, task: () => Promise<void>) {
@@ -128,12 +133,19 @@ const downscale = async (file: File): Promise<Blob> => {
 function renderPhotos(focusAfter?: 'add') {
   const grid = $('photos'), add = $('photo-add');
   grid.querySelectorAll('.c-ph:not(.c-add)').forEach((n) => n.remove());
+  site.forEach((id, i) => {
+    const c = creations.find((x) => x.slug === id); if (!c) return;
+    const tile = h('div', 'c-ph c-site'), img = h('img'), rm = h('button', 'c-rm');
+    img.src = c.poster ? `/media/video/${c.video!.slug}-poster.webp` : `/media/img/${c.slug}-480.webp`; img.alt = `Selected inspiration ${i + 1}: ${c.alt}`; img.width = 200; img.height = 200;
+    if (c.focus) img.style.objectPosition = c.focus;
+    rm.type = 'button'; rm.dataset.rmSite = id; rm.setAttribute('aria-label', `Remove selected inspiration ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
+  });
   photos.forEach((p, i) => {
     const tile = h('div', 'c-ph'), img = h('img'), rm = h('button', 'c-rm'); img.src = p.url; img.alt = `Inspiration photo ${i + 1}`; img.width = 200; img.height = 200;
     rm.type = 'button'; rm.dataset.rm = p.id; rm.setAttribute('aria-label', `Remove photo ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
   });
-  add.hidden = photos.length >= 3; s.photos = photos.length; syncPhotoControls();
-  if (focusAfter === 'add') (add.hidden ? q<HTMLElement>('[data-rm]') : $('f-ph')).focus();
+  add.hidden = total() >= MAX_INSPIRATION; s.photos = total(); syncPhotoControls();
+  if (focusAfter === 'add') (add.hidden ? q<HTMLElement>('[data-rm],[data-rm-site]') : $('f-ph')).focus();
 }
 async function upload(blob: Blob) {
   if (!uploadSession && !botToken) { pendingBlob = blob; ensureBot(); picMsg('Please complete the security check below and your photo will be added.'); $('bot4').scrollIntoView({ block: 'center' }); return; }
@@ -153,12 +165,19 @@ async function upload(blob: Blob) {
 $<HTMLInputElement>('f-ph').addEventListener('change', async (e) => {
   const input = e.currentTarget as HTMLInputElement, file = input.files?.[0]; input.value = ''; if (!file) return; picMsg('');
   if (busy || photoPending()) return;
-  if (photos.length >= 3) return picMsg('You can add up to three photos.');
+  if (total() >= MAX_INSPIRATION) return picMsg('You can choose up to three inspiration photos in total. Remove one to add another.');
   await withPhotoWork('Adding photo…', async () => {
     let blob: Blob; try { blob = await downscale(file); } catch { return picMsg('This photo format is not supported. Please choose a JPEG, PNG or WebP image (on iPhone, pick the photo from your library).'); }
     await upload(blob);
   });
 });
+$('photos').addEventListener('click', (e) => {
+  const rm = (e.target as Element).closest<HTMLButtonElement>('[data-rm-site]'); if (!rm || busy || photoPending()) return;
+  setSaved(getSaved().filter((id) => id !== rm.dataset.rmSite)); site = getSaved(); picMsg(''); renderPhotos('add');
+});
+// The same list can change in another tab or on another page of this tab: re-read it, never exceeding the combined limit.
+const resync = () => { if (busy) return; site = getSaved().slice(0, Math.max(0, MAX_INSPIRATION - photos.length)); renderPhotos(); };
+addEventListener('storage', resync); addEventListener('pageshow', resync);
 $('photos').addEventListener('click', async (e) => {
   const btn = (e.target as Element).closest<HTMLButtonElement>('[data-rm]'); if (!btn) return;
   const p = photos.find((x) => x.id === btn.dataset.rm); if (!p || busy || photoPending()) return;
@@ -179,7 +198,7 @@ async function send() {
   const errors = validate(s, flavours);
   if (Object.keys(errors).length) { showErrors(errors); status.textContent = 'Please check the highlighted details.'; return; }
   if (!botToken) { ensureBot(); botMsg('Please complete the security check before sending.', !widget); $('bot4').scrollIntoView({ block: 'center' }); return; }
-  const body = buildPayload(s, submissionId, photos.map((p) => p.id), botToken);
+  const body = buildPayload(s, submissionId, photos.map((p) => p.id), botToken, site);
   submissionAttempted = true;
   busy = true;
   // Prevent edits to the submitted snapshot while its receipt is still uncertain.
@@ -254,9 +273,12 @@ async function refreshFlavours() {
       flavours = retained ? [...next, selected] : next;
       const placeholder = new Option('Choose a flavour', '', false, !selected);
       placeholder.disabled = true;
-      const options = next.map(name => new Option(name, name));
-      if (retained) options.push(new Option(selected + ' — ask about availability', selected));
-      select.replaceChildren(placeholder, ...options, new Option(NOT_SURE, NOT_SURE));
+      const group = (label: string, names: string[], suffix = '') => { const g = document.createElement('optgroup'); g.label = label; g.append(...names.map(name => new Option(name + suffix, name))); return g; };
+      const specialty = next.filter(isSpecialtyFlavour), surcharge = `+$${SPECIALTY_FLAVOUR_CENTS / 100}`;
+      const groups = [group('Regular Flavours', next.filter(n => !isSpecialtyFlavour(n)))];
+      if (specialty.length) groups.push(group(`Specialty Flavours — Additional ${surcharge.slice(1)}`, specialty, ` (${surcharge})`));
+      const extra = retained ? [new Option(selected + ' — ask about availability', selected)] : [];
+      select.replaceChildren(placeholder, ...groups, ...extra, new Option(NOT_SURE, NOT_SURE));
       select.value = selected;
       if (retained) status.textContent = 'Flavour availability has changed. Your selection is retained as a request to confirm availability.';
       else if (selected) clear('flavour');

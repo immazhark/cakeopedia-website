@@ -20,7 +20,7 @@ test('production output is indexable with canonical URLs, a sitemap and no conce
   assert.ok(!('address' in ld) && !('aggregateRating' in ld) && !('priceRange' in ld), 'no unapproved facts');
   assert.match(read('robots.txt'), /Allow: \/\n[\s\S]*Sitemap: https:\/\/cakeopedia\.com\/sitemap\.xml/);
   const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.ok(urls.length > 20 && urls.every((u) => u.startsWith('https://cakeopedia.com/')));
+  assert.ok(urls.length >= 12 && urls.every((u) => u.startsWith('https://cakeopedia.com/')));
   for (const u of urls) assert.ok(existsSync(join(out, new URL(u).pathname, 'index.html')), `sitemap lists a missing page: ${u}`);
   assert.ok(!existsSync(join(out, 'concepts')) && !read('_headers').includes('X-Robots-Tag: noindex, nofollow\n/admin'));
   assert.match(read('admin/index.html'), /noindex/);
@@ -53,7 +53,7 @@ test('every indexable page has a unique title and a useful description; the than
     assert.ok(!seen.has(title), `${f}: duplicate title with ${seen.get(title)}`);
     seen.set(title, f);
   }
-  assert.ok(seen.size >= 30);
+  assert.ok(seen.size >= 12); // individual cake pages were retired, so only the real pages remain
 });
 
 

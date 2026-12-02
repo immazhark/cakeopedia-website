@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { celebrationCake, cupcakes, brownies, ingredientStatements, ingredientScope } from '../data/business';
-import { SIZES } from '../data/pricing';
+import { SIZES, isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS, SPECIALTY_NOTE } from '../data/pricing';
 import { configs } from '../data/serving';
 import { resolveCatalogue } from '../data/catalogue';
 import approved from '../data/catalogue-approved.json'; // the owner's last published snapshot; null until she publishes
@@ -9,9 +9,9 @@ import { formatMenuPrice } from '../data/menu-presentation';
 const cat = resolveCatalogue(approved);
 const fromCents = Math.min(...Object.values(cat.baseCents));
 const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
-// Rasmalai is listed last, with its own note (owner, 29 and 30 Nov 2026). Display order only: the catalogue keeps its own order.
-const isRasmalai = (f: { id: string }) => f.id === 'rasmalai-cake';
-const flavours = [...cat.flavours.filter((f) => !isRasmalai(f)), ...cat.flavours.filter(isRasmalai)];
+// Specialty Flavours (owner, 2 Dec 2026) are their own section; the regular list never repeats them. Availability still comes from the catalogue.
+const flavours = cat.flavours.filter((f) => !isSpecialtyFlavour(f.name));
+const specialty = cat.flavours.filter((f) => isSpecialtyFlavour(f.name));
 const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.servings;
 ---
 <Base title="Menu and Pricing · Cakeopedia Austin" description={`Menu and Pricing: custom cakes from ${formatMenuPrice(fromCents, 'fixed')} by size and servings, add-ons, Celebration Cakes at ${formatMenuPrice(cat.celebrationCents, 'fixed')}, cupcakes and brownies from Cakeopedia Austin.`} current="/menu/">
@@ -21,12 +21,22 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     <div class="menu-intro"><h2 id="flavours">Flavours</h2></div>
     <div class="menu-body">
       <ul class="flavours">
-        {flavours.map((f) => <li class={f.available ? undefined : 'paused'}><strong>{f.name}{f.available ? '' : ' · not available at the moment'}</strong><span>{f.description}</span>{isRasmalai(f) && <em class="extra">Extra charges for Rasmalai cake.</em>}</li>)}
+        {flavours.map((f) => <li class={f.available ? undefined : 'paused'}><strong>{f.name}{f.available ? '' : ' · not available at the moment'}</strong><span>{f.description}</span></li>)}
       </ul>
     </div>
   </div></section>
 
-  <section class="menu-sec section--beige" aria-labelledby="sizes"><div class="wrap menu-grid">
+  <section class="menu-sec section--beige" aria-labelledby="specialty"><div class="wrap menu-grid">
+    <div class="menu-intro"><h2 id="specialty">Specialty Flavours</h2></div>
+    <div class="menu-body">
+      <ul class="prices plain">
+        {specialty.map((f) => <li class={f.available ? undefined : 'paused'}><span>{f.name}{f.available ? '' : ' · not available at the moment'}<small>{f.description}</small></span> <strong>+{money(SPECIALTY_FLAVOUR_CENTS, 'fixed')}</strong></li>)}
+      </ul>
+      <p class="small">{SPECIALTY_NOTE}</p>
+    </div>
+  </div></section>
+
+  <section class="menu-sec" aria-labelledby="sizes"><div class="wrap menu-grid">
     <div class="menu-intro"><h2 id="sizes">Starting prices by size and servings</h2></div>
     <div class="menu-body">
       <table class="prices sizes"><thead><tr><th scope="col">Cake size</th><th scope="col">Starting price</th><th scope="col">Servings</th></tr></thead>
@@ -34,7 +44,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     </div>
   </div></section>
 
-  <section class="menu-sec" aria-labelledby="addons"><div class="wrap menu-grid">
+  <section class="menu-sec section--beige" aria-labelledby="addons"><div class="wrap menu-grid">
     <div class="menu-intro"><h2 id="addons">Add-ons</h2></div>
     <div class="menu-body">
       <ul class="prices plain">
@@ -44,7 +54,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     </div>
   </div></section>
 
-  <section class="section section--beige menu-sec" aria-labelledby="celebration"><div class="wrap menu-grid">
+  <section class="section menu-sec" aria-labelledby="celebration"><div class="wrap menu-grid">
     <div class="menu-intro">
       <h2 id="celebration">Celebration Cakes</h2>
       <p class="price-line"><strong>{money(cat.celebrationCents, 'fixed')}</strong> <span>{celebrationCake.diameterIn}-inch, {celebrationCake.layers} layers, {celebrationCake.shapes.join(' or ').toLowerCase()}</span></p>
@@ -57,7 +67,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     </div>
   </div></section>
 
-  <section class="section menu-sec" aria-labelledby="cupcakes"><div class="wrap menu-grid">
+  <section class="section section--beige menu-sec" aria-labelledby="cupcakes"><div class="wrap menu-grid">
     <div class="menu-intro">
       <h2 id="cupcakes">Cupcakes</h2>
       <p class="price-line"><strong>{money(cat.cupcakeDozenCents, 'fixed')}</strong> <span>per dozen</span></p>
@@ -68,7 +78,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     </div>
   </div></section>
 
-  <section class="section section--beige menu-sec" aria-labelledby="brownies"><div class="wrap menu-grid">
+  <section class="section menu-sec" aria-labelledby="brownies"><div class="wrap menu-grid">
     <div class="menu-intro">
       <h2 id="brownies">Brownies</h2>
       <p>{brownies.description}</p>
@@ -82,7 +92,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     </div>
   </div></section>
 
-  <section class="section menu-sec" aria-labelledby="ingredients"><div class="wrap menu-grid">
+  <section class="section section--beige menu-sec" aria-labelledby="ingredients"><div class="wrap menu-grid">
     <div class="menu-intro"><h2 id="ingredients">Ingredients</h2></div>
     <div class="menu-body">
       <ul class="plain">{ingredientStatements.map((s) => <li>{s}</li>)}</ul>
@@ -106,7 +116,6 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
   .flavours, .plain { list-style: none; padding: 0; margin: 0 0 var(--space-2); }
   .flavours li { display: grid; align-content: start; gap: .15rem; padding-block: .6rem; border-top: 1px solid var(--border); }
   .flavours li span { font-size: var(--step--1); }
-  .flavours li .extra { font-size: var(--step--1); font-style: normal; font-weight: 600; color: var(--butter-deep); }
   .flavours li.paused strong { font-weight: 500; font-style: italic; }
   .prices { width: 100%; border-collapse: collapse; }
   .plain li { padding-block: .6rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }

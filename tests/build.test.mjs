@@ -16,21 +16,37 @@ test('home is a non-indexable preview with accessible structure, no form and no 
   assert.match(robots, /Disallow: \//);
 });
 
-test('every creation page has explicit image dimensions, alt text and a non-menu notice', async () => {
-  const index = await read('creations/index.html');
-  const slugs = [...index.matchAll(/href="\/creations\/([a-z0-9-]+)\/"/g)].map((m) => m[1]);
-  assert.ok(slugs.length >= 15);
-  for (const slug of new Set(slugs)) {
-    const html = await read(`creations/${slug}/index.html`);
-    assert.match(html, /<h1/);
-    assert.match(html, /not an item you can order as shown/);
-    assert.doesNotMatch(html, /\$\d/); // no invented prices
-    for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
-      assert.match(img, /\bwidth="\d+"/);
-      assert.match(img, /\bheight="\d+"/);
-      assert.match(img, /\balt="[^"]+"/);
+test('individual cake pages are retired: galleries show photographs only, with no names, labels or detail links (owner, 2 Dec 2026)', async () => {
+  // Parsed from source: the module's JSON import needs an import attribute under plain Node.
+  const source = (await import('node:fs')).readFileSync(new URL('../src/data/creations.ts', import.meta.url), 'utf8');
+  const creations = [...source.matchAll(/\{ slug: '([a-z0-9-]+)', title: '([^']+)', cats: \[([^\]]+)\]/g)].map((m) => ({ slug: m[1], title: m[2], cats: [...m[3].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]) }));
+  assert.ok(creations.length >= 20);
+  const categories = { floral: 1, 'custom-theme': 1, vintage: 1 };
+  const { existsSync } = await import('node:fs');
+  assert.equal(existsSync(new URL('../dist/creations/', import.meta.url)), false, 'no /creations/ pages are built');
+  const seen = new Set();
+  for (const cat of Object.keys(categories)) {
+    const html = await read(`collections/${cat}/index.html`);
+    const items = creations.filter((c) => c.cats.includes(cat));
+    assert.equal((html.match(/class="gal-item"/g) ?? []).length, items.length, cat);
+    assert.doesNotMatch(html, /href="\/creations\//);
+    const gallery = html.slice(html.indexOf('<ul class="gal"'), html.indexOf('</ul>', html.indexOf('<ul class="gal"')));
+    assert.doesNotMatch(gallery, /<h[1-6]|<figcaption|class="meta"|class="card"/, 'no per-photo headings or captions');
+    for (const c of items) {
+      seen.add(c.slug);
+      assert.ok(!gallery.includes(`>${c.title}<`), `title of ${c.slug} is not visible`);
+      assert.ok(gallery.includes(`data-pick="${c.slug}"`), `${c.slug} can be used as inspiration`);
     }
+    for (const img of gallery.match(/<img\b[^>]*>/g) ?? []) { assert.match(img, /\bwidth="\d+"/); assert.match(img, /\bheight="\d+"/); assert.match(img, /\balt="[^"]{12,}"/); }
+    assert.equal((gallery.match(/<span>Use as inspiration<\/span>/g) ?? []).length, items.length);
   }
+  assert.equal(seen.size, creations.length, 'every photograph is in a category');
+  // Old individual URLs resolve to a category gallery rather than breaking, with and without the trailing slash.
+  const redirects = await read('_redirects');
+  for (const c of creations) { assert.ok(redirects.includes(`/creations/${c.slug}/ /collections/${c.cats[0]}/ 301`), c.slug); assert.ok(redirects.includes(`/creations/${c.slug} /collections/${c.cats[0]}/ 301`), c.slug); }
+  assert.match(redirects, /\/creations\/ \/collections\/ 301/);
+  const sitemap = await read('sitemap.xml');
+  assert.doesNotMatch(sitemap, /\/creations\//);
 });
 
 test('enquiry stays closed: no form, no file input, and links to Instagram', async () => {
@@ -43,7 +59,7 @@ test('enquiry stays closed: no form, no file input, and links to Instagram', asy
 });
 
 test('no original-media paths or private provenance in built pages', async () => {
-  for (const p of ['index.html', 'creations/index.html']) {
+  for (const p of ['index.html', 'collections/floral/index.html']) {
     const html = await read(p);
     assert.doesNotMatch(html, /CakeopediaMedia|C:\\|OneDrive|\.HEIC|1000\d{6}/i);
   }
@@ -54,14 +70,12 @@ test('collections are crawlable links with correct semantics, and the preview em
     const html = await read(`collections/${cat}/index.html`);
     assert.match(html, /<h1/);
     assert.match(html, /aria-current="page"/);
-    assert.doesNotMatch(html, /aria-pressed/);
   }
-  assert.match(await read('creations/index.html'), /href="\/collections\/floral\/"/);
   assert.match(await read('_redirects'), /\/collections\/celebration\/ \/collections\/custom-theme\/ 301/); // retired categories keep working as real 301s
   assert.match(await read('_redirects'), /\/collections\/minis \/collections\/custom-theme\/ 301/);
   const hub = await read('collections/index.html');
   assert.match(hub, /href="\/menu\/"[^>]*>Menu and Pricing<\/a>/);
-  assert.deepEqual([...hub.matchAll(/class="c-cat c-cat--\d"/g)].length, 3); // exactly three inspiration categories
+  assert.deepEqual([...hub.matchAll(/class="c-cat"/g)].length, 3); // exactly three inspiration categories
   for (const k of ['floral', 'custom-theme', 'vintage']) assert.match(hub, new RegExp(`href="/collections/${k}/"`));
   assert.match(await read('_headers'), /X-Robots-Tag: noindex/);
   assert.match(await read('_headers'), /Content-Security-Policy: frame-ancestors 'none'\r?\n  X-Frame-Options: DENY/);
@@ -88,7 +102,10 @@ test('30 Nov owner amendments: menu order, price/serving rows, no rejected copy,
   const order = ['Flavours', 'Starting prices by size and servings', 'Add-ons', 'Celebration Cakes', 'Cupcakes', 'Brownies'].map((h) => menu.indexOf(h, menu.indexOf('Baked from scratch')));
   assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), 'section order');
   for (const row of ['6 inches From $135 Serves 20 people', '7 inches From $145 Serves 25 people', '8 inches From $170 Serves 32 people', '9 inches From $210 Serves 38 people', '10 inches From $250 Serves 45 people', 'Artificial flowers $15', 'Acrylic topper Subject to size and availability. $20']) assert.ok(menu.includes(row), row);
-  assert.ok(menu.indexOf('Rasmalai Cake') > menu.indexOf('Coffee Chocolate Cake') && menu.includes('Extra charges for Rasmalai cake.'));
+  assert.ok(menu.includes('Specialty Flavours') && menu.includes('Specialty flavours are available for an additional $15 on the applicable cake price.') && !menu.includes('Extra charges for Rasmalai'));
+  const regular = menu.slice(menu.indexOf('id="flavours"'), menu.indexOf('id="specialty"')); // the regular list never repeats a specialty flavour
+  assert.ok(!/Rasmalai|Lemon Blueberry/.test(regular));
+  assert.equal(menu.split('+$15').length - 1, 2);
   assert.doesNotMatch(menu, /In short|being confirmed for the current season|Choose a flavour, tell us/i);
   assert.match(await read('menu/index.html'), /href="\/size-guide\/"/);
   const size = text(await read('size-guide/index.html')), care = text(await read('cake-care/index.html'));

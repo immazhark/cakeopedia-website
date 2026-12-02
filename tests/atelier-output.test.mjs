@@ -8,7 +8,7 @@ const read = (p) => readFileSync(new URL(p, dist), 'utf8');
 test('all owner-cleared media is shipped and listed: seven designs, two studio clips, the logo', () => {
   for (const f of ['blush-gold', 'blush-roses', 'wedding', 'red-roses', 'pink-roses', 'fruit', 'minis', 'cut-blush']) assert.ok(existsSync(new URL(`atelier/img/${f}.webp`, dist)), f);
   for (const f of ['minis-loop.mp4', 'minis-poster.jpg', 'heorshe-loop.mp4', 'heorshe-poster.jpg']) assert.ok(existsSync(new URL(`atelier/video/${f}`, dist)), f);
-  assert.equal((read('collections/index.html').match(/data-open=/g) ?? []).length, 7);
+  assert.equal((read('collections/index.html').match(/data-open=/g) ?? []).length, 0, 'the hub lists three categories, not individual cakes');
   assert.match(read('index.html'), /brand\/badge-320\.webp/);
 });
 
@@ -35,7 +35,7 @@ test('no internal placeholder is published, and the restored arrangements appear
   for (const p of ['index', 'how-it-works/index', 'enquiry-received/index', 'faq/index', 'collections/index']) assert.doesNotMatch(read(`${p}.html`), /To confirm with the owner|to confirm with the owner/i, p);
   const how = read('how-it-works/index.html');
   assert.match(how, /same or next weekday/);
-  assert.match(how, /weekends, generally between 10 AM and 5 PM/);
+  assert.match(how, /Tech Ridge area in North Austin, 11 AM–4 PM[\s\S]*30-minute pickup window[\s\S]*running late/);
   assert.match(how, /extra charge/);
   assert.match(read('enquiry-received/index.html'), /same or next weekday/);
 });
@@ -82,7 +82,7 @@ test('all public tab bars use the four meaningful icons in equal slots', () => {
 
 
 test('collection hierarchy highlights the section with accurate current-page semantics', () => {
-  for(const [path,state] of [['collections/index.html','page'],['collections/floral/index.html','location'],['collections/custom-theme/index.html','location'],['collections/vintage/index.html','location'],['creations/index.html','location']]){
+  for(const [path,state] of [['collections/index.html','page'],['collections/floral/index.html','location'],['collections/custom-theme/index.html','location'],['collections/vintage/index.html','location']]){
     const html=read(path);
     const navs=[...html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)].map(m=>m[0]).filter(n=>/class="[^"]*\bc-dnav\b|aria-label="Primary mobile"/.test(n));
     assert.equal(navs.length,2,path);

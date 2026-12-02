@@ -25,7 +25,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 |---|---|---|---|
 | Reply time | Generally the same or next weekday. | CONFIRMED | repo ("same or next day"), relayed 2026-11-29 ("weekday") |
 | Lead time | About two weeks' notice recommended; short-notice requests subject to availability. | CONFIRMED | repo |
-| Pickup | Usually weekends, generally 10 AM to 5 PM; timing may differ by agreement. Exact pickup address stays private. | CONFIRMED | relayed 2026-11-29; repo says "arranged personally" |
+| Pickup | SUPERSEDED 2 Dec 2026 by section 3a (Tech Ridge area, 11 AM–4 PM, 30-minute window). Exact pickup address stays private. | CONFIRMED | owner, 2 Dec 2026 |
 | Delivery | Paid, depends on location, generally weekends. North Austin. | PARTIAL: exact ZIP codes/boundaries and charges or pricing method unanswered | repo, relayed 2026-11-29 |
 | Payment | Zelle, verified manually by the owner. No payment identifier is ever published. | CONFIRMED | repo |
 | Deposit | 50% advance confirms the order; remaining 50% due at least 48 hours before pickup or delivery. | CONFIRMED | repo, 26 Nov |
@@ -51,6 +51,16 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Menu currency | Menus date from Jun-Aug 2024; she flags any change while reviewing /menu/. | AWAITING FINAL ACCEPTANCE | repo |
 | Rasmalai on vanilla cupcakes | A 2026-11-29 instruction asked to remove a Rasmalai "topping" from vanilla cupcakes. No record of a cupcake "topping" list exists in the repo or its history; `business.ts` lists Rasmalai only as a filling option, which the compliance note also treats as a filling. Left unchanged until the owner confirms which she means. | UNANSWERED | repo (searched docs and git history 2026-11-29) |
 | Narrow cupcake points | (a) Are caramel and chocolate ganache one filling or two? (b) With several dozen, may each dozen be a different flavour? | UNANSWERED | repo (owner-acceptance s.3) |
+
+### 3a. Owner amendments of 2 Dec 2026 (supersede conflicting earlier rows above)
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Specialty Flavours | A separate "Specialty Flavours" section in Menu and Pricing and an optgroup in the enquiry selector: exactly **Rasmalai +$15** and **Lemon Blueberry +$15**, "on the applicable cake price". Note: "Specialty flavours are available for an additional $15 on the applicable cake price." They are not repeated in the regular list. All other flavours and prices unchanged. This supersedes the 29 Nov "no Rasmalai amount" row and the "Extra charges for Rasmalai cake." note (both retired). Not decided, so left to the personal quotation: whether the charge applies per tier, per batch or to other products. Single source: `src/data/pricing.ts` (`SPECIALTY_FLAVOUR_CENTS`, `specialtySurchargeCents`); the Worker never accepts a client amount. | CONFIRMED | owner, 2 Dec 2026 |
+| Pickup | Tech Ridge area in North Austin; hours 11 AM–4 PM; a 30-minute pickup window; "If you are running late, please let us know." Shown on the enquiry form, FAQ and How to place an order (`fulfilment.pickup`). Supersedes "usually weekends, generally 10 AM to 5 PM". No address, pickup days, late fee, cancellation penalty or booking system. | CONFIRMED | owner, 2 Dec 2026 |
+| Individual cakes | No individual cake pages, names, descriptions, category labels per photo or detail dialogs. Galleries are photographs only; a simple image viewer is kept. Old `/creations/<slug>/` URLs 301 to their category; `/creations/` to `/collections/`. Internal ids, alt text and media are kept. | CONFIRMED | owner, 2 Dec 2026 |
+| Home inspiration | Heading "Find your inspiration." with three compact side-by-side cards: Floral Cakes, Custom Theme Cakes, Vintage Cakes. | CONFIRMED | owner, 2 Dec 2026 |
+| Use as inspiration | Customers pick gallery photographs on the site instead of screenshots. Up to three pictures in total (implementation default: the limit is combined across website-selected and uploaded pictures unless the owner says otherwise). Sent as validated internal ids, never URLs or image copies; the owner's email and dashboard show which photographs were chosen. Personal uploads stay. | CONFIRMED (combined limit is a default) | owner, 2 Dec 2026 |
+| Next photographs | The owner will send more photographs within days; galleries and media pipeline are built to absorb them. | OPEN (waiting on assets) | owner, 2 Dec 2026 |
 
 ## 4. Ingredients and dietary
 | Item | Decision | Status | Source |

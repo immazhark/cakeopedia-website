@@ -21,8 +21,8 @@ export const flavours: readonly Flavour[] = [
   { id: 'biscoff-chocolate-delight', name: 'Biscoff Chocolate Delight', description: 'Chocolate cake filled with Biscoff spread and finished with Biscoff-flavoured buttercream.' },
   { id: 'nutella-nirvana', name: 'Nutella Nirvana', description: 'Chocolate cake layers filled with Nutella and finished with Nutella-infused buttercream.' },
   { id: 'dulce-de-leche-delight', name: 'Dulce de Leche Delight', description: 'Chocolate cake filled with dulce de leche, topped with dulce de leche buttercream and caramel sauce.' },
-  { id: 'rasmalai-cake', name: 'Rasmalai Cake', description: 'Vanilla sponge infused with saffron and cardamom, filled with creamy rasmalai pieces and finished with Swiss meringue buttercream.' },
-  { id: 'lemon-blueberry', name: 'Lemon Blueberry Cake', description: 'Blueberry sponge filled with lemon curd and frosted with Swiss meringue buttercream.' },
+  { id: 'rasmalai-cake', name: 'Rasmalai', description: 'Vanilla sponge infused with saffron and cardamom, filled with creamy rasmalai pieces and finished with Swiss meringue buttercream.' },
+  { id: 'lemon-blueberry', name: 'Lemon Blueberry', description: 'Blueberry sponge filled with lemon curd and frosted with Swiss meringue buttercream.' },
   { id: 'chocolate-caramel', name: 'Chocolate Caramel Cake', description: 'Rich chocolate cake layers filled with smooth caramel.' },
   { id: 'coffee-chocolate', name: 'Coffee Chocolate Cake', description: 'Espresso-infused chocolate cake filled and frosted with mocha buttercream.' },
 ];
@@ -85,10 +85,11 @@ export const paymentTerms = [
 ] as const;
 
 // General fulfilment arrangements confirmed by the owner (docs/owner-confirmations.md, s.2). Qualified wording: arrangements, never guarantees.
+export const pickupInfo = { place: 'Tech Ridge area, North Austin', hours: '11 AM–4 PM', window: 'A 30-minute pickup window is provided. If you are running late, please let us know.' } as const;
 export const fulfilment = {
   reply: 'We generally reply the same or next weekday.',
   notice: 'Two weeks’ notice is recommended. Short-notice requests are possible subject to availability, so send an enquiry with your date and we will tell you.',
-  pickup: 'Pickup is usually on weekends, generally between 10 AM and 5 PM. The time can be adjusted when we agree your order.',
+  pickup: 'Pickup is from the Tech Ridge area in North Austin, 11 AM–4 PM. A 30-minute pickup window is provided. If you are running late, please let us know.',
   delivery: 'Delivery is available for an extra charge. It depends on your location and is generally on weekends. We serve North Austin and confirm whether we can reach you when we quote.',
 } as const;
 

@@ -92,7 +92,7 @@ try {
   assertSmokeMailStatus(await admin(`/admin/api/enquiries/${crypto.randomUUID()}/messages`), false);
 
   // 1. Public pages at phone width.
-  for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/creations/']) {
+  for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/collections/floral/']) {
     const res = await page.goto(BASE + path, { waitUntil: 'load' });
     const m = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length, robots: document.querySelector('meta[name=robots]')?.content ?? '' }));
     check(res.status() === 200 && m.over <= 0 && m.broken === 0, `${path}: ${res.status()}, overflow ${m.over}px, broken images ${m.broken}`);
@@ -123,7 +123,7 @@ try {
   await page.setInputFiles('#f-ph', { name: 'ok.png', mimeType: 'image/png', buffer: png });
   console.log('>>> Complete the security check for the photo, if prompted.');
   await page.locator('#bot4').scrollIntoViewIfNeeded(); await page.bringToFront();
-  await page.getByText('1 of 3 added', { exact:true }).waitFor({ timeout: 180000 });
+  await page.getByText('1 of 3 chosen', { exact:true }).waitFor({ timeout: 180000 });
   check(true, 'valid photo accepted and attached');
   console.log('>>> Complete the security check again before sending.');
   await page.locator('#bot4').scrollIntoViewIfNeeded();
