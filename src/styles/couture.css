@@ -110,7 +110,6 @@ html.c-lock{overflow:hidden}
 /* Keep the entire cake inside the stage, including a visible gutter during entrance motion. */
 .c-stage{position:relative;height:330px;order:1;min-inline-size:0}
 .c-arch{position:absolute;inset-inline:0;bottom:10px;width:min(240px,100%);height:min(300px,calc(100% - 20px));margin-inline:auto;border:1px solid var(--line-d);border-bottom:0;border-radius:120px 120px 0 0}
-.c-stage img{position:absolute;left:50%;bottom:10px;height:calc(100% - 20px);width:auto;max-inline-size:100%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 20px 22px rgba(0,0,0,.5))}
 .c-htxt{order:2;margin-top:20px;min-inline-size:0}
 .cx .c-hero h1{font-size:40px;line-height:1;margin-top:12px}
 .cx .c-hero h1 .c-script{font-size:46px;display:block;margin-top:2px;line-height:1.05}
@@ -135,8 +134,7 @@ html.c-lock{overflow:hidden}
   .c-htxt{order:1;flex:0 0 46%;display:flex;flex-direction:column;justify-content:center;margin:0;padding:56px 24px 56px 0}
   .c-stage{order:2;flex:1;height:auto;min-height:620px}
   .c-arch{width:min(460px,100%);height:min(640px,76vh,calc(100% - 80px));border-radius:230px 230px 0 0;bottom:56px}
-  .c-stage img{height:min(670px,80vh,calc(100% - 76px));bottom:52px}
-  .cx .c-hero h1{font-size:clamp(68px,6.2vw,96px);margin-top:18px}
+    .cx .c-hero h1{font-size:clamp(68px,6.2vw,96px);margin-top:18px}
   .cx .c-hero h1 .c-script{font-size:clamp(74px,6.7vw,104px)}
   .cx .c-hero .c-sub{font-size:19px;margin-top:22px}
   .c-ctas{flex-direction:row;flex-wrap:wrap;align-items:center;gap:28px;margin-top:34px}
@@ -144,7 +142,7 @@ html.c-lock{overflow:hidden}
 }
 @media (prefers-reduced-motion:no-preference){
   .c-arch{animation:c-archin .8s var(--ease) both}
-  .c-stage img{animation:c-settle .9s .08s var(--ease) both}
+  .c-orbit{animation:c-spin 1.2s var(--ease) both}
   .c-hero .c-eyebrow,.c-hero h1,.c-hero .c-sub,.c-hero .c-ctas{animation:c-fup .7s var(--ease) both}
   .c-hero h1{animation-delay:.18s}.c-hero .c-sub{animation-delay:.3s}.c-hero .c-ctas{animation-delay:.4s}
 }
@@ -490,3 +488,18 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-selbar2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:36px;padding:16px 18px;border:1px solid var(--line-l);border-radius:var(--r);background:var(--beige)}
 .c-selbar2[hidden]{display:none}
 .c-selbar2 p{font-weight:500;font-size:15px}
+
+/* hero orbit: five photographs travelling round an ellipse (cover-flow turned into a circle). --a is the ring angle in 72deg steps and is animated, so every card eases along the same path. */
+@property --a{syntax:'<number>';inherits:true;initial-value:0}
+.c-stage{container-type:size}
+.c-orbit{position:absolute;inset:0;perspective:1100px;--th:min(calc(100cqh - 20px),64cqw);--tw:calc(var(--th)*.8);--rx:calc(50cqw - var(--tw)*.5 - 10px);--rz:calc(var(--tw)*.7)}
+.c-ring{position:absolute;left:50%;top:50%;width:var(--tw);height:var(--th);margin:calc(var(--th)/-2) 0 0 calc(var(--tw)/-2);padding:0;transform-style:preserve-3d;transition:--a 1.2s cubic-bezier(.22,.8,.26,1)}
+.c-ring li{--t:calc((var(--i) - var(--a))*360deg/var(--n));position:absolute;inset:0;list-style:none;transform:translateX(calc(sin(var(--t))*var(--rx))) translateZ(calc((cos(var(--t)) - 1)*var(--rz))) rotateY(calc(sin(var(--t))*-34deg));border-radius:26px 26px 10px 10px;overflow:hidden;border:1px solid var(--line-d);box-shadow:0 22px 34px rgba(0,0,0,.45);opacity:calc(.62 + .38*cos(var(--t)))}
+.c-ring img{width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+.c-orb-b{position:absolute;z-index:3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);background:rgba(14,23,17,.55);color:#fff9f0;cursor:pointer}
+.c-orb-b:hover{background:rgba(14,23,17,.8)}
+.c-orb-prev{left:0;top:50%;margin-top:-22px}.c-orb-next{right:0;top:50%;margin-top:-22px}.c-orb-pause{right:0;bottom:0}
+.c-orb-pause[aria-pressed=false] .c-ic-play,.c-orb-pause[aria-pressed=true] .c-ic-pause{display:none}
+@keyframes c-spin{from{transform:rotateY(-25deg) scale(.95)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.c-ring{transition:none}}
+@media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 56px),60cqw,640px)}.c-orb-prev{left:8px}.c-orb-next{right:8px}}
