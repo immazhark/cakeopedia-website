@@ -205,7 +205,10 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await p.route('**/*',r=>{
           const u=new URL(r.request().url());
           if(u.origin!==base.origin)return r.abort();
-          return /^\/media\/img\/crimson-cascade-1280\.webp$/.test(u.pathname)?r.abort():r.continue();
+          if(/^\/media\/img\/crimson-cascade-1280\.webp$/.test(u.pathname))return r.abort();
+          // Gallery media is gitignored, so CI has none: serve a 1x1 PNG for every other photograph so "ready" is a real load.
+          if(/^\/media\/img\/.*\.webp$/.test(u.pathname))return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});
+          return r.continue();
         });
         await p.goto(new URL('/collections/floral/',base).href);
         await p.locator('[data-open="blush-rose-marble"]').click();
