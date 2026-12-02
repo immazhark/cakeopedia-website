@@ -9,7 +9,7 @@ import { bySlug, cover } from '../data/creations';
 import { designById, imageOf, srcsetOf, INSTAGRAM_URL } from '../data/atelier';
 const D = (id: string) => designById(id)!;
 const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
-const first = cover(bySlug('blush-rose-marble'));
+const first = cover(bySlug('gold-leaf-garden'));
 ---
 <Base title="Cakeopedia Austin · Handmade vintage and floral cakes" description="Cakeopedia Austin makes handmade vintage and floral celebration cakes in Austin, Texas. Browse real cakes and see how ordering works." current="/" image="/atelier/img/blush-gold.webp" bakery>
   <link slot="head" rel="preload" as="image" imagesrcset={first.srcset} imagesizes="(min-width:1024px) 330px, 200px" fetchpriority="high" />

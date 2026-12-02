@@ -1,7 +1,7 @@
 ---
 // Hero: five genuine cake photographs on a slowly turning 3D ring. Motion is decoration only: with scripts off or reduced motion the ring is still and the buttons turn it.
 import { bySlug, cover } from '../data/creations';
-const slides = ['blush-rose-marble', 'crimson-cascade', 'pink-rose-crown', 'pampas-and-peach-roses', 'gold-leaf-garden'].map((s) => ({ c: bySlug(s), p: cover(bySlug(s)) }));
+const slides = ['gold-leaf-garden', 'ruby-rose-mr-and-mrs', 'white-feather-bloom', 'pampas-and-peach-roses', 'pink-rose-crown'].map((s) => ({ c: bySlug(s), p: cover(bySlug(s)) }));
 ---
 <div class="c-orbit" role="group" aria-roledescription="carousel" aria-label="Featured cakes" data-orbit style={`--n:${slides.length}`}>
   <ul class="c-ring">
@@ -11,6 +11,7 @@ const slides = ['blush-rose-marble', 'crimson-cascade', 'pink-rose-crown', 'pamp
       </li>
     ))}
   </ul>
+  <div class="c-orb-ticks" aria-hidden="true">{slides.map((_, i) => <i data-on={i === 0 ? '' : undefined}></i>)}</div>
   <button type="button" class="c-orb-b c-orb-prev" data-orb-prev aria-label="Previous cake"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="c-orb-b c-orb-next" data-orb-next aria-label="Next cake"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="c-orb-b c-orb-pause" data-orb-pause aria-pressed="false" aria-label="Pause rotation" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="c-ic-pause" d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="c-ic-play" d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
@@ -27,10 +28,11 @@ const slides = ['blush-rose-marble', 'crimson-cascade', 'pink-rose-crown', 'pamp
     const show = () => {
       ring.style.setProperty('--a', String(i));
       const f = ((i % n) + n) % n;
-      items.forEach((li, k) => { li.toggleAttribute('data-front', k === f); li.setAttribute('aria-hidden', k === f ? 'false' : 'true'); });
+      items.forEach((li, k) => { li.toggleAttribute('data-front', k === f); li.setAttribute('aria-hidden', k === f ? 'false' : 'true'); ticks[k]?.toggleAttribute('data-on', k === f); });
     };
+    const ticks = [...root.querySelectorAll('.c-orb-ticks i')];
     const go = (d: number) => { i += d; show(); };
-    const tick = () => { clearInterval(timer); if (!still && !userPaused && !hold && !document.hidden) timer = window.setInterval(() => go(1), 4200); };
+    const tick = () => { clearInterval(timer); const run = !still && !userPaused && !hold && !document.hidden; root.classList.toggle('is-playing', run); if (run) timer = window.setInterval(() => go(1), 4200); };
     root.querySelector('[data-orb-prev]')!.addEventListener('click', () => { go(-1); tick(); });
     root.querySelector('[data-orb-next]')!.addEventListener('click', () => { go(1); tick(); });
     root.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else return; tick(); });
