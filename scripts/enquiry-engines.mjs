@@ -358,18 +358,18 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.setInputFiles('#f-ph', { name: 'synthetic.png', mimeType: 'image/png', buffer: picture });
         try {
           await page.waitForFunction(()=>document.getElementById('photos')?.getAttribute('aria-busy')==='true');
-          assert.equal(await page.locator('#ph-count').textContent(),'0 of 3 added · Adding photo…');
+          assert.equal(await page.locator('#ph-count').textContent(),'0 of 3 chosen · Adding photo…');
           assert.equal(await page.locator('#f-ph').isDisabled(),true);
         } finally { releaseUpload(); }
-        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added' && !document.getElementById('f-ph').disabled);
+        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 chosen' && !document.getElementById('f-ph').disabled);
         assert.equal(uploads, 1);
         await page.getByRole('button', { name: 'Remove photo 1' }).click();
         try {
           await page.waitForFunction(()=>document.getElementById('photos')?.getAttribute('aria-busy')==='true');
-          assert.equal(await page.locator('#ph-count').textContent(),'1 of 3 added · Removing photo…');
+          assert.equal(await page.locator('#ph-count').textContent(),'1 of 3 chosen · Removing photo…');
           assert.equal(await page.locator('#f-ph').isDisabled(),true);
         } finally { releaseRemoval(); }
-        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '0 of 3 added');
+        await page.waitForFunction(() => document.getElementById('ph-count')?.textContent === '0 of 3 chosen');
         assert.equal(removals, 1);
         await page.waitForFunction(()=>document.activeElement?.id==='f-ph');
         assert.equal(await page.evaluate(() => document.activeElement?.id), 'f-ph', 'focus returns after photo removal');

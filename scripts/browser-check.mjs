@@ -122,7 +122,7 @@ try {
     if (!r1 || r1.status() === 403) console.log('SKIP enquiry with pictures: the test widget did not produce a token');
     else {
       check(r1.status() === 201 && uploads[0] === true, `first picture accepted (${r1.status()}) with the security token`);
-      await fp.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added' && !document.getElementById('f-ph').disabled);
+      await fp.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 chosen' && !document.getElementById('f-ph').disabled);
       const second = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
       await fp.setInputFiles('#f-ph', { name: 'two.png', mimeType: 'image/png', buffer: await pic('#91ae8f') });
       const r2 = await second.catch(() => null);
@@ -171,7 +171,7 @@ try {
       check(submitted.length === 0, 'enquiry cannot submit before selected photo finishes uploading');
       check(await p.locator('#f-ph').isDisabled(), 'file input cannot start a second concurrent photo operation');
       releaseUpload();
-      await p.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 added');
+      await p.waitForFunction(() => document.getElementById('ph-count')?.textContent === '1 of 3 chosen');
       await p.locator('#btn-next').evaluate((e) => e.click());
       await p.waitForTimeout(300);
       check(submitted.length === 1 && submitted[0].attachmentIds?.[0] === attachmentId, 'enquiry submits once with the completed attachment');

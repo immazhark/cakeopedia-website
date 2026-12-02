@@ -123,7 +123,7 @@ try {
   await page.setInputFiles('#f-ph', { name: 'ok.png', mimeType: 'image/png', buffer: png });
   console.log('>>> Complete the security check for the photo, if prompted.');
   await page.locator('#bot4').scrollIntoViewIfNeeded(); await page.bringToFront();
-  await page.getByText('1 of 3 added', { exact:true }).waitFor({ timeout: 180000 });
+  await page.getByText('1 of 3 chosen', { exact:true }).waitFor({ timeout: 180000 });
   check(true, 'valid photo accepted and attached');
   console.log('>>> Complete the security check again before sending.');
   await page.locator('#bot4').scrollIntoViewIfNeeded();
