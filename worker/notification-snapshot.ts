@@ -1,3 +1,4 @@
+import { specialtySurchargeCents, SPECIALTY_FLAVOUR_CENTS } from '../src/data/pricing.ts';
 // Pure, provisional message builder. Persist the exact bytes before sending.
 // Copy and sender identity require approval before production activation.
 type Config = Readonly<{ from: string; owner: string; site?: string }>;
@@ -20,6 +21,13 @@ function ownerMessage(config: Config, reference: string, contact: Contact, d: En
   const rows: [string, string][] = [['Customer name', str(p.name)], ['Contact details', `${contact.kind}: ${contact.value}`], ['Requested date', str(p.eventDate)],
     ['Serving size', p.servings == null ? 'Not given' : String(p.servings)], ['Flavour', str(p.flavour)], ['Theme', str(p.theme)], ['Additional comments / Customisation', str(p.notes)],
     ['Inspiration pictures', d.pictures ? `${d.pictures} (view them in the dashboard)` : 'None']];
+  // Specialty flavour (owner, 2 Dec 2026): the charge is derived here from the flavour name, never read from the customer's payload.
+  if (specialtySurchargeCents(str(p.flavour)) > 0) rows.splice(5, 0, ['Specialty flavour charge', `+$${SPECIALTY_FLAVOUR_CENTS / 100} on the applicable cake price`]);
+  // Gallery photographs the customer chose as inspiration: stable ids, each with its public photograph so the owner can see exactly which.
+  const base = config.site && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(config.site) ? config.site : '';
+  const picked = Array.isArray(p.creationIds) ? p.creationIds.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x)) : [];
+  const photoUrl = (id: string) => base + (id === 'vintage-piped-castle' ? '/media/video/vintage-piped-castle-poster.webp' : `/media/img/${id}-800.webp`);
+  rows.push(['Selected website photographs', picked.length ? picked.map((id, i) => `${i + 1}. ${id}${base ? ' ' + photoUrl(id) : ''}`).join('\n') : 'None']);
   const when = new Date(d.createdAt).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) + ' Chicago time';
   const text = ['New Cake Enquiry', '', ...rows.map(([k, v]) => `${k}: ${v}`), '',
     link ? `View complete enquiry and inspiration pictures:\n${link}` : 'View the complete enquiry and pictures in the private owner dashboard.', '',

@@ -1,0 +1,26 @@
+---
+// Image-focused full-screen viewer (owner, 2 Dec 2026): the photograph, previous/next, close and the inspiration toggle. No names, descriptions or detail links.
+// Opened and paged by scripts/lookbook.ts from the gallery photographs on the page.
+import Icon from './Icon.astro';
+---
+<dialog id="viewer" class="cx c-dlg c-viewer" aria-label="Photograph viewer">
+  <div class="c-scrim" data-dlg-close></div>
+  <div class="c-panel">
+    <div class="c-media">
+      <div id="viewer-stage" class="c-vstage"></div>
+      <video id="viewer-video" controls playsinline preload="none" hidden></video>
+      <div class="c-mtop"><button class="c-ico" type="button" data-dlg-close aria-label="Close photograph" id="viewer-close"><Icon name="close" /></button></div>
+      <div class="c-pager">
+        <button class="c-ico" type="button" id="viewer-prev" aria-label="Previous photograph"><Icon name="back" /></button>
+        <span id="viewer-count" aria-hidden="true"></span><span id="viewer-announce" class="c-sr" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button class="c-ico" type="button" id="viewer-next" aria-label="Next photograph"><Icon name="next" /></button>
+      </div>
+    </div>
+    <div class="c-vbar">
+      <p class="c-photo-feedback" id="viewer-photo-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p class="c-save-feedback" id="viewer-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button class="c-btn c-gold c-vpick" type="button" id="viewer-pick" aria-pressed="false"><Icon name="heart" size={20} /><span>Use as inspiration</span></button>
+    </div>
+  </div>
+</dialog>
+<script>import '../scripts/lookbook.ts';</script>

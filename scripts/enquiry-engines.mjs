@@ -130,66 +130,50 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         console.log('PASS '+engine+' '+width+'px stable initialization geometry: '+(after-before)+'px');
       } finally {await c.close();}
     }
-    // Real native-dialog interactions on both engines; local approved media only.
+    // Real native-dialog interactions on both engines; local approved media only. The viewer is image-only (owner, 2 Dec 2026).
     for (const width of [320,1440]) {
       const c=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
       try {
         const p=await c.newPage(), errors=[];
         p.on('pageerror',e=>errors.push(String(e)));
         await p.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
-        await p.goto(new URL('/collections/',base).href);
-        const opener=p.locator('[data-open="blush-gold"]');
+        await p.goto(new URL('/collections/floral/',base).href);
+        const opener=p.locator('[data-open="blush-rose-marble"]');
         await opener.focus();await p.keyboard.press('Enter');
-        const dialog=p.locator('#detail'), more=p.locator('#detail-more');
+        const dialog=p.locator('#viewer');
         await dialog.waitFor({state:'visible'});
-        await p.waitForFunction(()=>document.activeElement?.id==='detail-close');
-        assert.equal(await dialog.getAttribute('aria-labelledby'),'detail-title');
-        const heart=p.locator('#detail-heart'), feedback=p.locator('#detail-save-status');
-        await heart.click();
-        assert.equal(await heart.getAttribute('aria-pressed'),'true');
-        assert.equal(await feedback.textContent(),'Saved to your moodboard');
+        await p.waitForFunction(()=>document.activeElement?.id==='viewer-close');
+        const pick=p.locator('#viewer-pick'), feedback=p.locator('#viewer-status');
+        await pick.click();
+        assert.equal(await pick.getAttribute('aria-pressed'),'true');
+        assert.equal(await feedback.textContent(),'Added to your inspiration');
         assert.equal(await feedback.getAttribute('data-persisted'),'true');
         assert.equal(await feedback.evaluate(e=>e.closest('dialog')?.open),true,'feedback is in the active top-layer dialog');
         assert.equal(await p.locator('#toast').evaluate(e=>e.classList.contains('c-on')),false,'no hidden background toast');
-        await heart.click();
-        assert.equal(await feedback.textContent(),'Removed from your moodboard');
+        await pick.click();
+        assert.equal(await feedback.textContent(),'Removed from your inspiration');
         // Simulate denied writes in this isolated browser context; never touch actual user storage.
         await p.evaluate(()=>{
           window.__originalSaveWrite=Storage.prototype.setItem;
           Storage.prototype.setItem=function(){throw Error('synthetic storage denial')};
         });
         try{
-          await heart.click();
-          assert.equal(await heart.getAttribute('aria-pressed'),'true');
-          assert.equal(await feedback.textContent(),'Saved for this page only. Browser storage is unavailable.');
+          await pick.click();
+          assert.equal(await pick.getAttribute('aria-pressed'),'true');
+          assert.equal(await feedback.textContent(),'Added for this page only. Browser storage is unavailable.');
           assert.equal(await feedback.getAttribute('data-persisted'),'false');
-          await feedback.scrollIntoViewIfNeeded();
           assert.equal(await feedback.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===e||e.contains(hit)}),true,'feedback remains visible and unobscured');
-          await heart.click();
+          await pick.click();
           assert.equal(await feedback.textContent(),'Removed for this page only. Browser storage is unavailable.');
         }finally{await p.evaluate(()=>{Storage.prototype.setItem=window.__originalSaveWrite;delete window.__originalSaveWrite;});}
-        await heart.click();await heart.click();
+        await pick.click();await pick.click();
         assert.equal(await feedback.getAttribute('data-persisted'),'true','recovery resumes durable saving');
-        assert.equal(await more.evaluate(e=>e.inert),width<1024,'collapsed mobile content excluded; desktop exposed');
-        if(width<1024){
-          await p.locator('#detail-exp').click();
-          assert.equal(await p.locator('#detail-exp').getAttribute('aria-expanded'),'true');
-          assert.equal(await more.evaluate(e=>e.inert),false);
-          await p.locator('#detail-exp').click();
-          assert.equal(await more.evaluate(e=>e.inert),true);
-          await p.locator('#detail-exp').focus();
-          await p.setViewportSize({width:1440,height:900});
-          await p.waitForFunction(()=>!document.getElementById('detail-more').inert);
-          await p.waitForFunction(()=>document.activeElement?.id==='detail-close');
-          await p.setViewportSize({width:320,height:844});
-          await p.waitForFunction(()=>document.getElementById('detail-more').inert);
-        }
-        await p.locator('#detail-next').focus();
+        await p.locator('#viewer-next').focus();
         await p.keyboard.press('ArrowRight');
-        await p.waitForFunction(()=>document.getElementById('detail-title').textContent==='Blush roses');
-        assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
-        assert.match(await p.locator('#detail-announcement').textContent(),/Blush roses/,'live announcement identifies current cake');
-        assert.equal(await feedback.textContent(),'','feedback does not follow a different cake');
+        await p.waitForFunction(()=>document.getElementById('viewer-count').textContent==='3 of 16');
+        assert.match(await p.locator('#viewer-announce').textContent(),/Photograph 3 of 16/,'live announcement identifies the position');
+        assert.equal(await feedback.textContent(),'','feedback does not follow a different photograph');
+        assert.equal(await p.locator('#viewer h1,#viewer h2,#viewer h3,#viewer a[href]').count(),0,'no titles or detail links');
         await p.addScriptTag({path:axePath});
         const violations=await p.evaluate(async()=>(await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>v.id));
         assert.deepEqual(violations,[]);
@@ -201,18 +185,18 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await p.evaluate(()=>history.back());
         await p.waitForFunction(()=>!location.hash);
         await p.evaluate(()=>history.forward());
-        await p.waitForFunction(()=>location.hash==='#cake-blush-roses');
-        await p.waitForFunction(()=>document.querySelector('#detail[open].c-open-now'));
+        await p.waitForFunction(()=>location.hash.startsWith('#photo-'));
+        await p.waitForFunction(()=>document.querySelector('#viewer[open].c-open-now'));
         await p.waitForTimeout(350);
         assert.equal(await dialog.evaluate(e=>e.open),true);
         await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
         assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('c-lock')),false);
         assert.deepEqual(errors,[]);
-        console.log('PASS '+engine+' '+width+'px gallery: modal, expansion, resize, keyboard, history, axe');
+        console.log('PASS '+engine+' '+width+'px gallery: viewer, selection, storage denial, keyboard, history, axe');
       }finally{await c.close();}
     }
     // Actual failed-photo and recovery journey in an isolated local browser. Deliberately
-    // block only the requested design; strict release-media audits remain unchanged.
+    // block only one photograph; strict release-media audits remain unchanged.
     for (const width of [320,1440]) {
       const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
       try {
@@ -221,36 +205,34 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await p.route('**/*',r=>{
           const u=new URL(r.request().url());
           if(u.origin!==base.origin)return r.abort();
-          return /^\/atelier\/img\/blush-roses(?:-480)?\.webp$/.test(u.pathname)?r.abort():r.continue();
+          return /^\/media\/img\/crimson-cascade-1280\.webp$/.test(u.pathname)?r.abort():r.continue();
         });
-        await p.goto(new URL('/collections/',base).href);
-        await p.locator('[data-open="blush-gold"]').click();
-        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
-        await p.locator('#detail-next').click();
-        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='unavailable');
-        assert.equal(await p.locator('#detail-title').textContent(),'Blush roses');
-        const feedback=p.locator('#detail-photo-status'), image=p.locator('#detail-img');
+        await p.goto(new URL('/collections/floral/',base).href);
+        await p.locator('[data-open="blush-rose-marble"]').click();
+        await p.waitForFunction(()=>document.getElementById('viewer-img')?.dataset.photoState==='ready');
+        await p.locator('#viewer-next').click();
+        await p.waitForFunction(()=>document.getElementById('viewer-img')?.dataset.photoState==='unavailable');
+        const feedback=p.locator('#viewer-photo-status'), image=p.locator('#viewer-img');
         assert.equal(await image.isVisible(),false,'broken image is not exposed');
-        assert.equal(await feedback.textContent(),'Photo temporarily unavailable. You can still browse other designs.');
+        assert.equal(await feedback.textContent(),'Photo temporarily unavailable. You can still browse other photographs.');
         assert.equal(await feedback.getAttribute('role'),'status');
         assert.equal(await feedback.isVisible(),true);
-        assert.equal(await p.locator('#detail-next').isEnabled(),true);
-        await p.evaluate(()=>{window.__oldPhoto=document.getElementById('detail-img')});
-        await p.locator('#detail-next').click();
-        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
-        assert.equal(await p.locator('#detail-title').textContent(),'Tiered with red florals');
+        assert.equal(await p.locator('#viewer-next').isEnabled(),true);
+        await p.evaluate(()=>{window.__oldPhoto=document.getElementById('viewer-img')});
+        await p.locator('#viewer-next').click();
+        await p.waitForFunction(()=>document.getElementById('viewer-img')?.dataset.photoState==='ready');
         assert.equal(await image.isVisible(),true);
-        assert.equal(await feedback.textContent(),'','feedback clears on a valid design');
+        assert.equal(await feedback.textContent(),'','feedback clears on a valid photograph');
         await p.evaluate(()=>{window.__oldPhoto.dispatchEvent(new Event('error'));delete window.__oldPhoto;});
         assert.equal(await image.getAttribute('data-photo-state'),'ready','detached photo cannot corrupt current state');
         assert.equal(await feedback.textContent(),'');
-        await p.locator('#detail-prev').click();
-        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='unavailable');
-        await p.locator('#detail-prev').click();
-        await p.waitForFunction(()=>document.getElementById('detail-img')?.dataset.photoState==='ready');
+        await p.locator('#viewer-prev').click();
+        await p.waitForFunction(()=>document.getElementById('viewer-img')?.dataset.photoState==='unavailable');
+        await p.locator('#viewer-prev').click();
+        await p.waitForFunction(()=>document.getElementById('viewer-img')?.dataset.photoState==='ready');
         assert.equal(await feedback.textContent(),'');
         await p.keyboard.press('Escape');
-        await p.locator('#detail').waitFor({state:'hidden'});
+        await p.locator('#viewer').waitFor({state:'hidden'});
         assert.deepEqual(errors,[]);
         console.log('PASS '+engine+' '+width+'px gallery photo failure, recovery and stale-event isolation');
       }finally{await context.close()}

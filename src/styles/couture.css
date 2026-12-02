@@ -440,3 +440,53 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-tabbar{view-transition-name:site-tabbar}
 ::view-transition-group(root){animation-duration:.3s;animation-timing-function:var(--ease)}
 ::view-transition-group(site-header),::view-transition-group(site-tabbar){animation-duration:0s}
+
+/* Pickup information (owner, 2 Dec 2026): compact, icon-led, readable before sending. */
+.c-pickup{margin-top:8px}
+.c-pickup ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.c-pickup li{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--forest)}
+.c-pickup li svg{flex:none;margin-top:1px;color:var(--brown)}
+.c-pickup li span{min-inline-size:0;overflow-wrap:anywhere}
+.c-browse{margin-top:6px}
+
+/* Inspiration photos chosen on the site, shown in the form (compact thumbnails with a remove control). */
+.c-ph.c-site{box-shadow:0 0 0 1px var(--line-l);background:var(--atelier)}
+
+/* Category galleries (owner, 2 Dec 2026): photographs only, one proportion, two columns on phones. Wrapped rows are centred, so a final short row never leaves a lopsided gap. */
+.gal-nav{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;padding:0}
+.cx a.c-chip{text-decoration:none}
+.cx a.c-chip[aria-current=page]{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+.gal{--n:2;--g:12px;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:24px var(--g)}
+.gal-item{flex:0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n));min-width:0}
+.gal-item[hidden]{display:none}
+.cx .gal-open{display:block;width:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;position:relative;background:var(--atelier)}
+.gal-open img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+.gal-open.c-fail::after{content:"Photo unavailable";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--cream);font-size:14px;background:var(--atelier)}
+.gal-open.c-fail img{visibility:hidden}
+@media (hover:hover){.gal-open:hover img{transform:scale(1.03)}}
+.cx .gal-pick{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:6px;padding:6px 8px;border-radius:999px;border:1px solid rgba(14,23,17,.3);background:transparent;color:var(--forest);font:500 13px/1.2 var(--sans, inherit);text-align:center;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+.gal-pick svg{flex:none}
+.cx .gal-pick[aria-pressed=true]{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+.gal-pick[aria-pressed=true] svg{fill:currentColor}
+@media (min-width:768px){.gal{--n:3;--g:20px;row-gap:32px}.cx .gal-pick{font-size:14px;gap:8px}}
+@media (min-width:1100px){.gal{--n:4;--g:24px}}
+@media (prefers-reduced-motion:reduce){.gal-open img,.cx .gal-pick{transition:none}}
+
+/* Photograph viewer: the picture, previous/next, close and the inspiration toggle; nothing else. */
+.c-viewer .c-media{background:#0A110C}
+.c-vstage{position:absolute;inset:0;display:flex}
+.c-vstage[hidden],.c-viewer video[hidden]{display:none}
+.c-viewer .c-media :is(.c-vstage img,video){width:100%;height:100%;object-fit:contain}
+.c-vbar{background:var(--cream);color:var(--forest);padding:12px var(--m) calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.c-vbar :is(.c-save-feedback,.c-photo-feedback):empty{display:none}
+.c-vstage img[data-photo-state=unavailable]{visibility:hidden}
+.c-vpick{width:100%;gap:10px}
+.c-vpick[aria-pressed=true]{background:var(--forest);color:var(--cream)}
+.c-vpick[aria-pressed=true] svg{fill:currentColor}
+.c-viewer .c-pager{bottom:16px}
+@media (min-width:1024px){.c-viewer .c-panel{flex-direction:column;width:min(860px,92vw);margin-left:calc(min(860px,92vw) / -2)}.c-viewer .c-media{flex:1}}
+
+/* Selection summary under a gallery */
+.c-selbar2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:36px;padding:16px 18px;border:1px solid var(--line-l);border-radius:var(--r);background:var(--beige)}
+.c-selbar2[hidden]{display:none}
+.c-selbar2 p{font-weight:500;font-size:15px}

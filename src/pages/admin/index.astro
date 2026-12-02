@@ -22,7 +22,7 @@ import Base from '../../layouts/Base.astro';
   <noscript><p class="wrap">This area needs JavaScript.</p></noscript>
   <script>
     // Phone-first owner screens. All authority lives on the server: this page only calls the authenticated API.
-    import { formatChicago, paymentPlan, splitPayment } from '../../data/pricing';
+    import { formatChicago, paymentPlan, splitPayment, specialtySurchargeCents as specialtyCents } from '../../data/pricing';
     type Json = Record<string, any>;
     const $ = (id: string) => document.getElementById(id)!;
     const money = (c: number) => '$' + (c / 100).toFixed(2);
@@ -115,9 +115,10 @@ import Base from '../../layouts/Base.astro';
       const dl = h('dl', { class: 'facts' });
       const fact = (k: string, v: unknown) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(h('dt', {}, k), h('dd', {}, String(v))); };
       fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Serving size', p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Size', p.size); fact('Flavour', p.flavour);
-      fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Gallery reference', (p.creationIds ?? []).join(', '));
+      fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Specialty flavour charge', specialtyCents(p.flavour) ? '+' + money(specialtyCents(p.flavour)) + ' on the applicable cake price' : null);
       fact('Reference', e.reference);
       root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, e.status)), dl);
+      if ((p.creationIds ?? []).length) { const g = h('div', { class: 'pic-list' }); (p.creationIds as string[]).forEach((id: string) => g.append(h('figure', { style: 'margin:0' }, h('img', { src: id === 'vintage-piped-castle' ? '/media/video/vintage-piped-castle-poster.webp' : `/media/img/${id}-480.webp`, alt: `Selected website photograph ${id}`, width: '120', height: '120', loading: 'lazy' }), h('figcaption', { style: 'font-size:var(--step--1)' }, id)))); root.append(h('h3', {}, 'Selected website photographs'), g); }
       if (e.pictures.length) { const g = h('div', { class: 'pic-list' }); e.pictures.forEach((pic: Json, i: number) => g.append(h('a', { href: `/admin/api/uploads/${pic.id}`, target: '_blank', rel: 'noopener' }, h('img', { src: `/admin/api/uploads/${pic.id}`, alt: `Inspiration picture ${i + 1}`, width: '120', height: '120', loading: 'lazy' })))); root.append(h('h3', {}, 'Inspiration pictures'), g); }
 
       // status

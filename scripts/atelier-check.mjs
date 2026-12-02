@@ -20,37 +20,93 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
 // M1/M2: a genuinely broken photo shows the fallback tile without layout shift
 {
   const c = await ctxFor(390, 844), p = await c.newPage();
-  await p.route('**/atelier/img/blush-roses*', (r) => r.abort());
-  await p.goto(BASE + '/collections/'); await p.waitForTimeout(1200);
-  const box = p.locator('[data-card="blush-roses"] .c-open');
-  await box.scrollIntoViewIfNeeded(); await p.waitForTimeout(800); // the designs now sit below the three categories, so they lazy-load on scroll
+  await p.route('**/media/img/blush-rose-marble-*', (r) => r.abort());
+  await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(1200);
+  const box = p.locator('[data-open="blush-rose-marble"]');
+  await box.scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
   const before = await box.boundingBox();
   check(await box.evaluate((e) => e.classList.contains('c-fail')), 'M1 failed image gets the fallback tile');
   const after = await box.boundingBox(); check(before.height === after.height && Math.abs(after.height / after.width - 1.25) < 0.02, 'M2 fallback keeps the 4:5 box (no layout shift)');
   await c.close();
 }
 
-// Detail sheet: own history entry, Esc, arrows, focus return
+// Galleries are photographs only; every tile has the same 4:5 proportion; the last row is centred, never lopsided
+for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [2560, 1300]]) {
+  const c = await ctxFor(w, h), p = await c.newPage(); await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(900);
+  const r = await p.evaluate(() => {
+    const tiles = [...document.querySelectorAll('.gal-open')].map((e) => e.getBoundingClientRect());
+    const picks = [...document.querySelectorAll('.gal-pick')].map((e) => e.getBoundingClientRect());
+    const gal = document.querySelector('.gal').getBoundingClientRect(), last = tiles.at(-1), cols = new Set(tiles.map((t) => Math.round(t.left))).size;
+    const lastRow = tiles.filter((t) => Math.abs(t.top - last.top) < 2), left = lastRow[0].left - gal.left, right = gal.right - lastRow.at(-1).right;
+    return { n: tiles.length, ratios: tiles.map((t) => +(t.height / t.width).toFixed(2)), cols, hscroll: document.documentElement.scrollWidth - innerWidth, smallPick: picks.filter((t) => t.height < 44).length, balanced: Math.abs(left - right) <= 2, labels: document.querySelectorAll('.gal h2,.gal h3,.gal figcaption,.gal .meta').length };
+  });
+  check(r.n === 16 && r.ratios.every((x) => x === 1.25), `gallery ${w}px: ${r.n} tiles, all 4:5`);
+  check(r.cols === (w < 768 ? 2 : w < 1100 ? 3 : 4), `gallery ${w}px: ${r.cols} columns`);
+  check(r.hscroll <= 0 && r.smallPick === 0 && r.balanced && r.labels === 0, `gallery ${w}px: no overflow, 44px+ toggles, balanced last row, no names or labels`);
+  await c.close();
+}
+
+// Viewer: own history entry, Esc, arrows, focus return, image-only
 {
-  const c = await ctxFor(1440, 900), p = await c.newPage(); await p.goto(BASE + '/collections/'); await p.waitForTimeout(800);
-  const opener = p.locator('[data-open="blush-roses"]'); await opener.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
-  check(await p.evaluate(() => document.getElementById('detail').open && location.hash === '#cake-blush-roses'), 'detail opens with #cake-<id> history entry');
-  const geo = await p.evaluate(() => { const r = document.querySelector('.c-panel').getBoundingClientRect(); return [r.width, r.height, innerWidth, innerHeight]; });
-  check(geo[0] > geo[2] * 0.8 && geo[1] > geo[3] * 0.8, 'detail panel is laid out at viewport size ' + geo.map(Math.round));
-  check(await p.evaluate(() => { const e = document.getElementById('detail-count'); return e.textContent.length > 0 && getComputedStyle(e).color === 'rgb(255, 249, 240)'; }), 'pager count is readable (cream text)');
-  await p.keyboard.press('ArrowRight'); check((await p.textContent('#detail-title')) === 'Tiered with red florals', 'arrow key pages the detail');
+  const c = await ctxFor(1440, 900), p = await c.newPage(); await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(800);
+  const opener = p.locator('[data-open="blush-rose-marble"]'); await opener.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+  check(await p.evaluate(() => document.getElementById('viewer').open && location.hash === '#photo-blush-rose-marble'), 'viewer opens with #photo-<id> history entry');
+  check(await p.evaluate(() => document.querySelectorAll('#viewer h1,#viewer h2,#viewer h3,#viewer a[href]').length === 0), 'viewer has no titles or detail links');
+  const geo = await p.evaluate(() => { const r = document.querySelector('.c-viewer .c-panel').getBoundingClientRect(); return [r.width, r.height, innerWidth, innerHeight]; });
+  check(geo[0] > 600 && geo[1] > geo[3] * 0.8, 'viewer panel is laid out ' + geo.map(Math.round));
+  check(await p.evaluate(() => { const e = document.getElementById('viewer-count'); return e.textContent === '2 of 16' && getComputedStyle(e).color === 'rgb(255, 249, 240)'; }), 'pager count is readable');
+  await p.keyboard.press('ArrowRight'); check((await p.textContent('#viewer-count')) === '3 of 16', 'arrow key pages the viewer');
   await p.goBack(); await p.waitForTimeout(600);
-  check(await p.evaluate(() => !document.getElementById('detail').open), 'browser Back closes the detail first');
-  check(await p.evaluate(() => document.activeElement?.dataset.open === 'blush-roses'), 'focus returns to the opener');
-  await p.locator('[data-heart="pink-roses"]').click(); check(await p.evaluate(() => localStorage.getItem('cka-saved') === '["pink-roses"]'), 'heart saves to cka-saved');
+  check(await p.evaluate(() => !document.getElementById('viewer').open), 'browser Back closes the viewer first');
+  check(await p.evaluate(() => document.activeElement?.dataset.open === 'blush-rose-marble'), 'focus returns to the opener');
+  await c.close();
+}
+
+// "Use as inspiration": select, deselect, persist, three-photo cap, reach the enquiry form and the moodboard
+{
+  const c = await ctxFor(390, 844), p = await c.newPage(); await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(800);
+  const pick = (id) => p.locator(`[data-pick="${id}"]`);
+  await pick('crimson-cascade').click(); await pick('pink-rose-crown').click(); await pick('crimson-cascade').click(); await pick('crimson-cascade').click();
+  check(await p.evaluate(() => localStorage.getItem('cka-saved') === '["pink-rose-crown","crimson-cascade"]'), 'selection toggles on and off and persists');
+  check((await pick('pink-rose-crown').getAttribute('aria-pressed')) === 'true', 'selected state is exposed');
+  await pick('blush-rose-marble').click(); await pick('white-feather-bloom').click(); await p.waitForTimeout(300);
+  check(await p.evaluate(() => JSON.parse(localStorage.getItem('cka-saved')).length === 3), 'the fourth photograph is refused (limit three)');
+  check(/up to 3 inspiration photographs/.test(await p.locator('#toast').textContent()), 'the refusal is explained');
+  await p.reload(); await p.waitForTimeout(500);
+  check((await p.locator('[data-selbar-text]').first().textContent()) === '3 of 3 chosen as inspiration', 'selection summary survives a reload');
+  await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(900);
+  check(await p.locator('#photos .c-site img').count() === 3 && !(await p.locator('#photo-add').isVisible()), 'three selected photos appear as thumbnails and the upload tile is withdrawn');
+  check((await p.locator('#ph-count').textContent()) === '3 of 3 chosen', 'combined count is shown');
+  await p.locator('[data-rm-site]').first().click(); await p.waitForTimeout(300);
+  check(await p.locator('#photos .c-site').count() === 2 && await p.locator('#photo-add').isVisible() && (await p.locator('#ph-count').textContent()) === '2 of 3 chosen', 'removing a selection frees a slot');
   await p.goto(BASE + '/saved/'); await p.waitForTimeout(500);
-  check((await p.locator('#saved-note').textContent()).startsWith('1 saved design'), 'moodboard lists the saved design');
+  check(await p.locator('#saved-gal .gal-item:not([hidden])').count() === 2, 'the moodboard lists exactly the chosen photographs');
+  await c.close();
+}
+
+// Specialty flavours and pickup information on the form
+{
+  const c = await ctxFor(390, 844), p = await c.newPage(); await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(900);
+  const groups = await p.evaluate(() => [...document.querySelectorAll('#f-flavour optgroup')].map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.textContent)]));
+  check(groups.length === 2 && groups[0][0] === 'Regular Flavours' && groups[1][0] === 'Specialty Flavours — Additional $15' && groups[1][1].length === 2 && groups[1][1].every((n) => /^(Rasmalai|Lemon Blueberry)( Cake)? \(\+\$15\)$/.test(n)) && !groups[0][1].some((n) => /Rasmalai|Lemon Blueberry/.test(n)), 'flavours are grouped, specialty shows +$15, none duplicated');
+  check((await p.locator('#flav-h').textContent()).includes('Specialty flavours are available for an additional $15 on the applicable cake price.'), 'surcharge is explained before submission');
+  const pk = await p.locator('.c-pickup').textContent();
+  check(/Tech Ridge area/.test(pk) && /11 AM–4 PM/.test(pk) && /30-minute pickup window/.test(pk) && /running late/.test(pk), 'pickup information is shown on the form');
+  check(await p.locator('.c-pickup svg').count() === 3, 'pickup uses the location, clock and calendar icons');
+  await c.close();
+}
+
+// Retired individual cake URLs never render a product page
+{
+  const c = await ctxFor(390, 844), p = await c.newPage(); const r = await p.goto(BASE + '/creations/blush-rose-marble/');
+  check(r.status() === 404 || !(await p.locator('article.detail').count()), 'no individual cake page exists');
   await c.close();
 }
 
 // Enquiry form: blank submit shows every error, a full submit through the real Worker reaches the confirmation (no cake selection)
 {
-  const c = await ctxFor(1440, 900), p = await c.newPage(); await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(800);
+  const c = await ctxFor(1440, 900), p = await c.newPage(); let sent = null; p.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/api/enquiries')) sent = r.postDataJSON(); });
+  await p.goto(BASE + '/enquiry/'); await p.evaluate(() => localStorage.setItem('cka-saved', '["crimson-cascade","pink-rose-crown"]')); await p.reload(); await p.waitForTimeout(800);
   check(await p.locator('[data-pick],[data-other],[data-occ],#creation-chip,#sum-side').count() === 0, 'no cake picker, occasion chips or step summary on the form');
   await p.click('#btn-next');
   for (const k of ['date', 'servings', 'flavour', 'theme', 'name', 'contact', 'ack']) check(await p.locator(`[data-err="${k}"] .c-err`).count() === 1, `blank submit flags ${k}`);
@@ -62,6 +118,7 @@ for (const [w, h] of [[320, 640], [320, 568], [390, 844]]) {
   await p.click('#btn-next');
   const ok = await p.waitForURL(/enquiry-received\/\?ref=CK-/, { timeout: 15000 }).then(() => true, () => false);
   check(ok, 'real submission through the local Worker reaches the confirmation with a reference');
+  check(JSON.stringify(sent?.creationIds) === '["crimson-cascade","pink-rose-crown"]' && sent.attachmentIds.length === 0 && !('surchargeCents' in sent), 'the submission carries the chosen gallery ids and no client-side price');
   await c.close();
 }
 // Targets at phone width: every control on the single form is at least 44px

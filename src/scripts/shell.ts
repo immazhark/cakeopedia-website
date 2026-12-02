@@ -1,11 +1,13 @@
-// Shared shell behaviour: saved-count badges, toast, modal sheets (menu and cake detail).
-import { SAVED_KEY, designById } from '../data/atelier.ts';
+// Shared shell behaviour: saved-count badges, toast, modal sheets (menu and photograph viewer).
+import { SAVED_KEY } from '../data/atelier.ts';
+import { isCreation, MAX_INSPIRATION } from '../data/creations.ts';
 import { createStore, parseSaved } from './storage.ts';
 import { navigatesHere } from './menu-navigation.ts';
 
 export const store = createStore();
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const getSaved = () => parseSaved(store.get(SAVED_KEY), (id) => !!designById(id));
+/** The saved list is the inspiration selection: validated gallery photo ids only, never more than the combined limit. */
+export const getSaved = () => parseSaved(store.get(SAVED_KEY), isCreation).slice(0, MAX_INSPIRATION);
 export const setSaved = (ids: string[]) => { const persisted = store.set(SAVED_KEY, JSON.stringify(ids)); renderBadges(); return persisted; };
 
 export function renderBadges() {

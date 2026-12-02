@@ -1,30 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Piece from '../../components/Piece.astro';
-import Detail from '../../components/Detail.astro';
 import InspirationCategories from '../../components/InspirationCategories.astro';
-import { designById } from '../../data/atelier';
-const D = (id: string) => designById(id)!;
 ---
-<Base title="Collections · Cakeopedia Austin" description="Find your inspiration: floral, custom theme and vintage cakes made by Cakeopedia Austin. Save the designs you love and use them to start an enquiry." current="/collections/" image="/atelier/img/blush-gold.webp">
+<Base title="Collections · Cakeopedia Austin" description="Find your inspiration: floral, custom theme and vintage cakes made by Cakeopedia Austin. Choose up to three photographs to start an enquiry." current="/collections/" image="/atelier/img/blush-gold.webp">
   <div class="cx">
     <section class="c-chap c-cream c-fill" aria-labelledby="c1"><div class="c-wrap">
-      <div class="c-chead"><div class="c-stack"><h1 class="c-hpage" id="c1">Previous creations.</h1></div><p class="c-lead">Floral, custom theme and vintage cakes we have made. Save the designs you love; the <a href="/menu/" style="text-decoration:underline;text-underline-offset:4px">Menu and Pricing</a> lists what we bake and its starting prices.</p></div>
+      <div class="c-chead"><div class="c-stack"><h1 class="c-hpage" id="c1">Find your inspiration.</h1></div><p class="c-lead">Browse our previous creations by style. The <a href="/menu/" style="text-decoration:underline;text-underline-offset:4px">Menu and Pricing</a> lists what we bake and its starting prices.</p></div>
       <InspirationCategories level={2} eager />
     </div></section>
-    <section class="c-chap c-beige" aria-labelledby="c2"><div class="c-wrap">
-      <div class="c-chead"><div class="c-stack"><h2 class="c-hsec" id="c2">Designs to save.</h2></div><p class="c-lead">Heart the ones you love; they stay on this device as your moodboard.</p></div>
-      <div class="c-look">
-        <Piece level={3} eager design={D('blush-gold')} cls="c-w c-c5" />
-        <Piece level={3} design={D('blush-roses')} cls="c-c4 c-off" />
-        <Piece level={3} design={D('tiered-red')} cls="c-c3 c-off2" />
-        <Piece level={3} design={D('red-roses')} cls="c-w c-c4" />
-        <Piece level={3} design={D('pink-roses')} cls="c-c4 c-off" />
-        <Piece level={3} design={D('fruit-figs')} cls="c-c4" />
-        <Piece level={3} design={D('mini-cakes')} cls="c-w c-c5 c-off2" />
-      </div>
-      <div class="c-more"><a class="c-btn c-gold" href="/enquiry/">Start an enquiry</a></div>
-    </div></section>
   </div>
-  <Detail />
 </Base>

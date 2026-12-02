@@ -3,12 +3,18 @@
 export const SIZES = [6, 7, 8, 9, 10] as const;
 export type Size = (typeof SIZES)[number];
 export const BASE_CENTS: Record<Size, number> = { 6: 13500, 7: 14500, 8: 17000, 9: 21000, 10: 25000 };
-// Rasmalai surcharges are no longer public (owner, 29 Nov 2026): the owner quotes them personally, so no amount lives in code.
+// Specialty flavours (owner, 2 Dec 2026, supersedes the 29 Nov 2026 "no Rasmalai amount"): exactly Rasmalai and Lemon Blueberry, +$15 each on the applicable cake price.
+// The amount is a constant derived from the flavour name; nothing the browser sends is ever trusted or summed. Per-tier, batch or other-product application is NOT decided: those stay in the owner's quotation.
+export const SPECIALTY_FLAVOUR_CENTS = 1500;
+const flavourKey = (name: string) => name.trim().toLowerCase().replace(/\s+cake$/, '');
+export const isSpecialtyFlavour = (name: string) => ['rasmalai', 'lemon blueberry'].includes(flavourKey(name));
+export const specialtySurchargeCents = (name: string) => (isSpecialtyFlavour(name) ? SPECIALTY_FLAVOUR_CENTS : 0);
+export const SPECIALTY_NOTE = 'Specialty flavours are available for an additional $15 on the applicable cake price.';
 
 export type Quote = { kind: 'starting'; cents: number } | { kind: 'quote-required'; reason: string };
 const isSize = (d: unknown): d is Size => SIZES.includes(d as Size);
 
-/** Single-tier starting price (the plain base price; Rasmalai extras are quoted personally). */
+/** Single-tier starting price (the plain base price; a specialty flavour adds SPECIALTY_FLAVOUR_CENTS on the applicable cake price). */
 export function cakeStartingPrice(input: { tiers: readonly number[] }): Quote {
   const { tiers } = input;
   if (!Array.isArray(tiers) || tiers.length < 1 || tiers.length > 3 || !tiers.every(isSize)) throw new RangeError('tiers');

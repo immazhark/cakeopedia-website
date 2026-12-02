@@ -14,9 +14,9 @@ const canonical = new URL(Astro.url.pathname, SITE).href;
 // Pages without their own picture share a real photograph, so every shared link has a genuine image.
 const abs = new URL(image ?? cover(bySlug('vintage-piped-castle')).src, SITE).href;
 const isHome = Astro.url.pathname === '/';
-const crumbNames: Record<string, string> = { '/menu/': 'Menu and Pricing', '/creations/': 'Creations', '/collections/': 'Collections', '/saved/': 'Saved', '/how-it-works/': 'How to place an order', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Enquiry', '/privacy/': 'Privacy' };
+const crumbNames: Record<string, string> = { '/menu/': 'Menu and Pricing', '/collections/': 'Collections', '/saved/': 'Saved', '/how-it-works/': 'How to place an order', '/size-guide/': 'Size guide', '/cake-care/': 'Cake care', '/story/': 'Story', '/enquiry/': 'Enquiry', '/privacy/': 'Privacy' };
 const pageName = crumbNames[Astro.url.pathname] ?? title.split(' · ')[0]!;
-const parent = Astro.url.pathname.startsWith('/collections/') && Astro.url.pathname !== '/collections/' ? [{ name: 'Collections', path: '/collections/' }] : Astro.url.pathname.startsWith('/creations/') && Astro.url.pathname !== '/creations/' ? [{ name: 'Creations', path: '/creations/' }] : [];
+const parent = Astro.url.pathname.startsWith('/collections/') && Astro.url.pathname !== '/collections/' ? [{ name: 'Collections', path: '/collections/' }] : [];
 // Trail follows the real page hierarchy; a page that supplies its own BreadcrumbList (FAQ) is left alone.
 const crumbs = isPrivate || noindex || isHome || ld.some((i) => (i as any)['@type'] === 'BreadcrumbList') ? null : { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Home', path: '/' }, ...parent, { name: pageName, path: Astro.url.pathname }].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) };
 // Only facts the owner approved: no street address, hours, prices or ratings. North Austin is the stated service area.
@@ -28,12 +28,12 @@ const here = current ?? Astro.url.pathname;
 const active = (p: string): 'page' | 'location' | undefined => {
   const pathname = Astro.url.pathname;
   if (pathname === p) return 'page';
-  if (p === '/collections/' && /^\/(?:collections|creations)\//.test(pathname)) return 'location';
+  if (p === '/collections/' && /^\/collections\//.test(pathname)) return 'location';
   return here === p ? 'location' : undefined;
 };
 const nav = [['/collections/', 'Collections'], ['/menu/', 'Menu and Pricing'], ['/how-it-works/', 'How to place an order'], ['/saved/', 'Saved']] as const;
 const tabs = [['/', 'Home', 'home'], ['/collections/', 'Collections', 'grid'], ['/enquiry/', 'Enquiry', 'enquiry'], ['/saved/', 'Saved', 'heart']] as const;
-const more = [['/menu/', 'Menu and Pricing'], ['/creations/', 'All creations'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
+const more = [['/menu/', 'Menu and Pricing'], ['/size-guide/', 'Size guide'], ['/cake-care/', 'Cake care'], ['/story/', 'Story'], ['/faq/', 'Questions'], ['/privacy/', 'Privacy']] as const;
 ---
 <!doctype html>
 <html lang="en">

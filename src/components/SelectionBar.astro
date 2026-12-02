@@ -1,0 +1,9 @@
+---
+// In-flow summary of the photographs chosen as inspiration; updated by scripts/lookbook.ts. Hidden until something is chosen.
+import { MAX_INSPIRATION } from '../data/creations';
+---
+<div class="c-selbar2" data-selbar hidden>
+  <p data-selbar-text role="status" aria-live="polite" aria-atomic="true"></p>
+  <a class="c-btn c-gold" href="/saved/">Review and enquire</a>
+</div>
+<script define:vars={{ MAX_INSPIRATION }}>document.documentElement.dataset.maxInspiration = String(MAX_INSPIRATION);</script>

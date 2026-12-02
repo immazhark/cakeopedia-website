@@ -27,7 +27,7 @@ try {
   for (const width of [320, 390, 430]) {
     const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width, height: 844 } });
     const page = await ctx.newPage();
-    for (const path of ['/', '/creations/', '/story/', '/enquiry/', '/collections/floral/', '/menu/', '/faq/', '/size-guide/', '/cake-care/']) {
+    for (const path of ['/', '/collections/', '/story/', '/enquiry/', '/collections/floral/', '/menu/', '/faq/', '/size-guide/', '/cake-care/']) {
       // 'load', not 'networkidle': the dev build mounts the real Turnstile widget, which keeps a connection open
       await page.goto(BASE + path, { waitUntil: 'load' });
       const scrollAll = () => page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
@@ -59,7 +59,7 @@ try {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
       return { again, tag: e.tagName, id: e.id, cls: e.className, text: (e.textContent || '').trim().slice(0, 30), ring: !!e.closest('#bot4') /* third-party Turnstile draws its own focus UI */ || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0), onscreen: r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && r.width > 0 };
     });
-    for (const path of ['/', '/creations/', '/story/', '/enquiry/', '/collections/floral/', '/menu/', '/faq/', '/size-guide/', '/cake-care/']) {
+    for (const path of ['/', '/collections/', '/story/', '/enquiry/', '/collections/floral/', '/menu/', '/faq/', '/size-guide/', '/cake-care/']) {
       await kp.goto(BASE + path, { waitUntil: 'load' });
       await kp.keyboard.press('Tab');
       const first = await focusInfo();
@@ -178,53 +178,48 @@ try {
     } finally { releaseUpload(); await c.close(); }
   }
 
-  // Gallery history and moodboard: all interactions remain local, no enquiry submission.
+  // Gallery history and inspiration selection: all interactions remain local, no enquiry submission.
   {
     const c = await browser.newContext({ viewport: {width:390,height:844}, reducedMotion:'reduce' });
     const p = await c.newPage();
     try {
       await p.goto(BASE + '/story/');
-      await p.goto(BASE + '/collections/#cake-blush-gold');
-      await p.locator('#detail[open]').waitFor();
-      await p.locator('#detail-next').click();
-      check(new URL(p.url()).hash === '#cake-blush-roses', 'deep-linked gallery can page through designs');
-      await p.locator('#detail-close').click();
-      await p.locator('#detail[open]').waitFor({state:'hidden'});
-      check(new URL(p.url()).pathname === '/collections/' && !new URL(p.url()).hash, 'closing a paged deep link stays on the collection');
-      if(new URL(p.url()).pathname !== '/collections/') await p.goto(BASE+'/collections/');
-      const card=p.locator('[data-open="blush-gold"]');
-      await card.focus();await p.keyboard.press('Enter');await p.locator('#detail[open]').waitFor();
-      await p.locator('#detail-next').click();
-      await p.keyboard.press('Escape');await p.locator('#detail[open]').waitFor({state:'hidden'});
-      check(await card.evaluate(e=>e===document.activeElement), 'normal gallery close restores opener focus');
-      await p.goForward();await p.locator('#detail[open]').waitFor();
-      check(await p.locator('#detail-title').textContent()==='Blush roses', 'forward restores the paged gallery state');
-      await p.goBack();await p.locator('#detail[open]').waitFor({state:'hidden'});
+      await p.goto(BASE + '/collections/floral/#photo-blush-rose-marble');
+      await p.locator('#viewer[open]').waitFor();
+      await p.locator('#viewer-next').click();
+      check(new URL(p.url()).hash === '#photo-crimson-cascade', 'deep-linked gallery can page through photographs');
+      await p.locator('#viewer-close').click();
+      await p.locator('#viewer[open]').waitFor({state:'hidden'});
+      check(new URL(p.url()).pathname === '/collections/floral/' && !new URL(p.url()).hash, 'closing a paged deep link stays on the category');
+      const card=p.locator('[data-open="blush-rose-marble"]');
+      await card.focus();await p.keyboard.press('Enter');await p.locator('#viewer[open]').waitFor();
+      await p.locator('#viewer-next').click();
+      await p.keyboard.press('Escape');await p.locator('#viewer[open]').waitFor({state:'hidden'});
+      check(await card.evaluate(e=>e===document.activeElement), 'normal viewer close restores opener focus');
+      await p.goForward();await p.locator('#viewer[open]').waitFor();
+      check(await p.locator('#viewer-count').textContent()==='3 of 16', 'forward restores the paged viewer state');
+      await p.goBack();await p.locator('#viewer[open]').waitFor({state:'hidden'});
       const saved=await c.newPage();
       await saved.goto(BASE+'/saved/');
       await p.bringToFront();
-      const heart=p.locator('[data-heart="blush-gold"]');
-      await heart.click();
-      await saved.locator('[data-card="blush-gold"]:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects a save from another tab'),()=>check(false,'moodboard reflects a save from another tab'));
-      await heart.click();
-      await saved.locator('#saved-empty:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'moodboard reflects removal from another tab'),()=>check(false,'moodboard reflects removal from another tab'));
-      // Local-only moodboard focus journey. Removing a middle card should not jump
-      // back to the first card; removing the last card should use the nearest predecessor.
-      for(const id of ['blush-gold','blush-roses','tiered-red','red-roses']){
-        await p.locator('[data-heart="'+id+'"]').click();
-      }
-      await saved.locator('[data-card="red-roses"]:not([hidden])').waitFor();
+      const pick=p.locator('[data-pick="blush-rose-marble"]');
+      await pick.click();
+      await saved.locator('[data-card="blush-rose-marble"]:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'inspiration list reflects a choice from another tab'),()=>check(false,'inspiration list reflects a choice from another tab'));
+      await pick.click();
+      await saved.locator('#saved-empty:not([hidden])').waitFor({timeout:5000}).then(()=>check(true,'inspiration list reflects removal from another tab'),()=>check(false,'inspiration list reflects removal from another tab'));
+      // Local-only focus journey. Removing a middle photograph should not jump back to the first;
+      // removing the last should use the nearest predecessor.
+      for(const id of ['blush-rose-marble','crimson-cascade','pampas-and-peach-roses']) await p.locator('[data-pick="'+id+'"]').click();
+      await saved.locator('[data-card="pampas-and-peach-roses"]:not([hidden])').waitFor();
       await saved.bringToFront();
-      check(await saved.locator('#saved-note').textContent().then(t=>t.includes('4 saved designs')&&t.includes('When online enquiries are open')), 'moodboard note reflects count and gated photo guidance');
-      await saved.locator('[data-unsave="blush-roses"]').click();
-      check(await saved.locator('[data-open="tiered-red"]').evaluate(e=>e===document.activeElement),'removal preserves forward gallery reading order');
-      await saved.locator('[data-unsave="red-roses"]').focus();
+      check(await saved.locator('#saved-note').textContent().then(t=>t.includes('3 of 3 chosen')&&t.includes('When online enquiries are open')), 'inspiration note reflects count and gated photo guidance');
+      await saved.locator('[data-pick="crimson-cascade"]').click();
+      check(await saved.locator('[data-pick="pampas-and-peach-roses"]').evaluate(e=>e===document.activeElement),'removal preserves forward reading order');
+      await saved.locator('[data-pick="pampas-and-peach-roses"]').focus();
       await saved.keyboard.press('Enter');
-      check(await saved.locator('[data-open="tiered-red"]').evaluate(e=>e===document.activeElement),'last card removal restores nearest previous design');
-      await saved.locator('[data-unsave="tiered-red"]').click();
-      check(await saved.locator('[data-open="blush-gold"]').evaluate(e=>e===document.activeElement),'remaining design receives focus');
-      await saved.locator('[data-unsave="blush-gold"]').click();
-      check(await saved.locator('#saved-empty a').evaluate(e=>e===document.activeElement),'empty moodboard restores focus to explore collections');
+      check(await saved.locator('[data-pick="blush-rose-marble"]').evaluate(e=>e===document.activeElement),'last photograph removal restores nearest previous');
+      await saved.locator('[data-pick="blush-rose-marble"]').click();
+      check(await saved.locator('#saved-empty a').evaluate(e=>e===document.activeElement),'empty list restores focus to explore collections');
       await saved.close();
     } catch(e) {check(false,'gallery journey: '+e.message);}
     finally {await c.close();}

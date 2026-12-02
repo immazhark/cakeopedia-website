@@ -92,7 +92,7 @@ try {
   assertSmokeMailStatus(await admin(`/admin/api/enquiries/${crypto.randomUUID()}/messages`), false);
 
   // 1. Public pages at phone width.
-  for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/creations/']) {
+  for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/collections/floral/']) {
     const res = await page.goto(BASE + path, { waitUntil: 'load' });
     const m = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length, robots: document.querySelector('meta[name=robots]')?.content ?? '' }));
     check(res.status() === 200 && m.over <= 0 && m.broken === 0, `${path}: ${res.status()}, overflow ${m.over}px, broken images ${m.broken}`);

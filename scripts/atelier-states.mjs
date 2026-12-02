@@ -10,10 +10,10 @@ for (const [name, w, h] of [['mobile', 390, 844], ['desktop', 1440, 900]]) {
   await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(800); await shot('design-1');
   await p.click('#btn-next'); await shot('design-errors');
   await p.fill('#f-date', '2099-05-10'); await p.fill('#f-servings', '24'); await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Pink floral'); await p.fill('#f-name', 'Synthetic'); await p.fill('#f-contact', 'synthetic@example.com'); await shot('design-filled');
-  await p.goto(BASE + '/collections/'); await p.waitForTimeout(800);
-  await p.locator('[data-heart="blush-roses"]').click(); await p.locator('[data-heart="red-roses"]').click();
-  await p.locator('[data-open="blush-roses"]').click(); await p.waitForTimeout(700); await shot('detail');
-  if (w < 800) { await p.click('#detail-exp'); await p.waitForTimeout(500); await shot('detail-expanded'); }
+  await p.goto(BASE + '/collections/'); await p.waitForTimeout(800); await shot('collections');
+  await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(800);
+  await p.locator('[data-pick="blush-rose-marble"]').click(); await p.locator('[data-pick="crimson-cascade"]').click(); await shot('gallery');
+  await p.locator('[data-open="blush-rose-marble"]').click(); await p.waitForTimeout(700); await shot('viewer');
   await p.goBack(); await p.waitForTimeout(500);
   if (w < 800) { await p.click('#menu-btn'); await p.waitForTimeout(600); await shot('menu'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
   await p.goto(BASE + '/saved/'); await p.waitForTimeout(800); await shot('saved');

@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import InspirationCategories from '../components/InspirationCategories.astro';
 import Steps from '../components/Steps.astro';
-import Detail from '../components/Detail.astro';
 import { ingredientStatements, ingredientScopeShort } from '../data/business';
 import { designById, imageOf, srcsetOf, INSTAGRAM_URL } from '../data/atelier';
 const D = (id: string) => designById(id)!;
@@ -31,13 +30,12 @@ const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-hei
     </section>
 
     <section class="c-chap c-cream" aria-labelledby="c1"><div class="c-wrap">
-      <div class="c-chead reveal"><div class="c-stack"><h2 class="c-hsec" id="c1">Find your inspiration.</h2></div><p class="c-lead">Floral, custom theme and vintage cakes: explore previous creations and save the designs you love.</p></div>
+      <div class="c-chead reveal"><div class="c-stack"><h2 class="c-hsec" id="c1">Find your inspiration.</h2></div><p class="c-lead">Explore previous creations by style.</p></div>
       <InspirationCategories />
-      <div class="c-more"><a class="c-btn c-line" href="/collections/">View all designs</a></div>
     </div></section>
 
     <section class="c-chap c-beige" aria-labelledby="mb1"><div class="c-wrap c-mb">
-      <div class="c-stack reveal"><h2 class="c-hsec" id="mb1">Your favourites. Your inspiration.</h2><p class="c-lead">Save the designs you love, then use them as the starting point for your own cake. Favourites stay on this device.</p><div style="padding-top:12px"><a class="c-btn c-line" href="/saved/">Open your moodboard</a></div></div>
+      <div class="c-stack reveal"><h2 class="c-hsec" id="mb1">Your inspiration, in one place.</h2><p class="c-lead">Choose up to three photographs with “Use as inspiration”. They go straight into your enquiry, so there is no need for screenshots.</p><div style="padding-top:12px"><a class="c-btn c-line" href="/saved/">Open your inspiration</a></div></div>
       <div class="c-fan reveal" aria-hidden="true">{fan.map((d) => <img src={imageOf(d, 480)} srcset={srcsetOf(d)} sizes="(min-width: 1024px) 15vw, 30vw" width="480" height="600" alt="" loading="lazy" decoding="async" />)}</div>
     </div></section>
 
@@ -53,5 +51,4 @@ const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-hei
 
     <section class="c-chap c-dark c-closing" aria-labelledby="cl1"><div class="c-wrap reveal"><h2 class="c-hsec" id="cl1">Let’s talk about your cake.</h2><div class="c-ctas"><a class="c-btn c-gold" href="/enquiry/">Start an enquiry</a><a class="c-link" href={INSTAGRAM_URL} target="_blank" rel="noopener">Find us on Instagram <Icon name="ext" size={16} /></a></div></div></section>
   </div>
-  <Detail />
 </Base>

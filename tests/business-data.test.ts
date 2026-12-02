@@ -51,7 +51,7 @@ test('FAQ: prices come from the catalogue, only confirmed facts, no unapproved c
   const { buildFaq, faqText } = await import('../src/data/faq.ts');
   const { defaultCatalogue } = await import('../src/data/catalogue.ts');
   const text = faqText(buildFaq(defaultCatalogue));
-  for (const must of ['9-inch $210', '10-inch $250', 'Additional charges apply to Rasmalai', '6-inch $135', '$75', 'Two weeks', '50% advance', '48 hours', 'Zelle', '$35', '$40', '$10 per box or slab', 'up to three pictures']) assert.ok(text.includes(must), must);
+  for (const must of ['9-inch $210', '10-inch $250', 'additional $15 on the applicable cake price', '6-inch $135', '$75', 'Two weeks', '50% advance', '48 hours', 'Zelle', '$35', '$40', '$10 per box or slab', 'up to three pictures']) assert.ok(text.includes(must), must);
   assert.doesNotMatch(text, /\$245|\$285|Rasmalai Cakes start|halal|allergen-free|gluten.free cakes? (are|is) available|delivery area|refund|guarantee|rated|reviews?\b/i);
   const changed = buildFaq({ ...defaultCatalogue, celebrationCents: 8000, baseCents: { ...defaultCatalogue.baseCents, '6': 14000 } });
   assert.match(faqText(changed), /\$80/); assert.match(faqText(changed), /6-inch \$140/); // follows an owner price change

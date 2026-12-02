@@ -9,10 +9,10 @@ test('confirmed fulfilment arrangements are published, qualified and never promi
   const text = faqText(buildFaq(defaultCatalogue));
   assert.match(text, /same or next weekday/);
   assert.match(text, /Two weeks’ notice is recommended/);
-  assert.match(text, /weekends, generally between 10 AM and 5 PM/);
+  assert.match(text, /Tech Ridge area in North Austin, 11 AM–4 PM[\s\S]*30-minute pickup window[\s\S]*running late/);
   assert.match(text, /extra charge[\s\S]*depends on your location[\s\S]*generally on weekends/);
   assert.doesNotMatch(text, /guarantee|always|within \d+ hours|refund|delivery area/i);
-  assert.ok(Object.values(fulfilment).every((s) => !/\b\d{3,5}\b/.test(s.replace(/10 AM|5 PM/g, ''))), 'no ZIP codes, addresses or phone numbers in public arrangements');
+  assert.ok(Object.values(fulfilment).every((s) => !/\b\d{3,5}\b/.test(s.replace(/11 AM|4 PM|30-minute/g, ''))), 'no ZIP codes, addresses or phone numbers in public arrangements');
 });
 
 test('the open-items list holds only genuine remaining decisions, not what the owner already answered', () => {

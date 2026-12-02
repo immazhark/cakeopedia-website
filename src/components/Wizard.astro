@@ -4,11 +4,15 @@
 import Icon from './Icon.astro';
 import { resolveCatalogue } from '../data/catalogue';
 import approved from '../data/catalogue-approved.json';
+import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS, SPECIALTY_NOTE } from '../data/pricing';
+import { pickupInfo } from '../data/business';
 // Site key is public but environment-specific: Cloudflare's always-pass test key in dev only; a real key must be supplied at build.
 const testKey = '1x00000000000000000000AA';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? testKey : '');
 if (!siteKey || (!import.meta.env.DEV && /^[123]x/.test(siteKey))) throw new Error('Open enquiry form needs a real PUBLIC_TURNSTILE_SITE_KEY (test keys are dev-only).');
 const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).map((f) => f.name);
+const regular = flavours.filter((f) => !isSpecialtyFlavour(f)), specialty = flavours.filter(isSpecialtyFlavour);
+const surcharge = `+$${SPECIALTY_FLAVOUR_CENTS / 100}`;
 ---
 <div class="cx">
   <section class="c-wiz c-cream" aria-labelledby="eq-h">
@@ -23,14 +27,20 @@ const flavours = resolveCatalogue(approved).flavours.filter((f) => f.available).
         <fieldset id="wiz-controls" disabled aria-label="Cake enquiry details">
         <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" aria-describedby="date-h" /><p class="c-hint" id="date-h">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>
         <div class="c-field"><label for="f-servings">Serving size</label><input class="c-fi" id="f-servings" type="number" inputmode="numeric" min="1" max="10000" step="1" required aria-describedby="serv-h" /><p class="c-hint" id="serv-h">Number of guests, or roughly how many servings.</p><div data-err="servings"></div></div>
-        <div class="c-field"><label for="f-flavour">Flavour</label><select class="c-fi" id="f-flavour" required><option value="" selected disabled>Choose a flavour</option>{flavours.map((f) => <option value={f}>{f}</option>)}<option value="Not sure yet">Not sure yet</option></select><div data-err="flavour"></div></div>
+        <div class="c-field"><label for="f-flavour">Flavour</label><select class="c-fi" id="f-flavour" required aria-describedby="flav-h"><option value="" selected disabled>Choose a flavour</option><optgroup label="Regular Flavours" data-group="regular">{regular.map((f) => <option value={f}>{f}</option>)}</optgroup>{specialty.length > 0 && <optgroup label={`Specialty Flavours — Additional ${surcharge.slice(1)}`} data-group="specialty">{specialty.map((f) => <option value={f}>{f} ({surcharge})</option>)}</optgroup>}<option value="Not sure yet">Not sure yet</option></select><p class="c-hint" id="flav-h">{SPECIALTY_NOTE} We confirm the total in your quotation.</p><div data-err="flavour"></div></div>
         <div class="c-field"><label for="f-theme">Theme</label><input class="c-fi" id="f-theme" maxlength="300" required autocomplete="off" aria-describedby="theme-h" /><p class="c-hint" id="theme-h">For example “pink floral baby shower” or “vintage heart for an anniversary”.</p><div data-err="theme"></div></div>
         <div class="c-field"><span class="c-lbl" id="ph-l">Inspiration pictures <span class="c-opt">(optional)</span></span>
-          <p class="c-hint" style="margin:0 0 10px">Up to three, from anywhere. We create our own interpretation and agree the final design with you. Pictures stay private.</p>
+          <p class="c-hint" style="margin:0 0 10px">Up to three in total: choose photos from our galleries or add your own. We create our own interpretation and agree the final design with you. Your own pictures stay private.</p>
           <div class="c-photos" id="photos" role="group" aria-labelledby="ph-l"><label class="c-ph c-add" id="photo-add" for="f-ph"><Icon name="img" /><span>Add photo</span></label></div>
           <input class="c-sr" type="file" id="f-ph" accept="image/jpeg,image/png,image/webp" />
-          <p class="c-hint" id="ph-count" role="status">0 of 3 added</p><button class="c-chip" type="button" id="photo-cancel" hidden>Cancel pending photo</button><div data-err="photos" role="alert"></div></div>
+          <p class="c-hint" id="ph-count" role="status">0 of 3 chosen</p><a class="c-link c-browse" href="/collections/">Choose from our galleries</a><button class="c-chip" type="button" id="photo-cancel" hidden>Cancel pending photo</button><div data-err="photos" role="alert"></div></div>
         <div class="c-field"><label for="f-notes">Additional comments / customisation needed <span class="c-opt">(optional)</span></label><textarea class="c-fi" id="f-notes" maxlength="2000" placeholder="Colours, wording, design preferences, anything else we should know."></textarea><div data-err="notes"></div></div>
+        <section class="c-pickup" aria-labelledby="pk-h"><h2 class="c-hname c-eqsub" id="pk-h">Pickup information</h2>
+          <ul>
+            <li><Icon name="pin" size={20} /><span>{pickupInfo.place}</span></li>
+            <li><Icon name="clock" size={20} /><span><b>Pickup hours:</b> {pickupInfo.hours}</span></li>
+            <li><Icon name="calendar" size={20} /><span>{pickupInfo.window}</span></li>
+          </ul></section>
         <h2 class="c-hname c-eqsub">Your details</h2>
         <div class="c-field"><label for="f-name">Name</label><input class="c-fi" id="f-name" autocomplete="name" maxlength="100" required /><div data-err="name"></div></div>
         <div class="c-field"><span class="c-lbl" id="kind-l">Best way to reach you</span><div class="c-chips" role="group" aria-labelledby="kind-l">
