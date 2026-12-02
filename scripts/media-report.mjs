@@ -6,7 +6,7 @@ import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dist = process.argv[2] ?? 'dist';
-const pages = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/creations/'];
+const pages = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/collections/floral/'];
 const VW = Number(process.env.VW ?? 390), DPR = Number(process.env.DPR ?? 2);
 const size = (u) => { const p = join(dist, u.split('?')[0]); return existsSync(p) ? statSync(p).size : 0; };
 const attr = (tag, n) => tag.match(new RegExp(`\\s${n}="([^"]*)"`))?.[1];
