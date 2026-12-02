@@ -1,3 +1,9 @@
+# Current handoff — 2 December 2026 (hero and polish, branch feat/hero-orbit, PR #85)
+
+Done: five-photo orbit hero (taller mobile stage sized from svh so the hero CTA still clears the tab bar at 320x568, 320x640, 390x664 to 430x932; arrows on the row under the photographs; all five ring images eager); mobile menu sheet animation (overflow clip, forced reflow); nav underline gap; button polish (lighter weight, neutral shadows, no coloured glow, no hard offset shadow); readable measure on menu/FAQ/how-it-works; footer links no longer wrap; decorative numbering removed from menu, FAQ and cake care; static poster/label/size on the viewer video so check:media passes.
+Checks: `STAGING_BUILD=1 node scripts/verify-clean.mjs` clean (tests, strict media 0 problems); hero CTA-above-tab-bar measured at 9 phone sizes. Staging deployed from the clean mirror (`wrangler deploy --config wrangler.staging.jsonc`); production untouched; notifications stay off.
+Open: iPhone menu animation confirmed by owner; size-guide cake drawings are the least premium element; photography quality needs the owner's next batch; Lighthouse/axe and real-device checks pending; WebKit crashed once in responsive-check at 320px (not investigated). Next: merge PR #85 on owner say-so after CI is green, then synthetic specialty/inspiration enquiry on staging.
+
 # Current handoff — 2 December 2026
 
 ## 2 Dec 2026 owner amendments (branch feat/owner-amendments-2026-12-02, based on main 3e9a705 after PR #83 merged)
