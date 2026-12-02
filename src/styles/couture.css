@@ -49,8 +49,8 @@ html.c-lock{overflow:hidden}
 .cx .c-btn,.cx .c-chip,.cx .c-link{font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 .cx .c-btn{font-weight:400;font-size:15px;letter-spacing:.05em;text-transform:none;transition:transform .2s var(--ease),box-shadow .25s var(--ease),background .25s,border-color .25s,color .25s}
 .cx .c-btn:active{transform:scale(.98)}
-.cx .c-gold{background:linear-gradient(180deg,#F6DFAA 0%,#E9B764 55%,#DDA24F 100%);color:#1a1409;border-color:rgba(255,236,196,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18),0 8px 20px -8px rgba(233,183,100,.55)}
-.cx .c-gold:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.2),0 12px 26px -8px rgba(233,183,100,.7)}
+.cx .c-gold{background:linear-gradient(180deg,#F6DFAA 0%,#E9B764 55%,#DDA24F 100%);color:#1a1409;border-color:rgba(255,236,196,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18),0 6px 14px -6px rgba(0,0,0,.45)}
+.cx .c-gold:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.2),0 10px 20px -6px rgba(0,0,0,.5)}
 .cx .c-line:hover{background:rgba(255,249,240,.08);border-color:rgba(233,183,100,.85)}
 .cx :is(.c-cream,.c-beige,.c-light) .c-line:hover{background:rgba(14,23,17,.06);border-color:var(--forest)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.cx .c-btn:hover{transform:translateY(-1px)}.cx .c-btn:active{transform:scale(.98)}}
@@ -215,8 +215,8 @@ html.c-lock{overflow:hidden}
 @media (min-width:1024px){.cx .c-closing .c-hsec{font-size:72px}.c-closing .c-ctas{flex-direction:row}}
 .c-ft{background:#0A110C;padding:40px var(--m);border-top:1px solid rgba(233,183,100,.16)}
 .c-ft .c-wrap{display:grid;gap:24px}
-.c-ft nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}
-.cx.c-ft a{min-height:44px;display:flex;align-items:center;font-size:15px}
+.c-ft nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-content:start}
+.cx.c-ft a{min-height:44px;display:flex;align-items:center;font-size:15px;white-space:nowrap}
 .cx.c-ft .c-brand{pointer-events:none}
 .cx.c-ft small{color:rgba(255,249,240,.6);font-size:13px;line-height:1.5;display:block;margin-top:10px}
 .cx.c-ft .c-lead{margin-top:10px;font-size:15px}

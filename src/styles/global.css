@@ -253,7 +253,7 @@ main .faq.faq { counter-reset: q; margin: var(--space-5) 0; }
 main .faq.faq > div { counter-increment: q; padding-block: var(--space-4); border-top: 1px solid var(--border-strong); position: relative; }
 main .faq.faq.faq h2 { font-size: var(--step-2); line-height: 1.12; }
 main .faq.faq.faq h2::before { content: counter(q, decimal-leading-zero); display: block; font: 700 .75rem/1 var(--font-body); letter-spacing: .16em; color: var(--butter-deep); margin-bottom: .8rem; }
-main .faq.faq dd { font-size: var(--step-0); line-height: 1.7; padding-top: .3rem; }
+main .faq.faq dd { font-size: var(--step-0); line-height: 1.7; padding-top: .3rem; max-width: 50ch; }
 main .faq.faq > div:target h2 { text-decoration: underline; text-decoration-color: var(--brand-butter); text-decoration-thickness: .3em; text-underline-offset: -.1em; }
 
 /* size guide: finder and tier cards */
@@ -398,3 +398,9 @@ main .today-group h3 { font: 600 .75rem/1 var(--font-body); letter-spacing: .12e
 
 /* owner area on phones: the fixed bottom tab bar is about 68px tall, so keyboard focus is scrolled clear of it (WCAG 2.2 focus not obscured) */
 @media (max-width: 47.99rem) { html:has(.admin .tabs) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+
+main .menu-body p.small, main .menu-body p { max-width: 50ch; }
+main .reveal > h3 + p { max-width: 52ch; }
+
+main dd { max-width: 50ch; }
+main :is(dd, .reveal > h3 + p, .menu-body p) { text-wrap: pretty; }
