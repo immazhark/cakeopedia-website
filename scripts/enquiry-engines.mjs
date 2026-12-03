@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { firefox, webkit } from 'playwright-core';
 import sharp from 'sharp';
+import { checkOwnerHistory } from './owner-history-check.mjs';
 
 const base = new URL(process.env.BASE ?? 'http://127.0.0.1:4321');
 assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname) && base.protocol === 'http:', 'local synthetic tests only');
@@ -15,6 +16,7 @@ const widget = "window.turnstile={render(el,o){this.o=o;return 'synthetic-widget
 for (const [engine, type] of Object.entries({ firefox, webkit })) {
   const browser = await type.launch();
   try {
+    await checkOwnerHistory(browser, base);
     // Menu links must dismiss the native dialog and restore the scroll state before navigation.
     // The pre-navigation snapshot catches the defect even when back navigation is not cached by CI.
     for(const viewport of [{width:390,height:844},{width:844,height:390}]){
