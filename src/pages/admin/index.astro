@@ -64,12 +64,32 @@ import Base from '../../layouts/Base.astro';
     const chicagoToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
     const plusDays = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
     const niceDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+    let inboxGeneration = 0, inboxLoading = false;
     async function loadInbox(reset: boolean) {
-      if (reset) { items = []; next = null; const t = chicagoToday(), a = await api(`/admin/api/attention?from=${t}&to=${plusDays(t, 14)}`); attention = a.ok ? a.data : null; }
-      const q = new URLSearchParams({ limit: '20' }); if (filter) q.set('status', filter);
-      if (next) { q.set('beforeAt', String(next.beforeAt)); q.set('beforeId', next.beforeId); }
-      const r = await api('/admin/api/enquiries?' + q); if (!r.ok) return;
-      items.push(...r.data.items); next = r.data.next; renderInbox();
+      if (!reset && (inboxLoading || !next)) return;
+      const generation = ++inboxGeneration, selected = filter;
+      inboxLoading = true;
+      const root = $('inbox');
+      const more = root.querySelector<HTMLButtonElement>('[data-inbox-more]');
+      if (more) more.disabled = true;
+      try {
+        const q = new URLSearchParams({ limit: '20' }); if (selected) q.set('status', selected);
+        if (!reset && next) { q.set('beforeAt', String(next.beforeAt)); q.set('beforeId', next.beforeId); }
+        const t = chicagoToday();
+        const [r, a] = await Promise.all([api('/admin/api/enquiries?' + q), reset ? api(`/admin/api/attention?from=${t}&to=${plusDays(t, 14)}`) : Promise.resolve(null)]);
+        if (generation !== inboxGeneration) return;
+        if (!r.ok) return;
+        if (reset) { items = []; attention = a?.ok ? a.data : null; }
+        const seen = new Set(items.map(it => it.id));
+        for (const it of r.data.items as Json[]) { if (!seen.has(it.id)) { seen.add(it.id); items.push(it); } }
+        next = r.data.next; renderInbox();
+      } finally {
+        if (generation === inboxGeneration) {
+          inboxLoading = false;
+          const current = root.querySelector<HTMLButtonElement>('[data-inbox-more]');
+          if (current) current.disabled = false;
+        }
+      }
     }
     // What needs the owner today: new enquiries to answer, quotes waiting for a deposit, balances to collect (due 48 hours before fulfilment) and the week ahead.
     function todayPanel(): HTMLElement | string {
@@ -94,7 +114,7 @@ import Base from '../../layouts/Base.astro';
         list.append(h('li', {}, b));
       }
       if (!items.length) list.append(h('li', { class: 'hint' }, 'No enquiries here yet.'));
-      root.append(list); if (next) root.append(btn('Load more', () => loadInbox(false), 'btn btn--ghost'));
+      root.append(list); if (next) { const more = btn('Load more', () => loadInbox(false), 'btn btn--ghost'); more.dataset.inboxMore = ''; more.disabled = inboxLoading; root.append(more); }
       refocus(root, fi);
     }
     function addForm() {
