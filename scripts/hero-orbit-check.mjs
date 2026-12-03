@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit } from 'playwright-core';
 import sharp from 'sharp';
+import { settleAuditImages } from './media-audit-images.mjs';
 
 const base = new URL(process.env.BASE ?? 'http://127.0.0.1:4321');
 assert.ok(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname));
@@ -81,6 +82,17 @@ for (const name of names) {
     assert.equal(await fallback.locator('[data-orbit] button:visible').count(), 0, 'no dead controls without JS');
     assert.ok(await fallback.locator('[data-orbit] li:first-child img').getAttribute('src'));
     await nojs.close();
+
+    const auditContext = await browser.newContext({ reducedMotion: 'reduce' });
+    const auditPage = await auditContext.newPage();
+    await auditPage.route('**/media/img/white-feather-bloom-*', r => r.abort());
+    await auditPage.goto(base.href);
+    await auditPage.waitForFunction(() => document.querySelector('[data-orbit]').hasAttribute('data-enhanced'));
+    const audit = await auditPage.evaluate(settleAuditImages);
+    assert.equal(await auditPage.locator('.c-ring img[src]').count(), 5, 'strict audit explicitly loads even deferred still-mode sources');
+    assert.ok(audit.every(i => i.path !== '/' && i.path !== '[missing-image-source]'), 'unloaded images are never misreported as the page URL');
+    assert.ok(audit.some(i => i.path.includes('/white-feather-bloom-') && !i.ready), 'a failed deferred photo is still a failed audit entry');
+    await auditContext.close();
 
     // Hold the first hero response: other ring requests must not compete with it.
     const limited = await browser.newContext({ viewport: { width: 390, height: 844 } });

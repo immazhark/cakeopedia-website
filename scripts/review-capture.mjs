@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { classifyReviewImages, reviewCapturePlan, isCompleteReview } from './review-image-lib.mjs';
+import { settleAuditImages } from './media-audit-images.mjs';
 const out = process.argv[2] ?? 'review-evidence';
 const preview = 'http://127.0.0.1:4322', dev = 'http://127.0.0.1:4321';
 mkdirSync(out, { recursive: true });
@@ -97,12 +98,10 @@ try {
           scrollTo(0,y); await new Promise(r => setTimeout(r,40));
         }
         scrollTo(0,0);
-        // The initial transfer observation above is untouched. Eagerly settle tracked images only for the full-page review capture.
-        const approved = [...document.images];
-        for (const i of approved) i.loading = 'eager';
-        await Promise.race([Promise.all(approved.map(i => i.decode().catch(() => {}))), new Promise((_, reject) => setTimeout(() => reject(new Error('approved image readiness timed out')), 8000))]);
       });
-      const images = await p.evaluate(() => [...document.images].map(i => ({ path: new URL(i.currentSrc || i.src, location.href).pathname, ready: i.complete && i.naturalWidth > 0 })));
+      // Initial transfer observations stay untouched. Explicitly load deferred sources
+      // for acceptance, so a reduced-motion carousel still audits every photograph.
+      const images = await p.evaluate(settleAuditImages);
       const media = classifyReviewImages(images, strict);
       assert.deepEqual(errors, [], name + ': uncaught errors');
       if (width !== 320) await p.screenshot({ path: join(out,name+'-full.png'), fullPage:true, animations:'disabled' });

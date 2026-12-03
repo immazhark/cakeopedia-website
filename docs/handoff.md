@@ -1,3 +1,9 @@
+# CI follow-up — 3 December 2026
+
+At `d353b3eb5b23ff74009df12550dce4e34f961aab`, foundation CI `47044461252` passed all three jobs, including Chromium carousel, unit/output checks, dependency audit and full-history/tracked-file secret scans. Performance lab `47044462020` passed (gitignored originals remain absent; no full-media or field claim). Visual run `47044461448` exposed the audit treating deferred no-source images as `/`, not a failed required file. Fix: `scripts/media-audit-images.mjs` explicitly loads deferred sources during media acceptance; review, strict browser and staging smoke audits use it. A Firefox still-mode audit regression confirms all five real source paths are audited and a controlled failed deferred photograph stays failed. No missing-image policy is weakened. Final-head CI still required.
+
+Privacy draft reconciled with the CONFIRMED manual-erasure decision, removing a duplicate request for a retention period; public privacy page remains unchanged and gated.
+
 # Current handoff — 3 December 2026 (authorised implementation takeover)
 
 - Sponsor authorised implementation and sole coordination in this session. Main is `f9482a9b37cce760625f94fcbceb4b4ab93a0224` (#84 integrated); work branch `fix/hero-acceptance` starts at PR #85 head `7d69ddbed457e811b95a84b9e98495638efb931f`. No uncommitted predecessor work existed in this checkout. The older dated sections below are chronology, not current deployment evidence.

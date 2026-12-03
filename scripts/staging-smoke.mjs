@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices } from 'playwright-core';
+import { settleAuditImages } from './media-audit-images.mjs';
 
 import { smokeOptions, assertSmokeHealth, assertSmokeMailStatus, assertSmokeMailDraft, OWNER_MAILBOX } from './staging-smoke-options.mjs';
 const options = smokeOptions(process.env);
@@ -34,9 +35,8 @@ try {
     if (options.staging) {
       for (const path of ['/', '/menu/', '/enquiry/', '/size-guide/', '/cake-care/', '/how-it-works/', '/collections/']) {
         const res = await page.goto(BASE + path, { waitUntil: 'load' });
+        await page.evaluate(settleAuditImages);
         const m = await page.evaluate(async () => {
-          for (const img of document.images) img.loading = 'eager';
-          await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
           await document.fonts.ready;
           return { over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).length, robots: document.querySelector('meta[name=robots]')?.content ?? '', forms: document.querySelectorAll('form, input[type=file]').length };
         });
@@ -94,6 +94,7 @@ try {
   // 1. Public pages at phone width.
   for (const path of ['/', '/menu/', '/faq/', '/enquiry/', '/size-guide/', '/collections/floral/']) {
     const res = await page.goto(BASE + path, { waitUntil: 'load' });
+    await page.evaluate(settleAuditImages);
     const m = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length, robots: document.querySelector('meta[name=robots]')?.content ?? '' }));
     check(res.status() === 200 && m.over <= 0 && m.broken === 0, `${path}: ${res.status()}, overflow ${m.over}px, broken images ${m.broken}`);
     check(/noindex/.test(m.robots) || /noindex/.test(res.headers()['x-robots-tag'] ?? ''), `${path}: staging is not indexable`);
