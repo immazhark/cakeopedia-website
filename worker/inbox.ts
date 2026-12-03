@@ -70,9 +70,19 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       .bind(id).first<{ id: string; payload: string; status: Status }>();
     if (!row) return out(404, { error: 'not_found' });
     if (!m[2] && request.method === 'GET') {
-      const events = await db.prepare('SELECT status, created_at AS at, actor, note FROM enquiry_events WHERE enquiry_id = ? ORDER BY created_at, rowid').bind(id).all();
+      const atParam = url.searchParams.get('eventsBeforeAt'), rowParam = url.searchParams.get('eventsBeforeRow');
+      const beforeAt = atParam === null ? Number.MAX_SAFE_INTEGER : Number(atParam);
+      const beforeRow = rowParam === null ? Number.MAX_SAFE_INTEGER : Number(rowParam);
+      if ((atParam === null) !== (rowParam === null) || atParam === '' || rowParam === '' || !Number.isSafeInteger(beforeAt) || beforeAt < 0 || !Number.isSafeInteger(beforeRow) || beforeRow < 1) return out(400, { error: 'invalid_input' });
+      // Latest 50, displayed chronologically. rowid breaks timestamp ties without
+      // skipping corrections made within the same millisecond; every page stays scoped to this enquiry.
+      const events = await db.prepare(`SELECT rowid AS cursorRow, status, created_at AS at, actor, note FROM enquiry_events
+        WHERE enquiry_id = ? AND (created_at, rowid) < (?, ?)
+        ORDER BY created_at DESC, rowid DESC LIMIT 51`).bind(id, beforeAt, beforeRow).all<{ cursorRow: number; status: string; at: number; actor: string; note: string | null }>();
+      const page = events.results.slice(0, 50), oldest = page.at(-1);
+      const eventsNext = events.results.length > 50 && oldest ? { beforeAt: oldest.at, beforeRow: oldest.cursorRow } : null;
       const pictures = await db.prepare('SELECT id, content_type AS type, bytes FROM uploads WHERE enquiry_id = ? ORDER BY created_at').bind(id).all();
-      return out(200, { ...row, payload: JSON.parse(row.payload), events: events.results, pictures: pictures.results, order: await orderSummary(db, id) });
+      return out(200, { ...row, payload: JSON.parse(row.payload), events: page.reverse().map(({ cursorRow: _cursor, ...event }) => event), eventsNext, pictures: pictures.results, order: await orderSummary(db, id) });
     }
     if (m[2] && request.method === 'POST') {
       let body: unknown;
