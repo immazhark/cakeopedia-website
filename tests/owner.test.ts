@@ -165,3 +165,13 @@ test('status history is bounded and can page every event with tied timestamps', 
   const other = await (await call(`/admin/api/enquiries/${otherId}?eventsBeforeAt=9999&eventsBeforeRow=9999`)).json() as { events: unknown[] };
   assert.deepEqual(other.events, [], 'cursor cannot cross enquiry ownership');
 });
+
+
+test('inbox rejects malformed pagination parameters before querying', async () => {
+  const id = crypto.randomUUID();
+  for (const query of ['limit=1.5', 'limit=NaN', 'limit=0', 'limit=', 'beforeAt=1000', 'beforeId='+id, 'beforeAt=-1&beforeId='+id, 'beforeAt=1.5&beforeId='+id, 'beforeAt=9007199254740992&beforeId='+id, 'beforeAt=1000&beforeId=invalid', 'beforeAt=&beforeId='+id]) {
+    const response = await call('/admin/api/enquiries?'+query);
+    assert.equal(response.status, 400, query);
+    assert.deepEqual(await response.json(), { error: 'invalid_input' }, query);
+  }
+});
