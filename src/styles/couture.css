@@ -520,3 +520,9 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 /* phones: arrows sit on the row under the photographs (with the ticks), never over the side cards */
 @media (max-width:1023px){.c-orb-prev,.c-orb-next,.c-orb-pause{top:calc(50% - 14px + var(--th)/2 + 5px)}.c-orb-prev{left:0}.c-orb-next{right:52px}}
 @media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 70px),60cqw,640px);--tw:calc(var(--th)*.8)}.c-orb-prev{left:8px}.c-orb-next{right:8px}}
+
+/* A useful static photograph before enhancement; preferences also stop CSS motion. */
+.c-orb-b[hidden]{display:none}
+.c-orbit:not([data-enhanced]) .c-ring li:not([data-front]),.c-orbit[data-still] .c-ring li:not([data-front]){visibility:hidden}
+.c-orbit[data-still],.c-orbit[data-still] *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:no-preference){.c-orb-b{transition:background .2s,border-color .2s,transform .12s var(--ease)}.c-orb-b:active{transform:scale(.96)}}

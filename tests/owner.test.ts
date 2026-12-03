@@ -136,3 +136,32 @@ test('two simultaneous status changes cannot both win', async () => {
   assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]);
   assert.equal((await db.prepare("SELECT count(*) AS n FROM enquiry_events WHERE enquiry_id = ? AND status != 'new'").bind(id).first<{ n: number }>())!.n, 1);
 });
+
+test('status history is bounded and can page every event with tied timestamps', async () => {
+  const [id] = await seed(1), [otherId] = await seed(1);
+  const ids = Array.from({ length: 123 }, () => crypto.randomUUID());
+  await db.batch(ids.map((eventId, i) => db.prepare('INSERT INTO enquiry_events (id,enquiry_id,status,created_at,actor,note) VALUES (?,?,?,?,?,?)').bind(eventId, id, i % 2 ? 'replied' : 'quoted', 5000 + Math.floor(i / 40), OWNER, `Event ${i}`)));
+  const get = async (cursor = '') => {
+    const response = await call(`/admin/api/enquiries/${id}${cursor}`);
+    assert.equal(response.status, 200);
+    return await response.json() as { events: { note: string; at: number }[]; eventsNext: { beforeAt: number; beforeRow: number } | null };
+  };
+  const first = await get();
+  assert.equal(first.events.length, 50);
+  assert.equal(first.events.at(-1)!.note, 'Event 122', 'latest history is visible first, in chronological display order');
+  const seen = [...first.events.map(e => e.note)];
+  let next = first.eventsNext, pages = 1;
+  while (next && pages < 5) {
+    const result = await get(`?eventsBeforeAt=${next.beforeAt}&eventsBeforeRow=${next.beforeRow}`);
+    assert.ok(result.events.length <= 50);
+    seen.push(...result.events.map(e => e.note)); next = result.eventsNext; pages++;
+  }
+  assert.equal(pages, 3);
+  assert.equal(next, null);
+  assert.equal(new Set(seen).size, 123, 'no missing or repeated events at timestamp boundaries');
+  for (const query of ['?eventsBeforeAt=5000', '?eventsBeforeRow=4', '?eventsBeforeAt=NaN&eventsBeforeRow=2', '?eventsBeforeAt=1&eventsBeforeRow=1.5', '?eventsBeforeAt=-1&eventsBeforeRow=2']) {
+    assert.equal((await call(`/admin/api/enquiries/${id}${query}`)).status, 400, query);
+  }
+  const other = await (await call(`/admin/api/enquiries/${otherId}?eventsBeforeAt=9999&eventsBeforeRow=9999`)).json() as { events: unknown[] };
+  assert.deepEqual(other.events, [], 'cursor cannot cross enquiry ownership');
+});

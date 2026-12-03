@@ -127,7 +127,30 @@ import Base from '../../layouts/Base.astro';
       root.append(h('h3', {}, 'Status'), p.erased ? h('p', { class: 'hint' }, 'Erased enquiry — retained for financial history only.') : h('div', { class: 'row-form' }, field('Change to', st), field('Note (optional)', note), btn('Update status', async () => {
         const r2 = await api(`/admin/api/enquiries/${id}/status`, 'POST', { status: st.value, expected: e.status, note: note.value || null });
         if (!r2.ok) { notice(errs[r2.data.error] ?? 'Could not update.'); if (r2.status === 409 && r2.data.error === 'status_changed') openDetail(id); return; } openDetail(id);
-      })), h('ul', { class: 'hint' }, ...e.events.map((v: Json) => h('li', {}, `${when(v.at)} · ${v.status}${v.note ? ' · ' + v.note : ''}`))));
+      })));
+      const eventItem = (v: Json) => h('li', { tabindex: '-1' }, `${when(v.at)} · ${v.status}${v.note ? ' · ' + v.note : ''}`);
+      const history = h('ul', { class: 'hint', 'aria-label': 'Status history' }, ...e.events.map(eventItem));
+      let historyNext = e.eventsNext as { beforeAt: number; beforeRow: number } | null;
+      const historyNotice = h('p', { class: 'hint', role: 'status' });
+      const earlier = btn('Load earlier history', async () => {
+        if (!historyNext || earlier.disabled) return;
+        earlier.disabled = true; earlier.textContent = 'Loading history…'; historyNotice.textContent = '';
+        const params = new URLSearchParams({ eventsBeforeAt: String(historyNext.beforeAt), eventsBeforeRow: String(historyNext.beforeRow) });
+        try {
+          const result = await api(`/admin/api/enquiries/${id}?${params}`);
+          if (!root.contains(history)) return; // another enquiry replaced this view while loading
+          if (!result.ok) { historyNotice.textContent = 'Could not load earlier history. Please try again.'; return; }
+          const entries = (result.data.events as Json[]).map(eventItem);
+          notice('');
+          history.prepend(...entries); historyNext = result.data.eventsNext;
+          earlier.hidden = !historyNext;
+          historyNotice.textContent = entries.length ? `${entries.length} earlier ${entries.length === 1 ? 'entry' : 'entries'} loaded.` : 'All history loaded.';
+          entries[0]?.focus({ preventScroll: true });
+          entries[0]?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        } finally { earlier.disabled = false; earlier.textContent = 'Load earlier history'; }
+      }, 'btn btn--ghost');
+      earlier.hidden = !historyNext;
+      root.append(history, earlier, historyNotice);
 
       // quote
       const q = o.quote as Json | null;
