@@ -50,10 +50,15 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
     if (path === '' && request.method === 'GET') {
       const status = url.searchParams.get('status');
       if (status && !isStatus(status)) return out(400, { error: 'invalid_input' });
-      const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 25) || 25, 1), 50);
-      const beforeAt = Number(url.searchParams.get('beforeAt') ?? Number.MAX_SAFE_INTEGER);
-      const beforeId = url.searchParams.get('beforeId') ?? '￿';
-      if (!Number.isFinite(beforeAt)) return out(400, { error: 'invalid_input' });
+      const limitParam = url.searchParams.get('limit');
+      const requestedLimit = limitParam === null ? 25 : Number(limitParam);
+      const atParam = url.searchParams.get('beforeAt'), idParam = url.searchParams.get('beforeId');
+      const beforeAt = atParam === null ? Number.MAX_SAFE_INTEGER : Number(atParam);
+      const beforeId = idParam ?? '￿';
+      if ((limitParam !== null && !/^\d+$/.test(limitParam)) || !Number.isSafeInteger(requestedLimit) || requestedLimit < 1 ||
+          (atParam === null) !== (idParam === null) || (atParam !== null && !/^\d+$/.test(atParam)) ||
+          !Number.isSafeInteger(beforeAt) || beforeAt < 0 || (idParam !== null && !uuid.test(idParam))) return out(400, { error: 'invalid_input' });
+      const limit = Math.min(requestedLimit, 50);
       const { results } = await db.prepare(`SELECT * FROM (SELECT e.id, e.public_reference AS reference, e.created_at AS createdAt,
           json_extract(e.payload_json, '$.name') AS name, json_extract(e.payload_json, '$.occasion') AS occasion, json_extract(e.payload_json, '$.theme') AS theme,
           json_extract(e.payload_json, '$.eventDate') AS eventDate, ${CURRENT} AS status,
