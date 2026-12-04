@@ -1,25 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import HeroOrbit from '../components/HeroOrbit.astro';
 import InspirationCategories from '../components/InspirationCategories.astro';
 import Steps from '../components/Steps.astro';
 import { ingredientStatements, ingredientScopeShort } from '../data/business';
+import { bySlug, cover } from '../data/creations';
 import { designById, imageOf, srcsetOf, INSTAGRAM_URL } from '../data/atelier';
 const D = (id: string) => designById(id)!;
 const fan = ['blush-gold', 'red-roses', 'fruit-figs'].map(D);
-// Match the frozen hero's rendered widths (574/900 aspect ratio); keep the original on desktop.
-const heroSet = '/atelier/img/cut-blush-256.webp 256w, /atelier/img/cut-blush-448.webp 448w, /atelier/img/cut-blush.webp 574w';
-const heroSizes = '(min-width: 1024px) 574px, (max-height: 600px) 99px, (max-height: 700px) 131px, 215px';
+const first = cover(bySlug('gold-leaf-garden'));
 ---
 <Base title="Cakeopedia Austin · Handmade vintage and floral cakes" description="Cakeopedia Austin makes handmade vintage and floral celebration cakes in Austin, Texas. Browse real cakes and see how ordering works." current="/" image="/atelier/img/blush-gold.webp" bakery>
-  <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes={heroSizes} fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" imagesrcset={first.srcset} imagesizes="(min-width:1024px) 330px, 200px" fetchpriority="high" />
   <div class="cx">
     <section class="c-hero" aria-labelledby="h1">
       <div class="c-bgp" aria-hidden="true"></div>
       <div class="c-hero-in">
         <div class="c-stage">
-          <div class="c-arch" aria-hidden="true"></div>
-          <img src="/atelier/img/cut-blush.webp" srcset={heroSet} sizes={heroSizes} width="574" height="900" fetchpriority="high" decoding="async" alt="Two-tier blush cake with gold leaf and decorative flowers on a gold board" />
+          <HeroOrbit />
         </div>
         <div class="c-htxt">
           <h1 id="h1">A cake for <span class="c-script">every occasion.</span></h1>

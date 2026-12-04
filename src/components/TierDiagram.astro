@@ -11,18 +11,26 @@ const ry = (d: number) => d * u * 0.14;
 const w = Math.max(...config.tiersIn) * u + 2 * pad;
 const top0 = pad + ry(tiers[0]!);
 const total = top0 + tiers.length * h + ry(tiers.at(-1)!) + pad;
-const fills = ['var(--brand-butter)', 'var(--surface-beige)', 'var(--brand-sage)'];
+// Ivory sponge, two quiet tints, shaded like a cylinder (light left, soft shadow right), gold hairlines, a ground shadow.
+const tints = [['#fbf3e4', '#ecdcc0'], ['#f7e6df', '#e6cbc2']]; // [highlight, shade]
 const draw = tiers.map((d, i) => {
   const rx = (d * u) / 2, e = ry(d), cx = w / 2, t = top0 + i * h, b = t + h; // t: centre of the top ellipse, b: centre of the base
   const layers = [1, 2, 3].map((k) => { const y = t + (h * k) / 4; return `M${cx - rx} ${y}A${rx} ${e} 0 0 0 ${cx + rx} ${y}`; });
-  return { rx, e, cx, t, b, body: `M${cx - rx} ${t}V${b}A${rx} ${e} 0 0 0 ${cx + rx} ${b}V${t}Z`, layers, fill: fills[(tiers.length - 1 - i) % 3]! };
+  return { rx, e, cx, t, b, body: `M${cx - rx} ${t}V${b}A${rx} ${e} 0 0 0 ${cx + rx} ${b}V${t}Z`, layers, tint: (tiers.length - 1 - i) % 2 };
 }).reverse(); // paint the base tier first so upper tiers sit on it
+const gid = `tier-${config.id}`, last = draw[0]!; // draw[0] is the base tier
 ---
 <svg viewBox={`0 0 ${w} ${total}`} width={w} height={total} role="img" aria-label={`${label(config)}: ${config.tiersIn.length === 1 ? 'one tier' : config.tiersIn.length + ' stacked tiers'}, each about 5 to 6 inches tall`} class="tier">
-  {draw.map((c) => <g stroke="var(--ink-chocolate)" stroke-linejoin="round">
-    <path d={c.body} fill={c.fill} stroke-width="1.5" />
-    {c.layers.map((d) => <path d={d} fill="none" stroke-width=".8" opacity=".55" />)}
-    <ellipse cx={c.cx} cy={c.t} rx={c.rx} ry={c.e} fill="var(--surface-cream)" stroke-width="1.5" />
+  <defs>
+    {tints.map(([hi, lo], k) => <linearGradient id={`${gid}-${k}`} x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color={lo} /><stop offset=".28" stop-color={hi} /><stop offset=".62" stop-color={hi} /><stop offset="1" stop-color={lo} />
+    </linearGradient>)}
+  </defs>
+  <ellipse cx={last.cx} cy={last.b + 1} rx={last.rx * 1.06} ry={last.e * 1.15} fill="#3a2a1c" opacity=".16" />
+  {draw.map((c) => <g stroke="#b48a4a" stroke-linejoin="round">
+    <path d={c.body} fill={`url(#${gid}-${c.tint})`} stroke-width=".9" />
+    {c.layers.map((d) => <path d={d} fill="none" stroke-width=".6" opacity=".6" />)}
+    <ellipse cx={c.cx} cy={c.t} rx={c.rx} ry={c.e} fill="#fffaf0" stroke-width=".9" />
   </g>)}
 </svg>
 <style>

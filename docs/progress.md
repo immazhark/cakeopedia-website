@@ -1,5 +1,8 @@
 # Project progress
 
+## Current checkpoint — 3 December 2026
+Main `f9482a9` includes #84. PR #85 is the unmerged hero/polish candidate; current remediation is based on its head `7d69ddb`. Carousel loading/pause/preference and owner status-history pagination fixes are under verification. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
+
 Updated 24 November 2026. This file records the local foundation milestone; verify the
 actual Git HEAD rather than treating its text as an immutable live deployment record.
 
@@ -90,4 +93,4 @@ No further independent implementation task is identified at this checkpoint. Res
 
 ## 2 December 2026 — current checkpoint
 Supersedes the 1 December reconciliation bullet that records 222 missing media (that was a fresh Linux checkout; the Windows operator checkout passed 244/244 and 128/128 on 1 December at an earlier revision, see handoff). Feature-by-feature state: [feature map](feature-map.md). Latest local checks, hero review and dependency audit: handoff entry of this date. Strict candidate for the final revision, physical device, screen reader, R2 deletion proof, mail/recovery acceptance and all production gates remain open.
-| 2 Dec 2026 owner amendments | Implemented locally on feat/owner-amendments-2026-12-02; merge and deployment pending | Specialty flavours, pickup, compact categories, photo galleries, inspiration selection, retired cake pages. See handoff for checks and limits. |
+| 2 Dec 2026 owner amendments | Integrated in main `f9482a9` through PR #84; final matching deployment acceptance unverified | Specialty flavours, pickup, compact categories, photo galleries, inspiration selection, retired cake pages. See handoff for checks and limits. |

@@ -41,28 +41,17 @@ test('no internal placeholder is published, and the restored arrangements appear
 });
 
 
-test('hero preload and image select the same responsive derivative without an unconditional original download', async () => {
+test('hero preload and the first orbit photograph select the same responsive derivative', () => {
   const html=read('index.html');
   const preload=html.match(/<link[^>]*rel="preload"[^>]*as="image"[^>]*>/)?.[0];
-  const img=html.match(/<img[^>]*src="\/atelier\/img\/cut-blush\.webp"[^>]*>/)?.[0];
+  const img=html.match(/<img[^>]*fetchpriority="high"[^>]*>/)?.[0];
   assert.ok(preload && img);
   const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
   assert.equal(attr(preload,'imagesrcset'),attr(img,'srcset'));
   assert.equal(attr(preload,'imagesizes'),attr(img,'sizes'));
-  assert.ok(attr(img,'srcset')?.includes('cut-blush-448.webp 448w'));
   assert.equal(attr(preload,'href'),undefined);
-  const original=readFileSync(new URL('atelier/img/cut-blush.webp',dist));
-  for(const w of [256,448]){
-    const derivative=readFileSync(new URL('atelier/img/cut-blush-'+w+'.webp',dist));
-    const meta=await sharp(derivative).metadata();
-    assert.equal(meta.width,w); assert.equal(meta.hasAlpha,true); assert.ok(!meta.exif&&!meta.xmp&&!meta.icc);
-    assert.ok(derivative.length<original.length,'smaller transfer');
-    const baseline=await sharp(original).resize({width:w}).flatten({background:'#0E1711'}).raw().toBuffer();
-    const actual=await sharp(derivative).flatten({background:'#0E1711'}).raw().toBuffer();
-    assert.equal(actual.length,baseline.length);
-    const mae=actual.reduce((sum,px,i)=>sum+Math.abs(px-baseline[i]),0)/actual.length;
-    assert.ok(mae<4,'mean absolute pixel error '+mae);
-  }
+  assert.equal((html.match(/<li style="--i:\d"/g)??[]).length,5,'five photographs on the ring');
+  assert.equal((html.match(/<img[^>]*loading="eager"/g)??[]).length,1,'only the first is eager');
 });
 
 

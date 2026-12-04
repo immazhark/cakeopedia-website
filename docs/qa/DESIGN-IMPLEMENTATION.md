@@ -1,5 +1,16 @@
 # Design implementation and verification matrix
 
+## Current remediation — 3 December 2026
+
+| Requirement | Implementation | Evidence / limit |
+|---|---|---|
+| Carousel pause reasons | Independent focus, hover, touch, visibility and explicit pause | Firefox regression reproduced original focus defect; final cross-engine checks recorded in handoff |
+| Progressive hero | First image retains preload priority; sequential later sources; Save-Data/reduced motion use manual loading | Synthetic browser requests; real transfer/visual acceptance requires missing originals |
+| No-script controls | Controls stay hidden until initialisation | Browser fallback regression; static first photograph retained |
+| Owner history | Latest 50 status events, cursor for earlier entries, retry/loading/focus UI | D1 tied-timestamp pagination and synthetic owner-browser regression |
+
+The dated matrices below retain earlier evidence and limitations.
+
 Status: verified, unverified, partial, missing, blocked, n/a. Initial pass 28 Nov 2026 reconciles against code by grep only; nothing here is rendered-verified yet.
 
 | Requirement | Status | Evidence / location | Next |

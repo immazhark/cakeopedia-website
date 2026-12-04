@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium, devices } from 'playwright-core';
+import { settleAuditImages } from './media-audit-images.mjs';
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 const BASE = process.env.BASE ?? 'http://127.0.0.1:4321', out = process.argv[2] ?? 'browser-check-out';
@@ -32,6 +33,7 @@ try {
       await page.goto(BASE + path, { waitUntil: 'load' });
       const scrollAll = () => page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
       await scrollAll().catch(async () => { await page.waitForLoadState('load'); await scrollAll(); }); // a fresh dev server can reload once while it optimises dependencies
+      if (!SKIP_IMAGES) await page.evaluate(settleAuditImages);
       const m = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, vw: innerWidth, broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length }));
       check(m.vw === width && m.over <= 0 && (m.broken === 0 || SKIP_IMAGES), `${path} @${width}: viewport ${m.vw}, overflow ${m.over}px, broken images ${m.broken}`);
       if (width === 390 && path === '/') await page.screenshot({ path: `${out}/home-390.png` });

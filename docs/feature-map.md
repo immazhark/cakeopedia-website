@@ -4,7 +4,7 @@ Owner IDs (F01-F34) are authoritative; engineering backlog IDs in backlog.md dif
 in progress, partially implemented, implemented locally, integrated and verified, staging verified, production
 verified, blocked, deferred. Row text below dates from 26 November unless noted; where it conflicts with the
 current-state section at the end, the end section, [owner-confirmations](owner-confirmations.md) and
-[handoff](handoff.md) win. Nothing here is production verified.
+[handoff](handoff.md) win. Nothing here is production verified. Main `f9482a9` includes #84 (2 Dec amendments); PR #85 remains a candidate. In particular the historical F17 individual creation-page scope is retired, F06 does not require an owner portrait/name, and F02/F03 now include the +$15 Specialty Flavours amendment. Current verification and deployment identity are in handoff.
 
 | ID | Feature | Status | Evidence / gap |
 |---|---|---|---|

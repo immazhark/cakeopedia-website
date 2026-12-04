@@ -1,3 +1,7 @@
+# Current handoff pointer — 3 December 2026
+
+Read `docs/handoff.md`, then `docs/owner-confirmations.md`. The November checkpoint below is archived chronology; its pending-owner list is superseded and must not be sent again.
+
 # Cakeopedia handoff (checkpoint, 25 Nov 2026)
 Branch feat/local-application-foundation (PR #1 open, main untouched). Canonical state: docs/handoff.md (read it first).
 

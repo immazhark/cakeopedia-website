@@ -1,11 +1,11 @@
 # Privacy wording: retention, deletion and backups (DRAFT for owner and legal review)
 
-Status: NOT published. `src/pages/privacy.astro` still says retention and deletion "will be confirmed here before enquiries open". This is proposed text that matches what the system actually does as of 27 Nov 2026. Do not publish it, or edit the privacy page, until the owner and a legal reviewer approve it. Facts below are limited to what the code and runbook implement; anything marked [OWNER] is a business decision.
+Status: NOT published. `src/pages/privacy.astro` still says retention and deletion "will be confirmed here before enquiries open". This is proposed wording for the implemented lifecycle, not evidence that production backup schedules, provider retention or deletion acceptance are complete. Do not publish it, or edit the privacy page, until the owner and a legal reviewer approve it. Facts below are limited to what the code and runbook implement; anything marked [OWNER] is a business decision.
 
 ## Proposed text (plain language)
 
 **How long we keep your enquiry**
-We keep an enquiry and any pictures you attach until we delete them. [OWNER: confirm the period you want, for example "until the order is finished plus [N] months". Today the system keeps closed enquiries until the owner erases them manually; automatic deletion is off.]
+We keep enquiries and their attached pictures until we manually erase them, including after an enquiry is closed. Automatic deletion after a fixed period is not enabled. [OWNER/LEGAL: accept the wording; the owner-controlled retention decision is already CONFIRMED in the canonical register and must not be asked again.]
 
 **Asking us to delete your information**
 Email contact@cakeopedia.com and tell us the reference on your enquiry confirmation page. We will delete your name, contact details, notes and pictures from our working system [OWNER: promise a response time, for example "within 30 days"]. We keep only the amounts, dates and order numbers that we need for our own financial records, without your personal details.
@@ -28,7 +28,7 @@ The latest owner request adds submitted customer details (including contact and 
 Before enabling real notifications, agree the mailbox retention/deletion procedure, authorized mailbox access, and applicable provider retention with the owner/legal reviewer. Include relevant email copies in deletion-request handling and do not promise automated or immediate deletion across providers. Update the approved public privacy notice to accurately disclose the email workflow; until then preserve the existing closed production gates. Do not send real customer data for testing.
 
 ## Open points for the owner and legal review
-1. Retention period for enquiries and pictures (today: until the owner erases them).
+1. Accept the wording for the already-confirmed manual-erasure retention policy; do not reopen the choice of a fixed period.
 2. Deletion response time promised to customers.
 3. Whether to name the service providers on the page.
 4. Whether any local-law notice is required beyond this (the owner should confirm with a qualified adviser; this is a draft, not legal advice).

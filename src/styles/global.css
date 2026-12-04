@@ -19,10 +19,10 @@ a:hover { color: var(--cta-hover); text-decoration-thickness: 2px; }
 .section--beige { background: var(--bg-alt); }
 
 /* buttons */
-.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: .7rem 1.5rem; border-radius: 999px; font: 600 var(--step-0)/1 var(--font-body); text-decoration: none; border: 2px solid var(--cta-bg); background: var(--cta-bg); color: var(--cta-ink); cursor: pointer; transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: .7rem 1.5rem; border-radius: 999px; font: 400 var(--step-0)/1 var(--font-body); letter-spacing: .05em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; text-decoration: none; border: 1px solid var(--cta-bg); box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 6px 14px -8px rgba(0,0,0,.35); background: var(--cta-bg); color: var(--cta-ink); cursor: pointer; transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
 .btn:hover { background: var(--cta-hover); border-color: var(--cta-hover); color: var(--cta-ink); }
 .btn:active { transform: translateY(1px); }
-.btn--ghost { background: transparent; color: var(--heading); border-color: var(--heading); }
+.btn--ghost { background: transparent; color: var(--heading); border-color: var(--heading); box-shadow: none; }
 .btn--ghost:hover { background: var(--heading); border-color: var(--heading); color: var(--surface-cream); }
 .btn[aria-disabled='true'], .btn:disabled { background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
@@ -168,8 +168,7 @@ h1 em, h2 em { font-style: italic; font-weight: 340; }
 .eyebrow::before { content: ''; width: 1.6rem; height: 2px; background: var(--brand-butter); border-radius: 2px; }
 main :where(p a, li a, .note a) { text-decoration-color: var(--brand-butter); text-decoration-thickness: 2px; transition: text-decoration-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
 main :where(p a, li a, .note a):hover { text-decoration-color: currentColor; }
-.btn:not(.btn--ghost) { box-shadow: 0 2px 0 var(--sage-deeper); }
-.btn:not(.btn--ghost):active { box-shadow: none; transform: translateY(2px); }
+.btn:not(.btn--ghost):active { box-shadow: none; transform: translateY(1px); }
 .chip { transition: background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
 .chip:active { transform: scale(.97); }
 
@@ -229,9 +228,9 @@ main :where(p a, li a, .note a):hover { text-decoration-color: currentColor; }
 /* menu: ledger, numbered sections */
 main { counter-reset: sec; flex: 1 0 auto; }
 main .menu-sec { counter-increment: sec; padding-block: clamp(1.5rem, 4vw, 3.5rem); }
-main .menu-intro::before { content: counter(sec, decimal-leading-zero); display: block; font: italic 340 var(--step-1)/1 var(--font-display); color: var(--butter-deep); margin-bottom: .25rem; }
+main .menu-intro::before { content: none; display: block; font: italic 340 var(--step-1)/1 var(--font-display); color: var(--butter-deep); margin-bottom: .25rem; }
 main .price-line strong { font-variant-numeric: tabular-nums; font: 400 var(--step-1)/1.2 var(--font-display); color: var(--sage-deep); }
-main .menu-body h3 { font: 700 .78rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--butter-deep); margin: var(--space-4) 0 var(--space-2); padding-bottom: .7rem; border-bottom: 2px solid var(--brand-butter); }
+main .menu-body h3 { font: 500 var(--step-1)/1.2 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--heading); margin: var(--space-4) 0 var(--space-2); padding-bottom: .6rem; border-bottom: 1px solid var(--brand-butter); text-wrap: balance; }
 main .menu-body > h3:first-child { margin-top: 0; }
 main .sizes th, main .sizes td { padding: .6rem .5rem .6rem 0; font-variant-numeric: tabular-nums; }
 main .sizes thead th { font: 600 .75rem/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
@@ -252,8 +251,8 @@ main .pair .price-line strong { font-size: clamp(2.2rem, 2rem + 1.5vw, 3.2rem); 
 main .faq.faq { counter-reset: q; margin: var(--space-5) 0; }
 main .faq.faq > div { counter-increment: q; padding-block: var(--space-4); border-top: 1px solid var(--border-strong); position: relative; }
 main .faq.faq.faq h2 { font-size: var(--step-2); line-height: 1.12; }
-main .faq.faq.faq h2::before { content: counter(q, decimal-leading-zero); display: block; font: 700 .75rem/1 var(--font-body); letter-spacing: .16em; color: var(--butter-deep); margin-bottom: .8rem; }
-main .faq.faq dd { font-size: var(--step-0); line-height: 1.7; padding-top: .3rem; }
+main .faq.faq.faq h2::before { content: none; display: block; font: 700 .75rem/1 var(--font-body); letter-spacing: .16em; color: var(--butter-deep); margin-bottom: .8rem; }
+main .faq.faq dd { font-size: var(--step-0); line-height: 1.7; padding-top: .3rem; max-width: 50ch; }
 main .faq.faq > div:target h2 { text-decoration: underline; text-decoration-color: var(--brand-butter); text-decoration-thickness: .3em; text-underline-offset: -.1em; }
 
 /* size guide: finder and tier cards */
@@ -398,3 +397,11 @@ main .today-group h3 { font: 600 .75rem/1 var(--font-body); letter-spacing: .12e
 
 /* owner area on phones: the fixed bottom tab bar is about 68px tall, so keyboard focus is scrolled clear of it (WCAG 2.2 focus not obscured) */
 @media (max-width: 47.99rem) { html:has(.admin .tabs) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+
+main .menu-body p.small, main .menu-body p { max-width: 50ch; }
+main .reveal > h3 + p { max-width: 52ch; }
+
+main dd { max-width: 50ch; }
+main :is(dd, .reveal > h3 + p, .menu-body p) { text-wrap: pretty; }
+
+main .care h2::before, main .care li::before { content: none !important; }
