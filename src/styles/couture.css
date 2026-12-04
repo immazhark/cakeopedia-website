@@ -504,10 +504,12 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-ring li{--t:calc((var(--i) - var(--a))*360deg/var(--n));position:absolute;inset:0;list-style:none;padding:7px;background:linear-gradient(145deg,#f3dcae,#c99a4e 55%,#ecd09a);transform:translateX(calc(sin(var(--t))*var(--rx))) translateZ(calc((cos(var(--t)) - 1)*var(--rz))) rotateY(calc(sin(var(--t))*-34deg));border-radius:28px 28px 10px 10px;box-shadow:0 26px 36px -6px rgba(0,0,0,.55),0 0 0 1px rgba(255,236,196,.25);opacity:calc(.6 + .4*cos(var(--t)))}
 .c-ring li::after{content:"";position:absolute;inset:7px;border-radius:21px 21px 4px 4px;background:linear-gradient(105deg,transparent 38%,rgba(255,249,240,.26) 50%,transparent 62%) calc(50% + sin(var(--t))*-120%) 0/300% 100% no-repeat;pointer-events:none}
 .c-ring img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;border-radius:21px 21px 4px 4px}
-.c-orb-ticks{position:absolute;left:50%;top:calc(50% - 14px + var(--th)/2 + 26px);transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-.c-orb-ticks i{width:20px;height:2px;background:rgba(233,183,100,.28);overflow:hidden;border-radius:2px}
-.c-orb-ticks i[data-on]::after{content:"";display:block;height:100%;background:var(--gold,#e9b764)}
-.c-orbit.is-playing .c-orb-ticks i[data-on]::after{animation:c-tick 4.2s linear both}
+.c-orb-ticks{position:absolute;left:50%;top:calc(50% - 14px + var(--th)/2 + 5px);transform:translateX(-50%);display:flex}
+.c-orb-ticks button{display:grid;place-items:center;width:28px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.c-orb-ticks i{display:block;width:20px;height:2px;background:rgba(233,183,100,.28);overflow:hidden;border-radius:2px;transition:background .2s}
+.c-orb-ticks button:hover i{background:rgba(233,183,100,.6)}
+.c-orb-ticks button[data-on] i::after{content:"";display:block;height:100%;background:var(--gold,#e9b764)}
+.c-orbit.is-playing .c-orb-ticks button[data-on] i::after{animation:c-tick 4.2s linear both}
 @keyframes c-tick{from{width:0}to{width:100%}}
 .c-orb-b{position:absolute;z-index:3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-d);background:rgba(14,23,17,.6);color:#fff9f0;cursor:pointer;transition:background .2s,border-color .2s}
 .c-orb-b:hover{background:rgba(14,23,17,.85);border-color:rgba(233,183,100,.8)}
@@ -515,12 +517,14 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-orb-pause[aria-pressed=false] .c-ic-play,.c-orb-pause[aria-pressed=true] .c-ic-pause{display:none}
 @keyframes c-spin{from{transform:rotateY(-25deg) scale(.95)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.c-ring{transition:none}}
-@media (max-width:359px){.c-orb-ticks{gap:4px}.c-orb-ticks i{width:12px}}
+@media (max-width:359px){.c-orb-ticks button{width:24px}.c-orb-ticks i{width:14px}}
 @media (max-width:1023px){.c-orb-pause{top:calc(50% - 14px + var(--th)/2 + 5px)}}
 @media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 70px),60cqw,640px);--tw:calc(var(--th)*.8)}.c-orb-pause{right:8px}}
 
 /* A useful static photograph before enhancement; preferences also stop CSS motion. */
-.c-orb-b[hidden]{display:none}
+.c-orb-b[hidden],.c-orb-ticks[hidden],.c-orb-ticks button[hidden]{display:none}
+.c-ring li[data-failed]{visibility:hidden}
+.c-orbit[data-failed]{display:none}
 .c-orbit:not([data-enhanced]) .c-ring li:not([data-front]),.c-orbit[data-still] .c-ring li:not([data-front]){visibility:hidden}
 .c-orbit[data-still],.c-orbit[data-still] *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:no-preference){.c-orb-b{transition:background .2s,border-color .2s,transform .12s var(--ease)}.c-orb-b:active{transform:scale(.96)}}
