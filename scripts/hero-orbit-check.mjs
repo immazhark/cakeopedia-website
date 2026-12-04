@@ -25,9 +25,9 @@ for (const name of names) {
     });
     await p.clock.install();
     await p.goto(base.href);
-    const orbit = p.locator('[data-orbit]'), next = orbit.getByRole('button', { name: 'Next cake' });
-    await next.waitFor();
-    await next.focus();
+    const orbit = p.locator('[data-orbit]');
+    await p.locator('[data-orbit][data-enhanced]').waitFor();
+    await orbit.focus();
     await orbit.dispatchEvent('pointerenter', { pointerType: 'mouse' });
     await orbit.dispatchEvent('pointerleave', { pointerType: 'mouse' });
     const front = () => orbit.locator('[data-front]').getAttribute('style');
@@ -119,7 +119,7 @@ for (const name of names) {
       return r.continue();
     });
     await q.goto(base.href, { waitUntil: 'domcontentloaded' });
-    await q.locator('[data-orbit] [data-orb-next]').waitFor();
+    await q.locator('[data-orbit][data-enhanced]').waitFor();
     const assigned = () => q.locator('.c-ring img[src]').count();
     assert.equal(await assigned(), 1, 'only first ring source assigned before its response');
     await q.evaluate(() => { navigator.connection.saveData = false; navigator.connection.dispatchEvent(new Event('change')); });
@@ -130,7 +130,7 @@ for (const name of names) {
     await q.locator('.c-ring img').first().evaluate(img => img.decode());
     assert.equal(await assigned(), 1, 'Save-Data does not preload the whole ring');
     assert.equal(await q.locator('.c-ring').evaluate(e => getComputedStyle(e).transitionDuration), '0s', 'Save-Data disables transitions');
-    await q.locator('[data-orb-next]').click();
+    await q.locator('[data-orbit]').press('ArrowRight');
     assert.equal(await assigned(), 2, 'manual navigation loads the requested photograph');
     await q.evaluate(() => { navigator.connection.saveData = false; navigator.connection.dispatchEvent(new Event('change')); });
     await q.waitForFunction(() => [...document.querySelectorAll('.c-ring img')].every(i => i.hasAttribute('src') && i.complete));

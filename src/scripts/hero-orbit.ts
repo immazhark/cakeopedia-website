@@ -66,8 +66,6 @@ if (root) {
     if (run) timer = window.setInterval(() => go(1), 4200);
     void preload();
   };
-  root.querySelector('[data-orb-prev]')!.addEventListener('click', () => { go(-1); update(); });
-  root.querySelector('[data-orb-next]')!.addEventListener('click', () => { go(1); update(); });
   root.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else return;
     e.preventDefault(); update();
@@ -96,5 +94,4 @@ if (root) {
   show(); update();
   void load(0).then(() => { firstSettled = true; update(); });
   root.setAttribute('data-enhanced', '');
-  root.querySelectorAll<HTMLButtonElement>('[data-orb-prev], [data-orb-next]').forEach(b => { b.hidden = false; });
 }
