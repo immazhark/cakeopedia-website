@@ -25,9 +25,9 @@ for (const name of names) {
     });
     await p.clock.install();
     await p.goto(base.href);
-    const orbit = p.locator('[data-orbit]'), next = orbit.getByRole('button', { name: 'Next cake' });
-    await next.waitFor();
-    await next.focus();
+    const orbit = p.locator('[data-orbit]');
+    await p.locator('[data-orbit][data-enhanced]').waitFor();
+    await orbit.focus();
     await orbit.dispatchEvent('pointerenter', { pointerType: 'mouse' });
     await orbit.dispatchEvent('pointerleave', { pointerType: 'mouse' });
     const front = () => orbit.locator('[data-front]').getAttribute('style');
@@ -80,8 +80,97 @@ for (const name of names) {
     const fallback = await nojs.newPage();
     await fallback.goto(base.href);
     assert.equal(await fallback.locator('[data-orbit] button:visible').count(), 0, 'no dead controls without JS');
+    assert.equal(await fallback.locator('[data-orbit]').getAttribute('tabindex'), null, 'no dead tab stop without JS');
     assert.ok(await fallback.locator('[data-orbit] li:first-child img').getAttribute('src'));
     await nojs.close();
+
+
+    // Direct single-pointer selection, current state, hit areas, and long-session wraparound.
+    const nav = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true });
+    const n = await nav.newPage();
+    await n.route('**/*', r => {
+      const u = new URL(r.request().url());
+      if (u.origin !== base.origin) return r.abort();
+      if (/\.(webp|avif|jpg|png)$/.test(u.pathname)) return r.fulfill({ contentType: 'image/webp', body: picture });
+      return r.continue();
+    });
+    await n.clock.install();
+    await n.goto(base.href);
+    await n.locator('[data-orbit][data-enhanced]').waitFor();
+    const o = n.locator('[data-orbit]');
+    const slide = () => o.locator('[data-front]').evaluate(e => Number(e.style.getPropertyValue('--i')));
+    assert.equal(await o.getAttribute('tabindex'), '0', 'focusable once enhanced');
+    assert.ok(await o.getAttribute('aria-describedby'), 'keyboard instructions are attached');
+    const dots = o.getByRole('button', { name: /^Show photograph \d of 5$/ });
+    assert.equal(await dots.count(), 5);
+    for (let i = 0; i < 5; i++) {
+      const [w, h] = await dots.nth(i).evaluate(e => [e.offsetWidth, e.offsetHeight]); // layout size, unaffected by the entry transform
+      assert.ok(w >= 24 && h >= 24, 'target size at 320px ' + name + w + 'x' + h);
+    }
+    assert.equal(await o.locator('[aria-current=true]').count(), 1);
+    await o.getByRole('button', { name: 'Show photograph 3 of 5' }).tap();
+    assert.equal(await slide(), 2, 'a tap selects a photograph without swiping');
+    assert.equal(await o.getByRole('button', { name: 'Show photograph 3 of 5' }).getAttribute('aria-current'), 'true');
+    await n.clock.runFor(9000);
+    assert.equal(await slide(), 2, 'focus on a dot holds rotation');
+    await n.locator('h1').click();
+    await n.clock.runFor(4500);
+    assert.notEqual(await slide(), 2, 'rotation resumes after focus leaves');
+    await o.focus();
+    for (let i = 0; i < 12; i++) await n.keyboard.press('ArrowRight');
+    const rightEnd = await slide();
+    for (let i = 0; i < 12; i++) await n.keyboard.press('ArrowLeft');
+    assert.equal(await slide(), (((rightEnd - 12) % 5) + 5) % 5, 'wraps both ways with continuity');
+    await n.waitForFunction(() => { const a = Number(document.querySelector('.c-ring').style.getPropertyValue('--a')); return a >= 0 && a < 5; });
+    await nav.close();
+
+    // Failed media: bounded retry, never a broken front photograph; skipped in both directions.
+    for (const bad of ['gold-leaf-garden', 'white-feather-bloom']) {
+      const fc = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const f = await fc.newPage();
+      const hits = {};
+      await f.route('**/*', r => {
+        const u = new URL(r.request().url());
+        if (u.origin !== base.origin) return r.abort();
+        if (/\.(webp|avif|jpg|png)$/.test(u.pathname)) {
+          hits[u.pathname] = (hits[u.pathname] ?? 0) + 1;
+          if (u.pathname.includes('/' + bad + '-')) return r.abort();
+          return r.fulfill({ contentType: 'image/webp', body: picture });
+        }
+        return r.continue();
+      });
+      await f.clock.install();
+      await f.goto(base.href);
+      await f.locator('[data-orbit][data-enhanced]').waitFor();
+      const index = bad === 'gold-leaf-garden' ? 0 : 2;
+      await f.clock.runFor(2000); // one retry
+      await f.waitForFunction(i => document.querySelectorAll('.c-ring li')[i].hasAttribute('data-failed'), index);
+      const badHits = () => Object.entries(hits).filter(([k]) => k.includes('/' + bad + '-')).map(([, v]) => v);
+      const seen = badHits();
+      assert.ok(seen.every(v => v <= 2), 'one initial request plus at most one retry');
+      await f.clock.runFor(30000);
+      assert.deepEqual(badHits(), seen, 'failed media is not retried indefinitely');
+      const ring = f.locator('.c-ring');
+      if (index === 0) {
+        await f.waitForFunction(() => !document.querySelector('.c-ring li').hasAttribute('data-front'));
+        assert.notEqual(await ring.locator('[data-front]').getAttribute('style'), await ring.locator('li').first().getAttribute('style'), 'failed first photograph is not the front');
+      }
+      await f.waitForFunction(() => document.querySelectorAll('[data-orb-go]:not([hidden])').length === 4);
+      assert.equal(await f.locator('[data-orb-go]:visible').count(), 4, 'a failed photograph has no selector');
+      const fo = f.locator('[data-orbit]');
+      await fo.focus();
+      const at = () => fo.locator('[data-front]').evaluate(e => Number(e.style.getPropertyValue('--i')));
+      if (index === 2) {
+        await f.getByRole('button', { name: 'Show photograph 2 of 5' }).click();
+        await fo.focus();
+        assert.equal(await at(), 1);
+        await f.keyboard.press('ArrowRight');
+        assert.equal(await at(), 3, 'moving forward skips the failed photograph');
+        await f.keyboard.press('ArrowLeft');
+        assert.equal(await at(), 1, 'moving back skips the failed photograph');
+      }
+      await fc.close();
+    }
 
     const auditContext = await browser.newContext({ reducedMotion: 'reduce' });
     const auditPage = await auditContext.newPage();
@@ -119,7 +208,7 @@ for (const name of names) {
       return r.continue();
     });
     await q.goto(base.href, { waitUntil: 'domcontentloaded' });
-    await q.locator('[data-orbit] [data-orb-next]').waitFor();
+    await q.locator('[data-orbit][data-enhanced]').waitFor();
     const assigned = () => q.locator('.c-ring img[src]').count();
     assert.equal(await assigned(), 1, 'only first ring source assigned before its response');
     await q.evaluate(() => { navigator.connection.saveData = false; navigator.connection.dispatchEvent(new Event('change')); });
@@ -130,8 +219,10 @@ for (const name of names) {
     await q.locator('.c-ring img').first().evaluate(img => img.decode());
     assert.equal(await assigned(), 1, 'Save-Data does not preload the whole ring');
     assert.equal(await q.locator('.c-ring').evaluate(e => getComputedStyle(e).transitionDuration), '0s', 'Save-Data disables transitions');
-    await q.locator('[data-orb-next]').click();
+    await q.locator('[data-orbit]').press('ArrowRight');
     assert.equal(await assigned(), 2, 'manual navigation loads the requested photograph');
+    await q.getByRole('button', { name: 'Show photograph 4 of 5' }).click();
+    assert.equal(await assigned(), 3, 'a dot loads only its requested photograph');
     await q.evaluate(() => { navigator.connection.saveData = false; navigator.connection.dispatchEvent(new Event('change')); });
     await q.waitForFunction(() => [...document.querySelectorAll('.c-ring img')].every(i => i.hasAttribute('src') && i.complete));
     assert.equal(await assigned(), 5, 'normal connection progressively loads the remaining ring');

@@ -49,7 +49,7 @@ try {
         assert.deepEqual(errors,[],path+': no uncaught errors');
         assert.deepEqual(media,[],path+': no offscreen MP4 request');
         assert.deepEqual(failed.filter(f=>!f.path.startsWith('/media/')),[],path+': no unexpected failed assets');
-        if(path==='/'){assert.ok(metrics.heroDecoded>0||failed.some(f=>f.path.startsWith('/media/img/gold-leaf-garden')),'hero decoded (gallery media is gitignored, so CI may have none)');assert.equal(heroRequests.length,1,'one hero request: the preload and the image select the same derivative');}
+        if(path==='/'){assert.ok(metrics.heroDecoded>0||failed.some(f=>f.path.startsWith('/media/img/gold-leaf-garden')),'hero decoded (gallery media is gitignored, so CI may have none)');assert.equal(new Set(heroRequests).size,1,'one hero derivative: the preload and the image select the same file');assert.ok(heroRequests.length<=1+failed.filter(f=>f.path.startsWith('/media/img/gold-leaf-garden')).length,'a repeat request is only the single bounded retry after a failed load');}
         if(path==='/enquiry/')assert.equal(metrics.enquiryOpen,false,'closed preview; no intake');
         console.log('SAMPLE '+path+' '+JSON.stringify(result));
       } finally {await context.close();}
