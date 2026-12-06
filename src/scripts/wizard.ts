@@ -6,7 +6,7 @@ import { icons } from './icons.ts';
 import { getSaved, setSaved } from './shell.ts';
 import { creations, MAX_INSPIRATION } from '../data/creations.ts';
 import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS } from '../data/pricing.ts';
-import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
+import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, stripControls, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = $('wiz'), form = $<HTMLFormElement>('wiz-form'), status = $('wiz-status');
@@ -53,8 +53,8 @@ function showErrors(e: Errors) {
 }
 function readForm() {
   s.date = $<HTMLInputElement>('f-date').value; s.servings = $<HTMLInputElement>('f-servings').value; s.flavour = $<HTMLSelectElement>('f-flavour').value;
-  s.theme = $<HTMLInputElement>('f-theme').value; s.notes = $<HTMLTextAreaElement>('f-notes').value; s.name = $<HTMLInputElement>('f-name').value;
-  s.contact = $<HTMLInputElement>('f-contact').value; s.ack = $<HTMLInputElement>('f-ack').checked; s.photos = total();
+  s.theme = stripControls($<HTMLInputElement>('f-theme').value); s.notes = stripControls($<HTMLTextAreaElement>('f-notes').value); s.name = stripControls($<HTMLInputElement>('f-name').value);
+  s.contact = stripControls($<HTMLInputElement>('f-contact').value); s.ack = $<HTMLInputElement>('f-ack').checked; s.photos = total();
 }
 const kindCfg = { email: ['Email address', 'email', 'email', 'email'], phone: ['Phone or text number', 'tel', 'tel', 'tel'], instagram: ['Instagram handle', 'text', 'off', 'text'] } as const;
 function syncKind() {
