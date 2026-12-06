@@ -1,0 +1,91 @@
+# Privacy, cancellation and allergen wording: DRAFTS for owner and legal review
+
+Status: **NOT published and not legal advice.** No public page has been changed. Each section is proposed wording built only from decisions already CONFIRMED in [owner-confirmations](owner-confirmations.md) and behaviour the code implements. Anything in [OWNER] or [LEGAL] brackets is a decision or a check that someone other than the developer must make; delete the bracket only when that person has answered. Do not publish any of this, or edit `src/pages/privacy.astro`, until the owner and a qualified reviewer approve it. The existing [privacy-backup-wording](privacy-backup-wording.md) holds the retention and backup detail; this file assembles it into a full notice and adds the other two.
+
+---
+
+## 1. Privacy notice (replaces the "Your details" draft page)
+
+**Who we are.** Cakeopedia Austin is a home-based custom baking business in North Austin, Texas. Questions about your information: contact@cakeopedia.com.
+
+**What we collect.** When you send an enquiry we receive what you type: your name; how to reach you (email, phone or Instagram handle); the date you need the cake; the number of servings; the flavour and theme you want; any comments; and any pictures you choose to add. We also record which gallery photographs you picked as inspiration. We do not ask for payment details on this website.
+
+**Why we use it.** To reply to your enquiry, give you a quote and manage your order. We do not sell your information or use it for advertising.
+
+**Pictures.** Pictures you add are re-saved without their hidden camera details (such as location) before they are stored, are kept in private storage, and are never shown on this website. Only we can open them.
+
+**Security check.** The enquiry form uses Cloudflare Turnstile to tell people from automated programs. It runs only when you start using the form. [LEGAL: confirm whether Turnstile needs to be named, and whether Cloudflare's own notice should be linked.]
+
+**What your device stores.** The website does not use advertising or analytics trackers. Your "Saved" gallery choices are kept on your own device, in your browser, so you can find them again; they are not sent to us until you send an enquiry. A temporary reference for the enquiry you are filling in is kept in your browser tab until you send it. [OWNER: confirm no analytics or advertising tools will be added before launch; if any are, this section must change first.]
+
+**Who can see your information.** Only Cakeopedia Austin opens enquiries and pictures. We use service providers to run the service: Cloudflare (the website, our database, picture storage and the security check), Resend (the emails we send to ourselves and to you) and Backblaze (encrypted backups). [LEGAL: confirm that listing providers by name is wanted, and whether any further disclosure is required for them.]
+
+**Email.** An enquiry sends us an email notice containing the details you submitted. Pictures are not attached. We do not send an automatic email to you when you submit; if we email you, it is because we are replying to your enquiry. Email copies live in our mailbox and with the email provider, separately from the website's records. [OWNER/LEGAL: agree how long mailbox copies are kept and how they are deleted on request; see privacy-backup-wording.md, "Owner email copies".]
+
+**How long we keep it.** We keep an enquiry and its pictures until we erase it by hand, including after the enquiry is closed. Nothing is deleted automatically. [OWNER/LEGAL: accept this wording; the manual-erasure decision is already CONFIRMED and must not be reopened.]
+
+**Asking us to delete your information.** Email contact@cakeopedia.com with the reference shown on your enquiry confirmation page. We will delete your name, contact details, notes and pictures from our working system [OWNER: promise a response time, for example "within 30 days"]. We keep only amounts, dates and order numbers that we need for our own financial records, without your personal details. A confirmed order must be closed before its details can be erased.
+
+**Backups.** We keep encrypted backups so we can recover from a failure. If you ask us to delete your information, it is removed from our working system straight away, but a copy can stay in an encrypted backup for up to about 70 days before it is permanently removed. Backups are used only to recover from a failure, and if one is ever restored we delete again everything that was already deleted at someone's request before the restored system is used. Email copies are not part of the backups and are handled as described under "Email".
+
+**Children.** [LEGAL: decide whether a statement is needed; the form is for adults arranging an order.]
+
+**Changes.** [OWNER/LEGAL: effective date and how changes will be shown.]
+
+**Open points** (answers needed before this is published): deletion response time; whether to name providers; mailbox retention; Turnstile and local-law notices; children; effective date. Provider retention periods and the backup lifecycle must be re-checked against the live accounts before the page claims them; the 70-day figure comes from the implemented bucket lifecycle, not from a verified production setting.
+
+---
+
+## 2. Cancellation, changes and refunds (for How to place an order and the FAQ)
+
+Built only from the CONFIRMED rows in the owner register (section 2). The register marks cancellation PARTIAL: "decision stands, public wording and legal review pending".
+
+**Confirming your order.** An enquiry is a request, not a booking. Your order is confirmed once we have agreed the details and quote with you and received your 50% advance payment. We take payment by Zelle and check it ourselves. [No Zelle details are ever published on the site.]
+
+**Balance.** The remaining 50% is due at least 48 hours before pickup or delivery.
+
+**If you need to change the date.** Please ask at least seven days before your pickup or delivery date. Date changes are subject to our approval and availability.
+
+**Changes to the order.** Once an order is confirmed, we cannot make changes to it. [OWNER: confirm "no changes" covers flavour, size and design, or whether small design details can still be agreed.]
+
+**If you cancel.** Advance and other payments are not refunded when you cancel. [OWNER/LEGAL: confirm this is acceptable under Texas consumer rules and is shown before the customer pays, for example in the quote email and on the confirmation. Consider whether to say "after your order is confirmed" so it is clear that an unconfirmed enquiry can be dropped at no cost.]
+
+**If we cancel.** If Cakeopedia cancels your order, you receive a full refund. [OWNER: how quickly, and by which method; Zelle refunds cannot always be reversed instantly.]
+
+**Not decided, so not stated:** late-pickup fees, a pickup no-show policy, rush-order terms, weather or illness cancellations. The owner confirmed there is no late fee or cancellation penalty beyond the above (register, pickup row), so none should be invented.
+
+---
+
+## 3. Ingredients, allergens and dietary requests (for the FAQ, menu note and enquiry form)
+
+### 3a. Statements that can be used now (CONFIRMED, already in `src/data/business.ts`)
+- "Made with kosher-certified ingredients." and "Prepared using alcohol-free ingredients." Always shown with their scope: these describe ingredients only. They are not a certification of the finished cakes or the kitchen. Keep that scope note beside them.
+- "We are not able to accommodate special dietary requests. Eggless, vegan and gluten-free cakes are not offered."
+
+### 3b. Statements that must NOT be made (register, "Not claimed")
+Kosher or halal certification of the kitchen, business or cakes; "allergen-safe", "allergen-free", "nut-free"; "healthy"; "preservative-free".
+
+### 3c. Proposed allergen notice (needs the owner's product facts before use)
+> Our cakes are baked in a home kitchen where milk, eggs, wheat, tree nuts, peanuts, soy and sesame are used. We cannot guarantee that any cake is free of any allergen, and cross-contact can happen. If you or a guest has an allergy, please tell us in your enquiry and we will tell you honestly what we can and cannot do. [OWNER/LEGAL: confirm that these seven allergens are in fact handled in the kitchen; remove any that are not, and do not add others without checking.]
+
+The seven named allergens are the major allergens listed on the Texas DSHS cottage food page (eggs, tree nuts, soy, peanuts, milk, wheat, sesame). Which of them each product contains is **unanswered** in the register ("Allergens, cross-contact, storage, refrigeration: UNANSWERED"), so no per-product claim is drafted.
+
+### 3d. Product table the owner must complete before any per-product allergen text is published
+| Product or flavour | Contains (milk, egg, wheat, tree nut, peanut, soy, sesame) | Cross-contact in the kitchen | Storage and how long it keeps | Needs refrigeration? |
+|---|---|---|---|---|
+| Each of the 12 custom-cake flavours and 6 Celebration Cake flavours, fillings, frostings, cupcakes, brownies and specialty flavours (Rasmalai, Lemon Blueberry) | [OWNER] | [OWNER] | [OWNER] | [OWNER] |
+
+### 3e. Texas cottage food items that affect this wording (see [compliance-texas-cottage-food](compliance-texas-cottage-food.md))
+Per the DSHS page, online sales require the website to show the label information before payment, including the exact statement that the product "was produced in a private residence that is not subject to governmental licensing or inspection", the major allergens used, and extra safe-handling text for refrigerated items. **Whether and where to show these is a [LEGAL] and [OWNER] decision, and whether any item needs refrigeration is open.** The register records that the home-based, not-yet-licensed status is internal context and is never published; that conflicts with the DSHS online-sales label rule, so the owner or an adviser must resolve it before launch. This file does not resolve it. Do not claim a food handler certificate or a DSHS registration number; none is recorded.
+
+---
+
+## 4. Where each approved text would go (no change made)
+| Text | Page and file |
+|---|---|
+| Privacy notice | `src/pages/privacy.astro` |
+| Cancellation and changes | `src/pages/how-it-works.astro` (How to place an order) and `src/data/faq.ts` |
+| Allergen notice and ingredient statements | `src/data/faq.ts`, `src/pages/menu.astro`, enquiry form note |
+| Quote email wording | `worker/communications.ts` templates (owner-triggered only) |
+
+After approval: edit those files, update owner-confirmations to CONFIRMED for the wording, and keep the release gates in [launch-checklist](launch-checklist.md) in step.
