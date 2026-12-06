@@ -14,7 +14,7 @@ Use [owner-confirmations](owner-confirmations.md) for business decisions and [ha
 | E05/Q02/Q03/Q04/R01 | Backup/recovery tooling, automated device/lab checks and closed environment release safeguards exist | Authorised operational recovery proof, complete-media staging identity/acceptance and separate release permissions |
 | X02 | Conditional future commerce scope | No checkout or new commerce implementation authorised by this reconciliation |
 
-**Next (3 December 2026):** main `f9482a9` includes #84; PR #85 remains unmerged. Finish carousel and bounded status-history verification on the PR candidate, then establish matching complete-original-media and authorised staging acceptance. Earlier Windows media passes do not verify this revision. Preserve owner visual, device, privacy and production gates.
+**Next (3 December 2026):** main `2a2a85a` includes #85-#88, #90 (upload parser fix) and #91. Open: #89 hero simplification (owner visual acceptance, target-size review). Then establish matching complete-original-media and authorised staging acceptance. Earlier Windows media passes do not verify this revision. Preserve owner visual, device, privacy and production gates.
 
 ## Original scope — 24 November 2026 (historical)
 

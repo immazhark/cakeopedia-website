@@ -30,38 +30,65 @@ function concat(parts: Uint8Array[]): Uint8Array {
 function cleanJpeg(b: Uint8Array): CleanImage {
   if (b.length < 4 || b[b.length - 2] !== 0xff || b[b.length - 1] !== 0xd9) bad(); // truncated or trailing payload
   const kept: Uint8Array[] = [b.subarray(0, 2)];
-  let i = 2, dims: [number, number] | null = null;
-  while (i < b.length) {
+  let i = 2, dims: [number, number] | null = null, scans = 0;
+  for (;;) { // header segments and scans; every segment is visited, so metadata anywhere (before, between or after scans) is dropped
     if (b[i] !== 0xff) bad();
     let m = b[i + 1]!; // tolerate fill bytes
     while (m === 0xff && i + 2 < b.length) { i++; m = b[i + 1]!; }
-    if (m === 0xd9) break;
-    if (m === 0xda) { // scan data is copied verbatim through EOI; entropy data never contains FF D9, so the first FF D9 must be the very end (no appended second image)
-      let j = i + 2; while (j + 1 < b.length && !(b[j] === 0xff && b[j + 1] === 0xd9)) j++;
-      if (j !== b.length - 2) bad();
-      kept.push(b.subarray(i)); i = b.length; break;
+    if (m === 0xd9) { // EOI must be the very end: no appended second image
+      if (i + 2 !== b.length || !dims || !scans) bad();
+      kept.push(b.subarray(i)); break;
     }
+    if (m === 0x00 || m === 0x01 || m === 0xd8 || (m >= 0xd0 && m <= 0xd7)) bad(); // stray stuffing, TEM, SOI or restart outside a scan
+    if (i + 4 > b.length) bad();
     const len = u16(b, i + 2);
     if (len < 2 || i + 2 + len > b.length) bad();
     const sof = m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
-    if (sof) { if (len < 8) bad(); dims = [u16(b, i + 7), u16(b, i + 5)]; }
+    if (sof) { if (len < 8 || dims) bad(); dims = [u16(b, i + 7), u16(b, i + 5)]; }
     const drop = m === 0xe1 || m === 0xed || m === 0xfe || (m >= 0xe3 && m <= 0xef); // EXIF/XMP, Photoshop, comments, other app data
     if (!drop) kept.push(b.subarray(i, i + 2 + len));
     i += 2 + len;
+    if (m !== 0xda) continue;
+    if (!dims) bad();
+    scans++;
+    const start = i; // entropy-coded data: FF 00 is stuffing, FF D0-D7 restarts; anything else ends the scan
+    for (;;) {
+      if (i + 1 >= b.length) bad();
+      if (b[i] !== 0xff) { i++; continue; }
+      const n = b[i + 1]!;
+      if (n === 0x00 || (n >= 0xd0 && n <= 0xd7)) { i += 2; continue; }
+      if (n === 0xff) { i++; continue; } // fill before a marker
+      break;
+    }
+    kept.push(b.subarray(start, i));
   }
-  if (!dims) bad();
   checkDims(dims![0], dims![1]);
   return { type: 'image/jpeg', width: dims![0], height: dims![1], bytes: concat(kept) };
 }
 
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function crc32(b: Uint8Array): number { let c = 0xffffffff; for (const v of b) c = CRC[(c ^ v) & 0xff]! ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+// Supported PNG subset: IHDR first (13 bytes, known colour type/bit depth, deflate, adaptive filter, no/Adam7 interlace),
+// every chunk's CRC valid, PLTE (if any) before IDAT, one contiguous IDAT run, IEND last and empty.
+const PNG_DEPTHS: Record<number, number[]> = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
 function cleanPng(b: Uint8Array): CleanImage {
   const drop = new Set(['tEXt', 'iTXt', 'zTXt', 'eXIf', 'tIME']);
   const kept: Uint8Array[] = [b.subarray(0, 8)];
-  let i = 8, w = 0, h = 0, first = true, ended = false;
+  let i = 8, w = 0, h = 0, first = true, ended = false, idat = 0, lastIdat = false, plte = false;
   while (i + 12 <= b.length) {
     const len = u32(b, i), type = ascii(b, i + 4, 4), end = i + 12 + len;
     if (end > b.length) bad();
-    if (first) { if (type !== 'IHDR' || len !== 13) bad(); w = u32(b, i + 8); h = u32(b, i + 12); first = false; }
+    if (crc32(b.subarray(i + 4, end - 4)) !== u32(b, end - 4)) bad();
+    if (first) {
+      if (type !== 'IHDR' || len !== 13) bad();
+      w = u32(b, i + 8); h = u32(b, i + 12);
+      if (!PNG_DEPTHS[b[i + 17]!]?.includes(b[i + 16]!) || b[i + 18] !== 0 || b[i + 19] !== 0 || b[i + 20]! > 1) bad();
+      first = false;
+    } else if (type === 'IHDR') bad();
+    if (type === 'PLTE') { if (plte || idat) bad(); plte = true; }
+    if (type === 'IDAT') { if (idat && !lastIdat) bad(); idat++; lastIdat = true; } else lastIdat = false;
+    if (type === 'IEND' && (len !== 0 || !idat)) bad();
     if (!drop.has(type)) kept.push(b.subarray(i, end));
     i = end;
     if (type === 'IEND') { ended = true; break; }
@@ -74,7 +101,7 @@ function cleanPng(b: Uint8Array): CleanImage {
 function cleanWebp(b: Uint8Array): CleanImage {
   if (b.length < 16 || le32(b, 4) + 8 !== b.length) bad();
   const kept: Uint8Array[] = [];
-  let i = 12, w = 0, h = 0, seen = false;
+  let i = 12, w = 0, h = 0, seen = false, image = false;
   while (i + 8 <= b.length) {
     const type = ascii(b, i, 4), len = le32(b, i + 4), end = i + 8 + len + (len & 1);
     if (end > b.length) bad();
@@ -82,6 +109,7 @@ function cleanWebp(b: Uint8Array): CleanImage {
     if (type === 'VP8X') { if (len < 10) bad(); w = (data[4]! | (data[5]! << 8) | (data[6]! << 16)) + 1; h = (data[7]! | (data[8]! << 8) | (data[9]! << 16)) + 1; seen = true; }
     else if (type === 'VP8 ' && !seen) { if (len < 10 || data[3] !== 0x9d || data[4] !== 0x01 || data[5] !== 0x2a) bad(); w = (data[6]! | (data[7]! << 8)) & 0x3fff; h = (data[8]! | (data[9]! << 8)) & 0x3fff; seen = true; }
     else if (type === 'VP8L' && !seen) { if (len < 5 || data[0] !== 0x2f) bad(); const bits = le32(data, 1); w = 1 + (bits & 0x3fff); h = 1 + ((bits >>> 14) & 0x3fff); seen = true; }
+    if (type === 'VP8 ' || type === 'VP8L' || type === 'ANMF') image = true;
     if (type !== 'EXIF' && type !== 'XMP ') {
       const chunk = b.slice(i, end);
       if (type === 'VP8X') chunk[8] = chunk[8]! & ~0x0c; // clear EXIF and XMP flags
@@ -89,7 +117,7 @@ function cleanWebp(b: Uint8Array): CleanImage {
     }
     i = end;
   }
-  if (!seen || i !== b.length) bad();
+  if (!seen || !image || i !== b.length) bad(); // a VP8X header alone carries no picture
   checkDims(w, h);
   const body = concat(kept);
   const head = new Uint8Array(12);
