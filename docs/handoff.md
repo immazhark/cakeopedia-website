@@ -6,7 +6,7 @@ Main `3632c000537193324c924a871a11ffdd6fd2228d` includes #85-#88; the sections b
 **T07:** `main` has no branch protection (API 404) and no rulesets (`[]`); squash merge only is enabled. Admin action needed from the owner/administrator: require PR, required checks (verify, browser, enquiry-engines, windows-mirror) and block direct pushes. Not changed.
 **#89 target size:** hero indicator buttons are 28px wide by 44px tall (24px wide below 360px). Meets WCAG 2.2 SC 2.5.8 (24px) but not the project 44px width; widening risks overlap with the pause button on narrow phones, so it is an owner visual decision.
 
-Next: owner visual acceptance and 44px target review for #89; T04 complete-media proof on the operator checkout; privacy text (T05); ruleset inspection (T07).
+**7 Dec: #89 merged into main `90456f9`** (squash; sponsor instruction; owner visual acceptance still pending, revert path is `src/styles/couture.css` line 508 for the indicator width). Next: owner visual acceptance of the hero (44px target now met from 360px); T04 complete-media proof on the operator checkout; privacy text (T05); ruleset inspection (T07).
 
 # Staging deploys and hero simplification — 4 December 2026
 

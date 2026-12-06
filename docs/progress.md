@@ -1,7 +1,7 @@
 # Project progress
 
 ## Current checkpoint — 3 December 2026
-Main `2a2a85a` includes #84-#88, #90 (upload parser fix F01/F02) and #91 (status reconciliation). Open: #89 (`feat/hero-simplify`, hero controls; all six checks green at `1f864c0`, owner visual acceptance pending). 6 Dec 2026 audit status is in the current handoff; launch verdict NOT READY. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
+Main `90456f9` includes #84-#88, #90 (upload parser fix F01/F02), #91 (status reconciliation) and #89 (hero simplification: no floor ellipse or arrows, pause at right edge, 44px indicator buttons from 360px; merged 7 Dec on the sponsor's instruction, all six checks green, owner visual acceptance still pending). 6 Dec 2026 audit status is in the current handoff; launch verdict NOT READY. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
 
 Updated 24 November 2026. This file records the local foundation milestone; verify the
 actual Git HEAD rather than treating its text as an immutable live deployment record.
