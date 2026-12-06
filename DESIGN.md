@@ -3,7 +3,7 @@
 Source of truth: the frozen Round 6 prototype, with the corrections in `docs/CAKEOPEDIA-FINAL-IMPLEMENTATION-DIRECTIVE.md` and later owner amendments in the canonical `docs/owner-confirmations.md`. Implementation: `src/styles/couture.css` (every class is `c-` prefixed and scoped under `.cx`, so older pages keep working), shell in `src/layouts/Base.astro`.
 
 ## Identity
-Forest-green luxury with real owner photography. Dark and cream chapters alternate. The integrated main uses a cut-out cake in an arch; PR #85 proposes a five-photograph orbit, pending final visual acceptance. Its loading and motion must preserve a useful static first photograph. One gold action per screen. No gradient text, no glow, no hard offset shadows, no side-bar callouts, no label above headings (removed in the 2026-11-29 critique), no stock icon-card rows.
+Forest-green luxury with real owner photography. Dark and cream chapters alternate. Main (#85) uses a five-photograph orbit; PR #89 simplifies its controls, pending final owner visual acceptance. Its loading and motion must preserve a useful static first photograph. One gold action per screen. No gradient text, no glow, no hard offset shadows, no side-bar callouts, no label above headings (removed in the 2026-11-29 critique), no stock icon-card rows.
 
 ## Colour
 Owner palette: Sage `#91AE8F`, Butter Orange `#FFB64F`, Vanilla Cream `#FFF9F0`, Warm Beige `#F3E5D5`, Chocolate Brown `#665447`, White. Derived (owner approval pending): forest `#0E1711`, atelier `#16241A`, champagne `#E9B764`. Gold gradient `135deg #F3D79B, #E9B764 52%, #FFB64F` on the primary action only; shadow `0 2px 6px rgba(0,0,0,.10)`. Error `#8E1B2B`, always with an icon and text.

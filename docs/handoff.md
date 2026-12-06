@@ -1,3 +1,9 @@
+# Current handoff — 6 December 2026 (audit follow-up)
+
+Main `3632c000537193324c924a871a11ffdd6fd2228d` includes #85-#88; the sections below that call #85 unmerged are history. Evidence classes: **code/local** — T01 upload parser fix (JPEG metadata after any scan, PNG CRC/structure, WebP picture check) on PR #90, `npm run check` clean, `npm test` 385/385. **CI** — #90 verify, browser, enquiry-engines, windows-mirror pass; #89 lab failure (run 47295429458) was `heroRequests.length` 2 vs 1, caused by #89's bounded image retry when photos are absent; assertion corrected at head `1f864c0`, lab passes locally and in CI. **Staging, owner, production** — unverified; media check fails without original photos; no provider or production change made.
+
+Next: merge #90 when authorised; owner visual acceptance and 44px target review for #89; T04 complete-media proof on the operator checkout; privacy text (T05); ruleset inspection (T07).
+
 # Current integration checkpoint — 3 December 2026
 
 PR #86 was squash-merged into main at `ead69dd12a0afaa9200238f264134615d1e87b08` after all four exact-head workflows and six jobs passed. The five overlapping code/test files have identical Git blobs on #85 and #86; the only differing overlapping path is this handoff. This merge of main into the visual candidate preserves both histories and the exact candidate source. Previous #85 head `8e2313678a0f0e7f6e0cf168f1e106c909b13ddd` passed all four workflows; the reconciled head requires fresh CI. Hero visual acceptance, complete-media verification and all deployment/publication gates remain outstanding. No provider changes.
