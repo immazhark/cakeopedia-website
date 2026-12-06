@@ -1,7 +1,7 @@
 # Project progress
 
 ## Current checkpoint — 3 December 2026
-Main `3632c00` includes #84, #85 (photo hero, carousel hardening), #86 (bounded history), #87 and #88. Open PRs: #89 (`feat/hero-simplify`, hero controls; code and CI only, owner visual acceptance pending) and #90 (`fix/image-parser-hardening`, upload parser fix, CI green, not merged). 6 Dec 2026 audit status is in the current handoff; launch verdict NOT READY. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
+Main `2a2a85a` includes #84-#88, #90 (upload parser fix F01/F02) and #91 (status reconciliation). Open: #89 (`feat/hero-simplify`, hero controls; all six checks green at `1f864c0`, owner visual acceptance pending). 6 Dec 2026 audit status is in the current handoff; launch verdict NOT READY. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
 
 Updated 24 November 2026. This file records the local foundation milestone; verify the
 actual Git HEAD rather than treating its text as an immutable live deployment record.
