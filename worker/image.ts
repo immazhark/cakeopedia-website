@@ -98,6 +98,18 @@ function cleanPng(b: Uint8Array): CleanImage {
   return { type: 'image/png', width: w, height: h, bytes: concat(kept) };
 }
 
+// Reads the dimensions from a VP8 (lossy) or VP8L (lossless) bitstream header; rejects an empty or short payload.
+function webpFrame(type: string, data: Uint8Array): [number, number] {
+  if (type === 'VP8 ') {
+    if (data.length < 10 || data[3] !== 0x9d || data[4] !== 0x01 || data[5] !== 0x2a) bad();
+    return [(data[6]! | (data[7]! << 8)) & 0x3fff, (data[8]! | (data[9]! << 8)) & 0x3fff];
+  }
+  if (data.length < 5 || data[0] !== 0x2f) bad();
+  const bits = le32(data, 1);
+  return [1 + (bits & 0x3fff), 1 + ((bits >>> 14) & 0x3fff)];
+}
+const u24 = (b: Uint8Array, o: number) => b[o]! | (b[o + 1]! << 8) | (b[o + 2]! << 16);
+
 function cleanWebp(b: Uint8Array): CleanImage {
   if (b.length < 16 || le32(b, 4) + 8 !== b.length) bad();
   const kept: Uint8Array[] = [];
@@ -106,10 +118,22 @@ function cleanWebp(b: Uint8Array): CleanImage {
     const type = ascii(b, i, 4), len = le32(b, i + 4), end = i + 8 + len + (len & 1);
     if (end > b.length) bad();
     const data = b.subarray(i + 8, i + 8 + len);
-    if (type === 'VP8X') { if (len < 10) bad(); w = (data[4]! | (data[5]! << 8) | (data[6]! << 16)) + 1; h = (data[7]! | (data[8]! << 8) | (data[9]! << 16)) + 1; seen = true; }
-    else if (type === 'VP8 ' && !seen) { if (len < 10 || data[3] !== 0x9d || data[4] !== 0x01 || data[5] !== 0x2a) bad(); w = (data[6]! | (data[7]! << 8)) & 0x3fff; h = (data[8]! | (data[9]! << 8)) & 0x3fff; seen = true; }
-    else if (type === 'VP8L' && !seen) { if (len < 5 || data[0] !== 0x2f) bad(); const bits = le32(data, 1); w = 1 + (bits & 0x3fff); h = 1 + ((bits >>> 14) & 0x3fff); seen = true; }
-    if (type === 'VP8 ' || type === 'VP8L' || type === 'ANMF') image = true;
+    if (type === 'VP8X') { if (len < 10) bad(); w = u24(data, 4) + 1; h = u24(data, 7) + 1; seen = true; }
+    else if (type === 'VP8 ' || type === 'VP8L') {
+      const f = webpFrame(type, data);
+      if (!seen) { [w, h] = f; seen = true; } else if (f[0] !== w || f[1] !== h) bad(); // extended canvas must match the picture
+      image = true;
+    } else if (type === 'ANMF') { // animation frame: 16-byte header, optional ALPH, then a real VP8/VP8L bitstream
+      if (len < 24) bad();
+      let j = 16;
+      if (ascii(data, j, 4) === 'ALPH') j += 8 + le32(data, j + 4) + (le32(data, j + 4) & 1);
+      if (j + 8 > len) bad();
+      const ft = ascii(data, j, 4), fl = le32(data, j + 4);
+      if ((ft !== 'VP8 ' && ft !== 'VP8L') || j + 8 + fl > len) bad();
+      const f = webpFrame(ft, data.subarray(j + 8, j + 8 + fl));
+      if (u24(data, 6) + 1 !== f[0] || u24(data, 9) + 1 !== f[1]) bad();
+      image = true;
+    }
     if (type !== 'EXIF' && type !== 'XMP ') {
       const chunk = b.slice(i, end);
       if (type === 'VP8X') chunk[8] = chunk[8]! & ~0x0c; // clear EXIF and XMP flags
