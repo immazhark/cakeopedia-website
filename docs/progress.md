@@ -1,6 +1,9 @@
 # Project progress
 
-## Current checkpoint — 3 December 2026
+## Current checkpoint — 8 December 2026
+Merged since 515c80c: #97 staging record, #98 WebP minimum validation (A01), #99 records reconciliation (A02), #100 policy draft corrections (A03), #101 narrow-phone 44px hero targets (A04), C05 diagnosis note (A05: no code change supported). Open: A06-A11 and C06-C08 need owner access or decisions; see `handoff.md`.
+
+## Earlier checkpoint — 3 December 2026
 Main `90456f9` includes #84-#88, #90 (upload parser fix F01/F02), #91 (status reconciliation) and #89 (hero simplification: no floor ellipse or arrows, pause at right edge, 44px indicator buttons from 360px; merged 7 Dec on the sponsor's instruction, all six checks green, owner visual acceptance still pending). 6 Dec 2026 audit status is in the current handoff; launch verdict NOT READY. Historical milestones below are not the current backlog. See the current handoff for exact results, missing original media and remote acceptance gates.
 
 Updated 24 November 2026. This file records the local foundation milestone; verify the
