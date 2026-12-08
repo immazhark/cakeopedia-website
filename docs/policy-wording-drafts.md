@@ -52,7 +52,7 @@ Built only from the CONFIRMED rows in the owner register (section 2). The regist
 
 **If we cancel.** If Cakeopedia cancels your order, you receive a full refund. [OWNER: how quickly, and by which method; Zelle refunds cannot always be reversed instantly.]
 
-**Not decided, so not stated:** late-pickup fees, a pickup no-show policy, rush-order terms, weather or illness cancellations. The owner confirmed there is no late fee or cancellation penalty beyond the above (register, pickup row), so none should be invented.
+**Not decided, so not stated:** late-pickup fees, a pickup no-show policy, rush-order terms, weather or illness cancellations. The register's pickup row lists no late fee or cancellation penalty to publish; that is not an owner decision that none applies, so none is invented and none is promised. [OWNER: decide whether any late-pickup fee or no-show rule applies; until then say nothing.]
 
 ---
 
@@ -66,12 +66,12 @@ Built only from the CONFIRMED rows in the owner register (section 2). The regist
 Kosher or halal certification of the kitchen, business or cakes; "allergen-safe", "allergen-free", "nut-free"; "healthy"; "preservative-free".
 
 ### 3c. Proposed allergen notice (needs the owner's product facts before use)
-> Our cakes are baked in a home kitchen where milk, eggs, wheat, tree nuts, peanuts, soy and sesame are used. We cannot guarantee that any cake is free of any allergen, and cross-contact can happen. If you or a guest has an allergy, please tell us in your enquiry and we will tell you honestly what we can and cannot do. [OWNER/LEGAL: confirm that these seven allergens are in fact handled in the kitchen; remove any that are not, and do not add others without checking.]
+> Our cakes are baked in a home kitchen where milk, eggs, wheat, tree nuts, peanuts, soy and sesame are used. We cannot guarantee that any cake is free of any allergen, and cross-contact can happen. If you or a guest has an allergy, please tell us in your enquiry and we will tell you honestly what we can and cannot do. [OWNER/LEGAL: this seven-item list is NOT the complete set of US major allergens. FDA lists nine (milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soy, sesame). Confirm from the real recipes and kitchen which allergens are handled; remove any that are not, add any that are, and make no claim about fish or shellfish without evidence.]
 
-The seven named allergens are the major allergens listed on the Texas DSHS cottage food page (eggs, tree nuts, soy, peanuts, milk, wheat, sesame). Which of them each product contains is **unanswered** in the register ("Allergens, cross-contact, storage, refrigeration: UNANSWERED"), so no per-product claim is drafted.
+The seven named allergens are only the examples on the Texas DSHS cottage food page (eggs, tree nuts, soy, peanuts, milk, wheat, sesame); they are not a complete category list. Which of them each product contains is **unanswered** in the register ("Allergens, cross-contact, storage, refrigeration: UNANSWERED"), so no per-product claim is drafted.
 
 ### 3d. Product table the owner must complete before any per-product allergen text is published
-| Product or flavour | Contains (milk, egg, wheat, tree nut, peanut, soy, sesame) | Cross-contact in the kitchen | Storage and how long it keeps | Needs refrigeration? |
+| Product or flavour | Contains (milk, egg, wheat, tree nut, peanut, soy, sesame, plus fish and crustacean shellfish if any ingredient has them; list any other allergen found) | Cross-contact in the kitchen | Storage and how long it keeps | Needs refrigeration? |
 |---|---|---|---|---|
 | Each of the 12 custom-cake flavours and 6 Celebration Cake flavours, fillings, frostings, cupcakes, brownies and specialty flavours (Rasmalai, Lemon Blueberry) | [OWNER] | [OWNER] | [OWNER] | [OWNER] |
 
