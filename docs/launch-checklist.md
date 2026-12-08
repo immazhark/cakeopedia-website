@@ -1,9 +1,9 @@
-# Launch checklist (authoritative; 27 Nov baseline, reconciled 30 Nov 2026)
+# Launch checklist (authoritative; 27 Nov baseline, reconciled 8 Dec 2026; current state: `handoff.md` top checkpoint)
 
 Evidence levels: **L** locally verified, **S** staging verified (synthetic data), **O** owner accepted, **P** production verified. Nothing is O or P yet. Details: `production-release-checklist.md` (step by step), `backup-operations.md`, `owner-acceptance.md`, `owner-questionnaire.md`, `handoff.md` (history).
 
 ## 1. Verified (L and S)
-- Hermetic build and tests (289 tests, strict TypeScript, build-output and SEO checks) and a real-browser suite (112 checks: axe accessibility, 320-1280 px, keyboard, reduced motion, owner flows) [L].
+- Hermetic build and tests (388 tests at 8 Dec, strict TypeScript, build-output and SEO checks) and a real-browser suite (112 checks: axe accessibility, 320-1280 px, keyboard, reduced motion, owner flows) [L].
 - Closed-by-default gates: public intake, owner admin, catalogue and maintenance are independent; owner admin works while intake is closed [S].
 - Real enquiry from a customer browser: Turnstile, D1, private R2 picture, owner dashboard, owner alert email (SPF/DKIM/DMARC pass), no automatic customer email, erasure and storage reconciliation [S].
 - Owner tools: enquiries with a "Today" attention panel, quotes, payments, deposit rules, calendar, busy dates, messages (owner-sent), price editor with publish, retry and rollback [L/S].
@@ -14,15 +14,17 @@ Evidence levels: **L** locally verified, **S** staging verified (synthetic data)
 ## 2. Human-only blockers and release gates
 The owner decision register (`owner-confirmations.md`) is canonical; the 29 November simplified enquiry and three inspiration categories supersede older forms and category descriptions. PR #6 is merged at `3234803` with passing PR and post-merge CI. The earlier staging proofs below do not verify this changed form or full-detail email on staging. Repeat only the affected acceptance checks before release.
 1. Owner answers (`owner-questionnaire.md`): cupcake flavour rule, ganache, delivery detail, menu currency, cottage-food items (TCS, training, label), photos/logo, privacy and policy wording with legal review, including full-detail email retention/deletion (see `privacy-backup-wording.md`).
-2. Owner authorisations, each separate and in order: production setup (secrets, migrations 0001-0022, closed deploy); DNS cutover (placeholder root records return 522); first production backup, restore drill and scheduled task; opening public enquiries; search-console verification.
+2. Owner authorisations, each separate and in order: production setup (missing secrets, only the migrations a schema comparison shows pending, closed deploy; do not replay setup already done); DNS cutover (placeholder root records return 522); first production backup, restore drill and scheduled task; opening public enquiries; search-console verification.
 3. Provider values only the owner can hold: production Turnstile and Resend secrets, `wrangler login` on the backup PC, Bitwarden recovery items (done), optional healthcheck account.
 
 ## 3. Release steps (summary; commands in `production-release-checklist.md`)
 Before any authorized deployment, run `npm run check:release` against the exact closed production build with approved media present. This combines production preflight and the local media gate, including legacy, Atelier, brand and CSS assets. CI uses synthetic data and does not certify the complete private media inventory.
 Preflight (`node scripts/prod-preflight.mjs dist`) -> secrets -> migrations (Time Travel bookmark first) -> closed production deploy -> Access probe -> domain + TLS/HSTS -> first backup + restore drill -> schedule -> owner acceptance -> open form and intake -> one live synthetic enquiry -> notifications on -> Search Console/Bing.
 
+Required before public launch: physical-phone and screen-reader acceptance (not deferred).
+
 ## 4. Deferred (approved later-phase or optional; not launch scope)
-Customer accounts, checkout, subscriptions, waiting lists, seasonal preorders; Cloudflare-cron backups with public-key encryption (only if the PC proves unreliable); llms.txt; Product/Offer structured data (needs fixed approved prices); real-device and screen-reader testing before or just after launch; field Core Web Vitals after launch traffic.
+Customer accounts, checkout, subscriptions, waiting lists, seasonal preorders; Cloudflare-cron backups with public-key encryption (only if the PC proves unreliable); llms.txt; Product/Offer structured data (needs fixed approved prices);  field Core Web Vitals after launch traffic.
 
 ## 5. Known risks
-Backups run only while the owner's PC is on (local alerts; heartbeat recommended). Erased personal data can remain encrypted in backups up to about 70 days (wording drafted, unpublished). The root domain currently serves a placeholder (HTTP 522). The owner-update code is merged and CI verified; production has not been deployed or enabled in the 30 November session. Current staging deployment and field/device evidence must be checked separately.
+Backups run only while the owner's PC is on (local alerts; heartbeat recommended). Erased personal data can remain encrypted in backups up to about 70 days (wording drafted, unpublished). The root domain has two proxied apex A records and no Worker custom domain (8 Dec). The owner-update code is merged and CI verified; production has not been deployed or enabled in the 30 November session. Current staging deployment and field/device evidence must be checked separately.
