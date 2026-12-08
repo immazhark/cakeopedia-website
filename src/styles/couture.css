@@ -517,7 +517,7 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-orb-pause[aria-pressed=false] .c-ic-play,.c-orb-pause[aria-pressed=true] .c-ic-pause{display:none}
 @keyframes c-spin{from{transform:rotateY(-25deg) scale(.95)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.c-ring{transition:none}}
-@media (max-width:359px){.c-orb-ticks button{width:24px}.c-orb-ticks i{width:14px}}
+@media (max-width:359px){.c-orb-ticks{left:0;transform:none}.c-orb-ticks i{width:14px}} /* keep 44px targets: ticks sit left so they clear the pause button on a 280px stage */
 @media (max-width:1023px){.c-orb-pause{top:calc(50% - 14px + var(--th)/2 + 5px)}}
 @media (min-width:1024px){.c-orbit{--th:min(calc(100cqh - 70px),60cqw,640px);--tw:calc(var(--th)*.8)}.c-orb-pause{right:8px}}
 

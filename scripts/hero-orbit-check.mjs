@@ -108,6 +108,9 @@ for (const name of names) {
       assert.ok(w >= 24 && h >= 24, 'target size at 320px ' + name + w + 'x' + h);
     }
     assert.equal(await o.locator('[aria-current=true]').count(), 1);
+    const boxes = await o.evaluate(e => [...e.querySelectorAll('.c-orb-ticks button, .c-orb-pause')].map(x => { const r = x.getBoundingClientRect(); return [r.left, r.right, x.offsetWidth, x.offsetHeight]; })); // offset size ignores the entry transform
+    assert.ok(boxes.every(([, , w, h]) => w >= 44 && h >= 44), 'targets are 44px at 320px: ' + JSON.stringify(boxes));
+    assert.ok(boxes.slice(0, 5).at(-1)[1] <= boxes[5][0], 'indicators clear the pause button at 320px');
     await o.getByRole('button', { name: 'Show photograph 3 of 5' }).tap();
     assert.equal(await slide(), 2, 'a tap selects a photograph without swiping');
     assert.equal(await o.getByRole('button', { name: 'Show photograph 3 of 5' }).getAttribute('aria-current'), 'true');
