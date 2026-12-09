@@ -19,7 +19,8 @@ Open the private owner page: `https://cakeopedia-staging.mazharkhan-it.workers.d
 Use JPEG, PNG or WebP. Large phone pictures are shrunk on your phone. Customers' private inspiration pictures are a separate system and never appear here.
 
 ## Enquiries and the calendar
-- **Calendar** shows how many confirmed orders each date has. A busy mark is only your note; it does not change the count.
+- **Calendar** shows how many orders each date has: confirmed orders and orders you closed as completed. Orders closed as cancelled are shown apart ("1 cancelled") and are not in the count. A busy mark is only your note; it does not change the count.
+- **Closing an order:** choose "closed · completed" or "closed · cancelled" in Status. Orders closed before this change have no outcome, so they are not counted either way; reopen and close again to set one.
 - Open an order to edit its quote. The box "Customization needed" holds the design details.
 
 ## If something fails
