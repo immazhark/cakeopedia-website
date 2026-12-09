@@ -1,5 +1,5 @@
 import { validate, fingerprint, InvalidInput } from './contract.ts';
-import { CURRENT, changed, isCents, isDate, isTime, optText, out, readBounded, uuid, type AdminDb } from './admin-common.ts';
+import { CURRENT, OUTCOME, changed, isCents, isDate, isTime, optText, out, readBounded, uuid, type AdminDb } from './admin-common.ts';
 
 // Quotes, payments, busy dates, calendar and manual (Instagram) enquiries. Money is integer cents; a payment is only
 // ever a record the owner made after checking Zelle herself. Nothing here infers that money arrived.
@@ -87,16 +87,20 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
   if (p === '/admin/api/calendar' && m === 'GET') {
     const from = url.searchParams.get('from'), to = url.searchParams.get('to');
     if (!isDate(from) || !isDate(to) || to < from || (Date.parse(to) - Date.parse(from)) / 86_400_000 > 366) return bad();
-    const { results: orders } = await db.prepare(`SELECT * FROM (SELECT e.id, json_extract(e.payload_json, '$.name') AS name, ${CURRENT} AS status,
+    const { results: all } = await db.prepare(`SELECT * FROM (SELECT e.id, json_extract(e.payload_json, '$.name') AS name, ${CURRENT} AS status, ${OUTCOME} AS outcome,
       q.fulfil_date AS date, q.fulfil_time AS time, q.fulfilment, q.prep_notes AS prepNotes FROM enquiries e
       JOIN quotes q ON q.enquiry_id = e.id AND q.version = (SELECT max(version) FROM quotes WHERE enquiry_id = e.id)
-      WHERE q.fulfil_date BETWEEN ? AND ?) WHERE status = 'confirmed' ORDER BY date, time`).bind(from, to).all();
+      WHERE q.fulfil_date BETWEEN ? AND ?) WHERE status IN ('confirmed', 'closed') ORDER BY date, time`).bind(from, to).all<{ date: string; status: string; outcome: string | null }>();
     const { results: busyDates } = await db.prepare('SELECT date, note FROM busy_dates WHERE date BETWEEN ? AND ? ORDER BY date').bind(from, to).all();
-    // Workload per fulfilment date: one confirmed order counts once on the date of its LATEST quote (earlier quote versions never count).
-    // Included status: confirmed only. Closed (completed or cancelled), new, replied and quoted are excluded. Dates are stored business dates, never converted.
-    const counts: Record<string, number> = {};
-    for (const o of orders as { date: string }[]) counts[o.date] = (counts[o.date] ?? 0) + 1;
-    return out(200, { orders, busy: busyDates, counts });
+    // Workload per fulfilment date: one order counts once on the date of its LATEST quote (earlier quote versions never count).
+    // Counted: confirmed and closed-as-completed. Closed-as-cancelled is counted apart (`cancelled`); closed without an outcome (older closes), new, replied and quoted are excluded. Dates are stored business dates, never converted.
+    const counts: Record<string, number> = {}, cancelled: Record<string, number> = {};
+    const orders = all.filter((o) => o.status === 'confirmed');
+    for (const o of all) {
+      if (o.status === 'confirmed' || o.outcome === 'completed') counts[o.date] = (counts[o.date] ?? 0) + 1;
+      else if (o.outcome === 'cancelled') cancelled[o.date] = (cancelled[o.date] ?? 0) + 1;
+    }
+    return out(200, { orders, busy: busyDates, counts, cancelled });
   }
   // ---- manual enquiry (for example an Instagram order): same validation as the public form
   if (p === '/admin/api/enquiries' && m === 'POST') {

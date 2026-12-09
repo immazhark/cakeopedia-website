@@ -1,3 +1,10 @@
+# Cancelled and completed outcomes — 9 December 2026
+
+- **Branch:** `feat/cancelled-completed-status`. Migration `0024_closed_outcome.sql` adds nullable `enquiry_events.outcome` ('completed' | 'cancelled'); the status CHECK is untouched and no rows are dropped or rewritten. `POST /admin/api/enquiries/:id/status` accepts `outcome` only with `closed`; the latest event decides, so reopening clears it.
+- **Calendar:** `counts` = confirmed + closed-as-completed on the latest quote date; new `cancelled` map; `orders` (the active list) stays confirmed only. Closed with no outcome (older closes) is counted nowhere.
+- **Owner screen:** Status offers "closed · completed" and "closed · cancelled"; badge, history and calendar show them.
+- **Not yet done:** migration 0024 is not applied to staging or production; staging is still on `876b71c8`.
+
 # Decision — photo rebuild uses a deploy hook (9 December 2026, sponsor)
 
 - **Decided:** after the owner publishes a photo (or a price), the static site is rebuilt by the existing optional `CATALOGUE_REBUILD_HOOK` secret. No code change: the gallery publish and remove routes already call the same hook and report `rebuild: ok | failed | not_configured`.

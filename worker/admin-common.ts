@@ -12,6 +12,9 @@ export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 /** Current status = latest event, else the legacy column ('booked' reads as 'confirmed'). `e` is the enquiries alias. */
 export const CURRENT = `COALESCE((SELECT ev.status FROM enquiry_events ev WHERE ev.enquiry_id = e.id ORDER BY ev.created_at DESC, ev.rowid DESC LIMIT 1),
   CASE e.status WHEN 'booked' THEN 'confirmed' ELSE e.status END)`;
+/** How the latest event ended a closed enquiry: 'completed', 'cancelled' or NULL (older closes, or not closed). */
+export const OUTCOME = `(SELECT ev.outcome FROM enquiry_events ev WHERE ev.enquiry_id = e.id ORDER BY ev.created_at DESC, ev.rowid DESC LIMIT 1)`;
+export const OUTCOMES = ['completed', 'cancelled'] as const;
 /** Rows changed by a write; both D1 and the Miniflare emulator report this in meta.changes. */
 export const changed = (r: unknown) => ((r as { meta?: { changes?: number } } | null)?.meta?.changes ?? 0) > 0;
 /** Reads a request body as text but stops (and cancels the stream) as soon as more than `max` bytes arrive. Null means too large. */

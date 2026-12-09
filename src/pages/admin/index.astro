@@ -48,6 +48,7 @@ import Base from '../../layouts/Base.astro';
     }
     const field = (label: string, input: HTMLElement, hint?: string) => { const id = 'f' + Math.random().toString(36).slice(2, 8); input.id = id; return h('div', { class: 'field' }, h('label', { for: id }, label), input, ...(hint ? [h('p', { class: 'hint' }, hint)] : [])); };
     const input = (type = 'text', attrs: Record<string, string> = {}) => h('input', { type, ...attrs }) as HTMLInputElement;
+    const stateText = (status: string, outcome?: string | null) => (status === 'closed' && outcome ? `closed · ${outcome}` : status);
     const select = (opts: [string, string][]) => { const s = h('select') as HTMLSelectElement; for (const [v, t] of opts) s.append(h('option', { value: v }, t)); return s; };
     const btn = (text: string, onclick: () => void, cls = 'btn') => { const b = h('button', { type: 'button', class: cls }, text) as HTMLButtonElement; b.addEventListener('click', onclick); return b; };
 
@@ -112,7 +113,7 @@ import Base from '../../layouts/Base.astro';
       const list = h('ul', { class: 'admin-list' });
       for (const it of items) {
         const b = btn('', () => openDetail(it.id), 'row');
-        b.append(h('strong', {}, it.name ?? 'Unnamed'), h('span', {}, ` · ${it.theme ?? it.occasion ?? 'Theme not set'}${it.eventDate ? ' · ' + it.eventDate : ''}`), h('span', { class: 'badge' }, it.status), ...(it.pictures ? [h('span', { class: 'hint' }, `${it.pictures} picture${it.pictures > 1 ? 's' : ''}`)] : []));
+        b.append(h('strong', {}, it.name ?? 'Unnamed'), h('span', {}, ` · ${it.theme ?? it.occasion ?? 'Theme not set'}${it.eventDate ? ' · ' + it.eventDate : ''}`), h('span', { class: 'badge' }, stateText(it.status, it.outcome)), ...(it.pictures ? [h('span', { class: 'hint' }, `${it.pictures} picture${it.pictures > 1 ? 's' : ''}`)] : []));
         list.append(h('li', {}, b));
       }
       if (!items.length) list.append(h('li', { class: 'hint' }, 'No enquiries here yet.'));
@@ -139,18 +140,18 @@ import Base from '../../layouts/Base.astro';
       fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Cake size', p.size); fact('Serving size', p.servings === null && p.size ? 'Not sure — please advise' : p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Flavour', p.flavour);
       fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Specialty flavour charge', specialtyCents(p.flavour) ? '+' + money(specialtyCents(p.flavour)) + ' on the applicable cake price' : null);
       fact('Reference', e.reference);
-      root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, e.status)), dl);
+      root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, stateText(e.status, e.outcome))), dl);
       if ((p.creationIds ?? []).length) { const g = h('div', { class: 'pic-list' }); (p.creationIds as string[]).forEach((id: string) => g.append(h('figure', { style: 'margin:0' }, h('img', { src: id === 'vintage-piped-castle' ? '/media/video/vintage-piped-castle-poster.webp' : `/media/img/${id}-480.webp`, alt: `Selected website photograph ${id}`, width: '120', height: '120', loading: 'lazy' }), h('figcaption', { style: 'font-size:var(--step--1)' }, id)))); root.append(h('h3', {}, 'Selected website photographs'), g); }
       if (e.pictures.length) { const g = h('div', { class: 'pic-list' }); e.pictures.forEach((pic: Json, i: number) => g.append(h('a', { href: `/admin/api/uploads/${pic.id}`, target: '_blank', rel: 'noopener' }, h('img', { src: `/admin/api/uploads/${pic.id}`, alt: `Inspiration picture ${i + 1}`, width: '120', height: '120', loading: 'lazy' })))); root.append(h('h3', {}, 'Inspiration pictures'), g); }
 
       // status
-      const st = select(['new', 'replied', 'quoted', 'confirmed', 'closed'].filter((s) => s !== e.status).map((s) => [s, s])), note = input('text', { maxlength: '1000' });
+      const st = select([['new', 'new'], ['replied', 'replied'], ['quoted', 'quoted'], ['confirmed', 'confirmed'], ['closed:completed', 'closed · completed'], ['closed:cancelled', 'closed · cancelled']].filter((o) => o[0]?.split(':')[0] !== e.status) as [string, string][]), note = input('text', { maxlength: '1000' });
       const errs: Record<string, string> = { no_quote: 'Add a quote first.', deposit_not_recorded: 'Record the agreed deposit payment before confirming.', status_changed: 'This enquiry changed elsewhere. Reloaded.', enquiry_erased: 'This enquiry has been erased and cannot be reopened.', erasure_in_progress: 'Erasure has started. Complete erasure before proceeding.' };
       root.append(h('h3', {}, 'Status'), p.erased ? h('p', { class: 'hint' }, 'Erased enquiry — retained for financial history only.') : h('div', { class: 'row-form' }, field('Change to', st), field('Note (optional)', note), btn('Update status', async () => {
-        const r2 = await api(`/admin/api/enquiries/${id}/status`, 'POST', { status: st.value, expected: e.status, note: note.value || null });
+        const r2 = await api(`/admin/api/enquiries/${id}/status`, 'POST', { status: st.value.split(':')[0], ...(st.value.includes(':') ? { outcome: st.value.split(':')[1] } : {}), expected: e.status, note: note.value || null });
         if (!r2.ok) { notice(errs[r2.data.error] ?? 'Could not update.'); if (r2.status === 409 && r2.data.error === 'status_changed') openDetail(id); return; } openDetail(id);
       })));
-      const eventItem = (v: Json) => h('li', { tabindex: '-1' }, `${when(v.at)} · ${v.status}${v.note ? ' · ' + v.note : ''}`);
+      const eventItem = (v: Json) => h('li', { tabindex: '-1' }, `${when(v.at)} · ${stateText(v.status, v.outcome)}${v.note ? ' · ' + v.note : ''}`);
       const history = h('ul', { class: 'hint', 'aria-label': 'Status history' }, ...e.events.map(eventItem));
       let historyNext = e.eventsNext as { beforeAt: number; beforeRow: number } | null;
       const historyNotice = h('p', { class: 'hint', role: 'status' });
@@ -251,7 +252,7 @@ import Base from '../../layouts/Base.astro';
     async function loadCalendar() {
       const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1), last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
       const r = await api(`/admin/api/calendar?from=${iso(first)}&to=${iso(last)}`); if (!r.ok) return;
-      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
+      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, cancelled = (r.data.cancelled ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
       const root = $('calendar'), fi = focusIndex(root); root.replaceChildren();
       root.append(h('div', { class: 'cal-nav' }, btn('‹', () => { cursor.setMonth(cursor.getMonth() - 1); loadCalendar(); }, 'chip'), h('strong', { 'aria-live': 'polite' }, first.toLocaleString('en-US', { month: 'long', year: 'numeric' })), btn('›', () => { cursor.setMonth(cursor.getMonth() + 1); loadCalendar(); }, 'chip')),
         h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Each date shows how many confirmed orders it has. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
@@ -260,7 +261,7 @@ import Base from '../../layouts/Base.astro';
         const d = iso(new Date(cursor.getFullYear(), cursor.getMonth(), day)), isBusy = busy.has(d), todays = orders.filter((o) => o.date === d);
         const b = btn(`${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${isBusy ? ' · Busy' : ''}`, async () => { const r2 = isBusy ? await api('/admin/api/busy/' + d, 'DELETE') : await api('/admin/api/busy/' + d, 'PUT', {}); if (r2.ok) loadCalendar(); }, 'chip');
         b.setAttribute('aria-pressed', String(isBusy));
-        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}`)); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
+        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}${cancelled[d] ? ` · ${cancelled[d]} cancelled` : ''}`)); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
         list.append(li);
       }
       root.append(list); refocus(root, fi);

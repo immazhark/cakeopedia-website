@@ -1,5 +1,5 @@
 import { authorize, type AccessConfig } from './auth.ts';
-import { CURRENT, changed, isStatus, out, readBounded, uuid, type AdminDb, type Status } from './admin-common.ts';
+import { CURRENT, OUTCOME, OUTCOMES, changed, isStatus, out, readBounded, uuid, type AdminDb, type Status } from './admin-common.ts';
 import { routeCatalogue } from './catalogue.ts';
 import { routeGallery, type GalleryBucket } from './gallery.ts';
 import { collectHealth, reconcileStorage, type StorageBucket } from './health.ts';
@@ -64,7 +64,7 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       const limit = Math.min(requestedLimit, 50);
       const { results } = await db.prepare(`SELECT * FROM (SELECT e.id, e.public_reference AS reference, e.created_at AS createdAt,
           json_extract(e.payload_json, '$.name') AS name, json_extract(e.payload_json, '$.occasion') AS occasion, json_extract(e.payload_json, '$.theme') AS theme,
-          json_extract(e.payload_json, '$.eventDate') AS eventDate, ${CURRENT} AS status,
+          json_extract(e.payload_json, '$.eventDate') AS eventDate, ${CURRENT} AS status, ${OUTCOME} AS outcome,
           (SELECT count(*) FROM uploads u WHERE u.enquiry_id = e.id) AS pictures
         FROM enquiries e WHERE (e.created_at < ? OR (e.created_at = ? AND e.id < ?))) WHERE (? IS NULL OR status = ?)
         ORDER BY createdAt DESC, id DESC LIMIT ?`).bind(beforeAt, beforeAt, beforeId, status, status, limit + 1).all<{ id: string; createdAt: number }>();
@@ -74,7 +74,7 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
     const m = path.match(/^\/([^/]+)(\/status)?$/);
     const id = m?.[1];
     if (!m || !id || !uuid.test(id)) return out(404, { error: 'not_found' });
-    const row = await db.prepare(`SELECT e.id, e.public_reference AS reference, e.created_at AS createdAt, e.payload_json AS payload, ${CURRENT} AS status FROM enquiries e WHERE e.id = ?`)
+    const row = await db.prepare(`SELECT e.id, e.public_reference AS reference, e.created_at AS createdAt, e.payload_json AS payload, ${CURRENT} AS status, ${OUTCOME} AS outcome FROM enquiries e WHERE e.id = ?`)
       .bind(id).first<{ id: string; payload: string; status: Status }>();
     if (!row) return out(404, { error: 'not_found' });
     if (!m[2] && request.method === 'GET') {
@@ -84,9 +84,9 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       if ((atParam === null) !== (rowParam === null) || atParam === '' || rowParam === '' || !Number.isSafeInteger(beforeAt) || beforeAt < 0 || !Number.isSafeInteger(beforeRow) || beforeRow < 1) return out(400, { error: 'invalid_input' });
       // Latest 50, displayed chronologically. rowid breaks timestamp ties without
       // skipping corrections made within the same millisecond; every page stays scoped to this enquiry.
-      const events = await db.prepare(`SELECT rowid AS cursorRow, status, created_at AS at, actor, note FROM enquiry_events
+      const events = await db.prepare(`SELECT rowid AS cursorRow, status, outcome, created_at AS at, actor, note FROM enquiry_events
         WHERE enquiry_id = ? AND (created_at, rowid) < (?, ?)
-        ORDER BY created_at DESC, rowid DESC LIMIT 51`).bind(id, beforeAt, beforeRow).all<{ cursorRow: number; status: string; at: number; actor: string; note: string | null }>();
+        ORDER BY created_at DESC, rowid DESC LIMIT 51`).bind(id, beforeAt, beforeRow).all<{ cursorRow: number; status: string; outcome: string | null; at: number; actor: string; note: string | null }>();
       const page = events.results.slice(0, 50), oldest = page.at(-1);
       const eventsNext = events.results.length > 50 && oldest ? { beforeAt: oldest.at, beforeRow: oldest.cursorRow } : null;
       const pictures = await db.prepare('SELECT id, content_type AS type, bytes FROM uploads WHERE enquiry_id = ? ORDER BY created_at').bind(id).all();
@@ -98,16 +98,18 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
       const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
       const note = b.note ?? null;
       if (!isStatus(b.status) || !isStatus(b.expected) || (note !== null && (typeof note !== 'string' || note.length > 1000))) return out(400, { error: 'invalid_input' });
+      const outcome = (b.outcome ?? null) as string | null; // only a close may say how it ended
+      if (outcome !== null && (b.status !== 'closed' || !(OUTCOMES as readonly unknown[]).includes(outcome))) return out(400, { error: 'invalid_input' });
       if (b.expected !== row.status) return out(409, { error: 'status_changed', current: row.status }); // optimistic concurrency
       if (b.status === row.status) return out(400, { error: 'no_change' });
       // Compare-and-set in one statement: the event is written only if the status is still what the owner saw and,
       // for confirmation, the quote and owner-recorded deposit still hold at that instant (never inferred from a payment).
       const eid = crypto.randomUUID();
-      const ins = await db.prepare(`INSERT INTO enquiry_events (id, enquiry_id, status, created_at, actor, note)
-        SELECT ?1, e.id, ?2, ?3, ?4, ?5 FROM enquiries e WHERE e.id = ?6 AND ${CURRENT} = ?7 AND json_extract(e.payload_json, '$.erased') IS NULL
+      const ins = await db.prepare(`INSERT INTO enquiry_events (id, enquiry_id, status, created_at, actor, note, outcome)
+        SELECT ?1, e.id, ?2, ?3, ?4, ?5, ?8 FROM enquiries e WHERE e.id = ?6 AND ${CURRENT} = ?7 AND json_extract(e.payload_json, '$.erased') IS NULL
         AND NOT EXISTS (SELECT 1 FROM uploads u WHERE u.enquiry_id = e.id AND u.deleted_at IS NOT NULL)
         AND (?2 <> 'confirmed' OR (${CONFIRM_OK('e.id')}))`)
-        .bind(eid, b.status, now(), op.email, note, id, b.expected).run();
+        .bind(eid, b.status, now(), op.email, note, id, b.expected, outcome).run();
       if (!changed(ins)) {
         const now2 = await db.prepare(`SELECT ${CURRENT} AS s, json_extract(e.payload_json, '$.erased') AS erased,
           EXISTS (SELECT 1 FROM uploads u WHERE u.enquiry_id=e.id AND u.deleted_at IS NOT NULL) AS erasing FROM enquiries e WHERE e.id = ?`).bind(id).first<{ s: Status; erased: number|null; erasing: number }>();
@@ -116,7 +118,7 @@ export async function handleInbox(request: Request, db: AdminDb, cfg: AccessConf
         if (now2?.s !== b.expected) return out(409, { error: 'status_changed', current: now2?.s });
         return out(409, { error: await confirmBlocker(db, id) ?? 'status_changed' });
       }
-      return out(200, { status: b.status });
+      return out(200, { status: b.status, outcome });
     }
     return new Response(null, { status: 405, headers: { 'Cache-Control': 'no-store' } });
   } catch { return out(503, { error: 'unavailable' }); }
