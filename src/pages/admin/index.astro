@@ -11,6 +11,7 @@ import Base from '../../layouts/Base.astro';
       <button class="chip" type="button" data-tab="inbox" aria-pressed="true">Enquiries</button>
       <button class="chip" type="button" data-tab="calendar" aria-pressed="false">Calendar</button>
       <button class="chip" type="button" data-tab="prices" aria-pressed="false">Prices</button>
+      <button class="chip" type="button" data-tab="gallery" aria-pressed="false">Photos</button>
     </div>
     <p id="notice" class="err" role="alert" hidden></p>
     <section id="inbox" aria-label="Enquiries"></section>
@@ -18,6 +19,7 @@ import Base from '../../layouts/Base.astro';
     <section id="calendar" aria-label="Calendar" hidden></section>
     <section id="menu" aria-label="Menu" hidden></section>
     <section id="prices" aria-label="Prices" hidden></section>
+    <section id="gallery" aria-label="Gallery photographs" hidden></section>
   </div>
   <noscript><p class="wrap">This area needs JavaScript.</p></noscript>
   <script>
@@ -50,13 +52,13 @@ import Base from '../../layouts/Base.astro';
     const btn = (text: string, onclick: () => void, cls = 'btn') => { const b = h('button', { type: 'button', class: cls }, text) as HTMLButtonElement; b.addEventListener('click', onclick); return b; };
 
     // ---- tabs
-    const views: Record<string, string> = { inbox: 'inbox', calendar: 'calendar', menu: 'menu', prices: 'prices' };
-    function show(tab: 'inbox' | 'calendar' | 'detail' | 'menu' | 'prices') {
-      for (const k of ['inbox', 'detail', 'calendar', 'menu', 'prices']) $(k).hidden = k !== tab;
+    const views: Record<string, string> = { inbox: 'inbox', calendar: 'calendar', menu: 'menu', prices: 'prices', gallery: 'gallery' };
+    function show(tab: 'inbox' | 'calendar' | 'detail' | 'menu' | 'prices' | 'gallery') {
+      for (const k of ['inbox', 'detail', 'calendar', 'menu', 'prices', 'gallery']) $(k).hidden = k !== tab;
       document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === (tab === 'detail' ? 'inbox' : tab))));
       notice('');
     }
-    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { const t = views[b.dataset.tab!] as 'inbox' | 'calendar' | 'menu' | 'prices'; show(t); if (t === 'calendar') loadCalendar(); else if (t === 'menu') loadMenu(); else if (t === 'prices') loadPrices(); else loadInbox(true); }));
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { const t = views[b.dataset.tab!] as 'inbox' | 'calendar' | 'menu' | 'prices' | 'gallery'; show(t); if (t === 'calendar') loadCalendar(); else if (t === 'menu') loadMenu(); else if (t === 'prices') loadPrices(); else if (t === 'gallery') loadGallery(); else loadInbox(true); }));
 
     // ---- inbox
     let filter = ''; let items: Json[] = []; let next: Json | null = null; let attention: Json | null = null;
@@ -352,6 +354,73 @@ import Base from '../../layouts/Base.astro';
       return h('p', { class: 'hint' }, plan.rush ? `The usual balance deadline (${due} Chicago time) has passed. Agree the payment arrangement with the customer.` : `Balance due by ${due} Chicago time (48 hours before ${q.fulfilment}).`);
     }
     // ---- prices: edit a private draft, publish the exact saved draft, restore an earlier published version. The public site only ever sees published versions.
+    // ---- public gallery photographs (separate from customers' private inspiration pictures)
+    const CATS: [string, string][] = [['floral', 'Floral Cakes'], ['custom-theme', 'Custom Theme Cakes'], ['vintage', 'Vintage Cakes']];
+    // Phones take large pictures: shrink on the device (also drops camera details) so the upload stays well under the 5 MB limit.
+    async function shrink(file: File): Promise<Blob | null> {
+      try {
+        const bmp = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+      } catch { return null; }
+    }
+    async function send(path: string, method: string, body: Blob): Promise<{ ok: boolean; status: number; data: Json }> {
+      try {
+        const r = await fetch(path, { method, headers: { 'X-Cakeopedia-Admin': '1', 'Content-Type': body.type }, body });
+        return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+      } catch { notice('No connection. Nothing was changed; please try again.'); return { ok: false, status: 0, data: {} }; }
+    }
+    const rebuildText = (r: string) => r === 'requested' ? 'The website is updating; it can take a few minutes.' : r === 'failed' ? 'Saved, but the website update could not be started. The live site is unchanged for now.' : r === 'not_configured' ? 'Saved. The website will show it after the next site update.' : '';
+    async function loadGallery(message = '') {
+      const root = $('gallery');
+      root.replaceChildren(h('p', { class: 'hint' }, 'Loading photographs…'));
+      const g = await api('/admin/api/gallery');
+      if (!g.ok) { root.replaceChildren(h('p', { class: 'hint' }, g.data.error === 'gallery_storage_not_configured' ? 'Photo storage is not set up yet, so photographs cannot be added.' : 'Could not load the photographs.')); return; }
+      const file = input('file', { accept: 'image/jpeg,image/png,image/webp' }), cat = select(CATS), alt = input('text', { maxlength: '300' });
+      const addBtn = btn('Add as draft', async () => {
+        const f = file.files?.[0];
+        if (!f || alt.value.trim().length < 5) return notice('Choose a photograph and describe it in a few words (at least 5 characters).');
+        addBtn.disabled = true;
+        const blob = await shrink(f);
+        if (!blob) { addBtn.disabled = false; return notice('That file could not be read as a picture. Use a JPEG, PNG or WebP photograph.'); }
+        const r = await send(`/admin/api/gallery?category=${encodeURIComponent(cat.value)}&alt=${encodeURIComponent(alt.value.trim())}`, 'POST', blob);
+        addBtn.disabled = false;
+        if (!r.ok) return r.status === 0 ? undefined : notice('The photograph was not accepted. Use a JPEG, PNG or WebP picture.');
+        notice(''); loadGallery('Added as a draft. Check it below, then tap Publish.');
+      }) as HTMLButtonElement;
+      root.replaceChildren(
+        h('p', { class: 'hint', role: 'status' }, message || 'Photographs you add start as drafts and appear on the website only after you tap Publish.'),
+        h('div', { class: 'form price-group' }, h('h4', {}, 'Add a photograph'), field('Photograph', file), field('Where it belongs', cat), field('Describe what the photo shows (for screen readers)', alt, 'For example: Two-tier white cake with pink roses.'), addBtn),
+        ...(g.data.items as Json[]).map((it) => {
+          const a = input('text', { maxlength: '300', value: it.alt }), c = select(CATS); c.value = it.category;
+          const save = async (status: string, done: string) => {
+            const r = await api(`/admin/api/gallery/${it.id}`, 'PUT', { category: c.value, alt: a.value, status });
+            if (!r.ok) return r.status === 0 ? undefined : notice('Could not save. The description needs at least 5 characters.');
+            notice(''); loadGallery(`${done} ${rebuildText(r.data.rebuild)}`.trim());
+          };
+          const swap = input('file', { accept: 'image/jpeg,image/png,image/webp', 'aria-label': 'Replace this photograph' });
+          swap.addEventListener('change', async () => {
+            const f = swap.files?.[0]; if (!f) return;
+            const blob = await shrink(f); if (!blob) return notice('That file could not be read as a picture.');
+            const r = await send(`/admin/api/gallery/${it.id}/image`, 'PUT', blob);
+            if (!r.ok) return r.status === 0 ? undefined : notice('The photograph was not accepted.');
+            notice(''); loadGallery('Photograph replaced and set back to draft. Check it, then tap Publish.');
+          });
+          let armed = false;
+          const rm = btn('Remove', async () => {
+            if (!armed) { armed = true; rm.textContent = 'Tap again to remove for good'; return; }
+            const r = await api(`/admin/api/gallery/${it.id}`, 'DELETE');
+            if (!r.ok) return r.status === 0 ? undefined : notice('Could not remove it.');
+            notice(''); loadGallery(`Removed. ${rebuildText(r.data.rebuild)}`.trim());
+          }, 'btn btn--ghost');
+          const live = it.status === 'published';
+          return h('div', { class: 'form price-group' }, h('h4', {}, live ? 'Published' : 'Draft (not on the website)'),
+            Object.assign(h('img', { src: `/admin/api/gallery/${it.id}/image?v=${encodeURIComponent(it.updatedAt)}`, alt: it.alt, width: String(it.width), height: String(it.height), style: 'max-width:100%;height:auto;max-height:18rem;object-fit:contain' })),
+            field('Where it belongs', c), field('Description', a), field('Replace the photograph', swap),
+            h('div', { class: 'actions' }, btn('Save', () => save(it.status, 'Saved.')), btn(live ? 'Unpublish' : 'Publish', () => save(live ? 'draft' : 'published', live ? 'Unpublished.' : 'Published.')), rm));
+        }));
+    }
     async function loadPrices() {
       const root = $('prices');
       root.replaceChildren(h('p', { class: 'hint' }, 'Loading prices…'));

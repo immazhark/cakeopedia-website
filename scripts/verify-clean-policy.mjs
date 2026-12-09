@@ -14,7 +14,7 @@ export function isLocalConfig(name) {
 }
 export function cleanBuildEnvironment(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
-    !/^PUBLIC_/i.test(key) && !/^(?:CATALOGUE_URL|SKIP_IMAGE_CHECK|REVIEW_ALLOW_MISSING_LEGACY)$/i.test(key)));
+    !/^PUBLIC_/i.test(key) && !/^(?:CATALOGUE_URL|GALLERY_URL|SKIP_IMAGE_CHECK|REVIEW_ALLOW_MISSING_LEGACY)$/i.test(key)));
 }
 
 
