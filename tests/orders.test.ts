@@ -481,7 +481,7 @@ test('calendar counts: one per confirmed order on its latest quote date; quote v
   // rescheduling (a new quote with another date) moves the order between dates
   await call(`/admin/api/enquiries/${b}/quote`, 'POST', quote({ date: '2028-04-12', depositCents: 0, expectedVersion: 1 }));
   assert.deepEqual((await range('2028-04-01', '2028-04-30')).counts, { '2028-04-10': 1, '2028-04-12': 1, '2028-04-30': 1 });
-  // closing an order (cancelled or completed) removes it from the count
+  // closing an order with no outcome (older closes) removes it from the count
   assert.equal((await call(`/admin/api/enquiries/${b}/status`, 'POST', { status: 'closed', expected: 'confirmed' })).status, 200);
   assert.deepEqual((await range('2028-04-01', '2028-04-30')).counts, { '2028-04-10': 1, '2028-04-30': 1 });
   // owner authorisation: no counts without a valid sign-in
@@ -498,4 +498,28 @@ test('quote editor: new label, no preparation-notes field, and the saved prepara
   await call(url, 'POST', quote({ designNotes: 'blue roses and gold', prepNotes: 'Bake the day before', expectedVersion: 1 })); // what the editor now sends
   const rows = await db.prepare('SELECT version, design_notes AS d, prep_notes AS p FROM quotes WHERE enquiry_id = ? ORDER BY version').bind(id).all<{ version: number; d: string; p: string }>();
   assert.deepEqual(rows.results.map((r: { version: number; d: string; p: string }) => [r.version, r.d, r.p]), [[1, 'blue roses', 'Bake the day before'], [2, 'blue roses and gold', 'Bake the day before']]);
+});
+
+test('closing says how it ended: completed still counts on its date, cancelled is counted apart, bad outcomes are refused', async () => {
+  const mk = async (date: string) => {
+    const id = await seed();
+    await call(`/admin/api/enquiries/${id}/quote`, 'POST', quote({ date, time: '10:00', depositCents: 0 }));
+    await call(`/admin/api/enquiries/${id}/status`, 'POST', { status: 'confirmed', expected: 'new' });
+    return id;
+  };
+  const done = await mk('2028-06-10'), gone = await mk('2028-06-10'), live = await mk('2028-06-10');
+  const close = (id: string, outcome?: unknown, status = 'closed', expected = 'confirmed') => call(`/admin/api/enquiries/${id}/status`, 'POST', { status, expected, ...(outcome === undefined ? {} : { outcome }) });
+  assert.equal((await close(live, 'finished')).status, 400); // not a known outcome
+  assert.equal((await close(live, 'completed', 'quoted')).status, 400); // an outcome only goes with closed
+  assert.equal((await close(done, 'completed')).status, 200);
+  assert.equal((await close(gone, 'cancelled')).status, 200);
+  const cal = await json<{ orders: { id: string }[]; counts: Record<string, number>; cancelled: Record<string, number> }>(await call('/admin/api/calendar?from=2028-06-01&to=2028-06-30'));
+  assert.deepEqual(cal.counts, { '2028-06-10': 2 }); // the confirmed one and the completed one
+  assert.deepEqual(cal.cancelled, { '2028-06-10': 1 });
+  assert.deepEqual(cal.orders.map((o) => o.id), [live]); // the active list is still confirmed only
+  const one = await json<{ status: string; outcome: string | null; events: { status: string; outcome: string | null }[] }>(await call(`/admin/api/enquiries/${gone}`));
+  assert.equal(one.status, 'closed'); assert.equal(one.outcome, 'cancelled'); assert.equal(one.events.at(-1)?.outcome, 'cancelled');
+  // reopening clears the outcome (latest event wins)
+  assert.equal((await call(`/admin/api/enquiries/${gone}/status`, 'POST', { status: 'confirmed', expected: 'closed' })).status, 200);
+  assert.equal((await json<{ outcome: string | null }>(await call(`/admin/api/enquiries/${gone}`))).outcome, null);
 });
