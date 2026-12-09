@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { celebrationCake, cupcakes, brownies, ingredientStatements, ingredientScope } from '../data/business';
-import { SIZES, isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS, SPECIALTY_NOTE } from '../data/pricing';
+import { SIZES, TIERED_LABELS, isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS, SPECIALTY_NOTE } from '../data/pricing';
 import { configs } from '../data/serving';
 import { resolveCatalogue } from '../data/catalogue';
 import approved from '../data/catalogue-approved.json'; // the owner's last published snapshot; null until she publishes
@@ -12,6 +12,7 @@ const money = (c: number, k: 'fixed' | 'starting') => formatMenuPrice(c, k);
 // Specialty Flavours (owner, 2 Dec 2026) are their own section; the regular list never repeats them. Availability still comes from the catalogue.
 const flavours = cat.flavours.filter((f) => !isSpecialtyFlavour(f.name));
 const specialty = cat.flavours.filter((f) => isSpecialtyFlavour(f.name));
+const tiered = [['8+6', 'two-8-6'], ['7+5', 'two-7-5'], ['6+4', 'two-6-4']] as const;
 const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.servings;
 ---
 <Base title="Menu and Pricing · Cakeopedia Austin" description={`Menu and Pricing: custom cakes from ${formatMenuPrice(fromCents, 'fixed')} by size and servings, add-ons, Celebration Cakes at ${formatMenuPrice(cat.celebrationCents, 'fixed')}, cupcakes and brownies from Cakeopedia Austin.`} current="/menu/">
@@ -41,6 +42,10 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     <div class="menu-body">
       <table class="prices sizes"><thead><tr><th scope="col">Cake size</th><th scope="col">Starting price</th><th scope="col">Servings</th></tr></thead>
         <tbody>{SIZES.map((d) => <tr><th scope="row">{d} inches</th><td>{money(cat.baseCents[d]!, 'starting')}</td><td>Serves {servings(d)} people</td></tr>)}</tbody></table>
+      <h3>Tiered cakes</h3>
+      <table class="prices sizes"><thead><tr><th scope="col">Tiered cake</th><th scope="col">Price</th><th scope="col">Servings</th></tr></thead>
+        <tbody>{tiered.map(([k, id]) => <tr><th scope="row">{TIERED_LABELS[k]}</th><td>{money(cat.tieredCents[k], 'fixed')}</td><td>Serves {configs.find((c) => c.id === id)!.servings} people</td></tr>)}
+          <tr><th scope="row">{TIERED_LABELS.three}</th><td>{money(cat.tieredCents.three, 'starting')}</td><td>See the <a href="/size-guide/">size guide</a></td></tr></tbody></table>
     </div>
   </div></section>
 
@@ -71,7 +76,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
     <div class="menu-intro">
       <h2 id="cupcakes">Cupcakes</h2>
       <p class="price-line"><strong>{money(cat.cupcakeDozenCents, 'fixed')}</strong> <span>per dozen</span></p>
-      <p class="small">Minimum order one dozen, all in the same flavour. No extra charge for toppings or fillings.</p>
+      <p class="small">Minimum order one dozen. Each dozen is one flavour; different dozens can have different flavours. No extra charge for toppings or fillings.</p>
     </div>
     <div class="menu-body">
       {cupcakes.options.map((o) => (<><h3>{o.base}</h3><p>Fillings: {o.fillings.join(', ')}.</p></>))}

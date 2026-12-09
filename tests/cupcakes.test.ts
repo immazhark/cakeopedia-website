@@ -36,5 +36,5 @@ test('the owner Prices editor has a cupcake money field', () => {
 });
 test('pending list no longer lists the resolved cupcake price', () => {
   assert.doesNotMatch(pending.join(' '), /Cupcake price and minimum/);
-  assert.match(pending.join(' '), /caramel and chocolate ganache/i); // that part is still unanswered
+  assert.doesNotMatch(pending.join(' '), /caramel and chocolate ganache/i); // owner answered 9 Dec 2026
 });

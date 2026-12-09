@@ -46,13 +46,15 @@ Built only from the CONFIRMED rows in the owner register (section 2). The regist
 
 **If you need to change the date.** Please ask at least seven days before your pickup or delivery date. Date changes are subject to our approval and availability.
 
-**Changes to the order.** Once an order is confirmed, we cannot make changes to it. [OWNER: confirm "no changes" covers flavour, size and design, or whether small design details can still be agreed.]
+**Changes to the order.** Once an order is confirmed, we cannot make changes to it. This includes small decoration changes. (Owner, 9 Dec 2026.)
 
-**If you cancel.** Advance and other payments are not refunded when you cancel. [OWNER/LEGAL: confirm this is acceptable under Texas consumer rules and is shown before the customer pays, for example in the quote email and on the confirmation. Consider whether to say "after your order is confirmed" so it is clear that an unconfirmed enquiry can be dropped at no cost.]
+**If you cancel.** Advance and other payments are not refunded when you cancel. [LEGAL: confirm this is acceptable under Texas consumer rules and is shown before the customer pays, for example in the quote email and on the confirmation. The owner chose not to add a statement about free withdrawal before confirmation; do not add one, and do not read that as permission to charge for an enquiry.]
 
-**If we cancel.** If Cakeopedia cancels your order, you receive a full refund. [OWNER: how quickly, and by which method; Zelle refunds cannot always be reversed instantly.]
+**If we cancel.** If Cakeopedia cancels your order, you receive a full refund. The owner states the refund will be issued within 1–2 days (9 Dec 2026). The refund method is not supplied and stays open. Do not invent a method, do not write "business days", and do not promise when the customer's bank will credit the payment.
 
-**Not decided, so not stated:** late-pickup fees, a pickup no-show policy, rush-order terms, weather or illness cancellations. The register's pickup row lists no late fee or cancellation penalty to publish; that is not an owner decision that none applies, so none is invented and none is promised. [OWNER: decide whether any late-pickup fee or no-show rule applies; until then say nothing.]
+**Late pickup.** Keep "Please let us know if you're running late." The owner confirmed on 9 Dec 2026 that there is no late fee, no no-show penalty and no collection deadline to state. Add none.
+
+**Not decided, so not stated:** rush-order terms, weather or illness cancellations.
 
 ---
 
@@ -69,6 +71,11 @@ Kosher or halal certification of the kitchen, business or cakes; "allergen-safe"
 > Our cakes are baked in a home kitchen where milk, eggs, wheat, tree nuts, peanuts, soy and sesame are used. We cannot guarantee that any cake is free of any allergen, and cross-contact can happen. If you or a guest has an allergy, please tell us in your enquiry and we will tell you honestly what we can and cannot do. [OWNER/LEGAL: this seven-item list is NOT the complete set of US major allergens. FDA lists nine (milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soy, sesame). Confirm from the real recipes and kitchen which allergens are handled; remove any that are not, add any that are, and make no claim about fish or shellfish without evidence.]
 
 The seven named allergens are only the examples on the Texas DSHS cottage food page (eggs, tree nuts, soy, peanuts, milk, wheat, sesame); they are not a complete category list. Which of them each product contains is **unanswered** in the register ("Allergens, cross-contact, storage, refrigeration: UNANSWERED"), so no per-product claim is drafted.
+
+### 3c-bis. Owner answers of 9 Dec 2026 (recorded, not published)
+- Ingredient information: milk, eggs, wheat and nuts. Not stated: nut varieties, a per-product matrix, or that every recipe contains every item.
+- Kitchen cross-contact: the owner answered yes to peanuts, nuts or sesame elsewhere in the kitchen. Record this separately from ingredients. Make no allergen-free claim.
+- Cake storage (cakes only): keep cakes refrigerated; store in an airtight container in the refrigerator for up to one week; store in the freezer for up to four weeks. This is the owner's instruction, not a food-safety assessment. Cupcakes, brownies, separate fillings and frostings stay unconfirmed. Publication stays behind the review gates below.
 
 ### 3d. Product table the owner must complete before any per-product allergen text is published
 | Product or flavour | Contains (milk, egg, wheat, tree nut, peanut, soy, sesame, plus fish and crustacean shellfish if any ingredient has them; list any other allergen found) | Cross-contact in the kitchen | Storage and how long it keeps | Needs refrigeration? |

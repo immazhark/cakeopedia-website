@@ -26,11 +26,11 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Reply time | Generally the same or next weekday. | CONFIRMED | repo ("same or next day"), relayed 2026-11-29 ("weekday") |
 | Lead time | About two weeks' notice recommended; short-notice requests subject to availability. | CONFIRMED | repo |
 | Pickup | SUPERSEDED 2 Dec 2026 by section 3a (Tech Ridge area, 11 AM–4 PM, 30-minute window). Exact pickup address stays private. | CONFIRMED | owner, 2 Dec 2026 |
-| Delivery | Paid, depends on location, generally weekends. North Austin. | PARTIAL: exact ZIP codes/boundaries and charges or pricing method unanswered | repo, relayed 2026-11-29 |
+| Delivery | Approved wording (section 3b, 9 Dec 2026). ZIP codes and charges are not supplied and not published. | CONFIRMED (wording); boundaries and charges open | owner, 9 Dec 2026 |
 | Payment | Zelle, verified manually by the owner. No payment identifier is ever published. | CONFIRMED | repo |
 | Deposit | 50% advance confirms the order; remaining 50% due at least 48 hours before pickup or delivery. | CONFIRMED | repo, 26 Nov |
 | Rescheduling | At least seven days ahead, subject to approval. | CONFIRMED (final wording pending) | relayed 2026-11-29 |
-| Cancellation | If Cakeopedia cancels: full refund. If the customer cancels: no refund. No changes after confirmation. | PARTIAL: decision stands, public wording and legal review pending, so not published | repo, 26 Nov |
+| Cancellation | If Cakeopedia cancels: full refund. If the customer cancels: no refund. No changes after confirmation (including small decoration changes, 9 Dec). Refund method open. | PARTIAL: rules CONFIRMED; public wording and legal review pending, so not published | repo, 26 Nov; owner, 9 Dec 2026 |
 | Inspiration pictures | Up to three, from any source; optional comments. | CONFIRMED | repo |
 
 ## 3. Menu and pricing (do not ask again; she only flags changes at final acceptance)
@@ -42,15 +42,15 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Enquiry form | One simple form, no cake picker or creation reference: date, serving size, flavour (approved list + "Not sure yet"), theme (text), up to 3 optional pictures, comments, name, contact, privacy acknowledgement. Supersedes the four-step wizard, design picks, occasion, size, add-ons, budget and pickup fields. | CONFIRMED | owner, 29 Nov 2026 |
 | Owner enquiry email | The owner outbox email (to OWNER_EMAIL, via Resend) now carries the submitted details, a picture count and a link to /admin/#enquiry=<id>. Pictures are never attached or public. Still no automatic customer email. | CONFIRMED | owner, 29 Nov 2026 |
 | Post-freeze change set 30 Nov 2026 (owner feedback, ten screenshots, two amendments) | (1) Navigation: "How it works" is now "How to place an order"; "Menu" is now "Menu and Pricing" (URL /menu/ unchanged); the Studio page, section and nav/tab entry are removed (/studio/ 301s home; owner clips stay in public/atelier/video untouched); mobile tabs are Home, Collections, Enquiry, Saved. The brand is a home-based bakery, not a studio. (2) Step 1 is "Tell us your requirements". (3) Menu opens directly on flavours (Rasmalai last, "Extra charges for Rasmalai cake."), then "Starting prices by size and servings" ($135/20, $145/25, $170/32, $210/38, $250/45), add-ons ($15 flowers, $20 fondant accents 3–4, $20 acrylic topper "Subject to size and availability."), the quotation note linking to the size guide, then Celebration cakes, Cupcakes, Brownies. The IN SHORT card, "Choose a flavour…" paragraph and seasonal disclaimer card are removed. Brownies: price card, decorative figures and the slab/topping explanatory paragraphs removed from public copy; the $10 single topping charge stays in the canonical data. (4) Size guide is "Serving size guide" with no IN SHORT card; tier art is round cylinders (5.5 in tiers, four layer lines inside each; custom cakes only). (5) Cake care page is "Cake care instructions" with no IN SHORT/intro; starts at Carrying. (6) Home hero is "A cake for every occasion." (7) Primary CTA is "Start an enquiry". (8) Mobile type scale reduced via tokens; desktop unchanged. FAQ keeps its IN SHORT (not rejected). | CONFIRMED | owner, 30 Nov 2026 |
-| Tiered cakes | An earlier conversation recorded two-tier 8+6 $250, 7+5 $220, mini 6+4 $180 and three-tier from $350. The code and the 26 Nov freeze treat every multi-tier cake as quote-only. Not changed and not published until she confirms these are current starting prices. | PARTIAL | relayed 2026-11-29 vs repo; `cakeStartingPrice` |
+| Tiered cakes | SUPERSEDED 9 Dec 2026 by section 3b: 8+6 $250, 7+5 $220, Mini 6+4 $180, three-tier from $350. | CONFIRMED | owner, 9 Dec 2026 |
 | Celebration Cake | $75, 6", two layers, 8-10 servings, round or heart, six flavours, no fondant. | CONFIRMED | repo |
 | Cupcakes | $80 per dozen, minimum one dozen, one flavour per dozen, no topping or filling surcharge. | CONFIRMED | repo (27 Nov) |
 | Brownies | Box of nine $35; Fudge Delight Slab $40; topping upgrade +$10 per box or slab (Nutella, Lotus Biscoff, ganache). | CONFIRMED | repo |
 | Add-ons (custom cakes) | Artificial flowers $15; fondant accents $20; acrylic topper $20 (size and availability). | CONFIRMED | repo |
 | Flavours | 12 custom-cake and six Celebration Cake flavours with descriptions, in business.ts. | CONFIRMED | repo |
 | Menu currency | Menus date from Jun-Aug 2024; she flags any change while reviewing /menu/. | AWAITING FINAL ACCEPTANCE | repo |
-| Rasmalai on vanilla cupcakes | A 2026-11-29 instruction asked to remove a Rasmalai "topping" from vanilla cupcakes. No record of a cupcake "topping" list exists in the repo or its history; `business.ts` lists Rasmalai only as a filling option, which the compliance note also treats as a filling. Left unchanged until the owner confirms which she means. | UNANSWERED | repo (searched docs and git history 2026-11-29) |
-| Narrow cupcake points | (a) Are caramel and chocolate ganache one filling or two? (b) With several dozen, may each dozen be a different flavour? | UNANSWERED | repo (owner-acceptance s.3) |
+| Rasmalai on vanilla cupcakes | The owner declined removing Rasmalai as a filling (9 Dec 2026). It stays a filling option. | CONFIRMED | owner, 9 Dec 2026 |
+| Narrow cupcake points | (a) Caramel and chocolate ganache are two separate fillings. (b) Each dozen may be a different flavour; one flavour within a dozen. | CONFIRMED | owner, 9 Dec 2026 |
 
 ### 3a. Owner amendments of 2 Dec 2026 (supersede conflicting earlier rows above)
 | Item | Decision | Status | Source |
@@ -62,20 +62,37 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Use as inspiration | Customers pick gallery photographs on the site instead of screenshots. Up to three pictures in total (implementation default: the limit is combined across website-selected and uploaded pictures unless the owner says otherwise). Sent as validated internal ids, never URLs or image copies; the owner's email and dashboard show which photographs were chosen. Personal uploads stay. | CONFIRMED (combined limit is a default) | owner, 2 Dec 2026 |
 | Next photographs | The owner will send more photographs within days; galleries and media pipeline are built to absorb them. | OPEN (waiting on assets) | owner, 2 Dec 2026 |
 
+### 3b. Owner decisions of 9 Dec 2026 (supersede conflicting earlier rows)
+| Item | Decision | Status | Source |
+|---|---|---|---|
+| Design and gallery media | The owner accepts the current look, colours and UI (frozen Couture Atelier). Keeps the Mini cakes photo/clip with lettering, the red-floral tiered cake with flags and the fruit cake with "Hajj Mubarak". Visual and media approval only: not launch approval and not legal-compliance certification. | CONFIRMED | owner, 9 Dec 2026 |
+| Tiered prices | 8-inch + 6-inch $250; 7-inch + 5-inch $220; Mini 6-inch + 4-inch $180; three-tier cake "From $350" (no three-tier size combination or serving count implied). Other prices unchanged. Source: `TIERED_CENTS` in `src/data/pricing.ts`; owner-editable as `tieredCents` in the catalogue. | CONFIRMED | owner, 9 Dec 2026 |
+| Cupcakes | Rasmalai stays a filling; caramel and chocolate ganache separate; one flavour per dozen, different dozens may differ; no new cupcake surcharge (the cake specialty surcharge stays as is). | CONFIRMED | owner, 9 Dec 2026 |
+| Delivery | FAQ "Do you deliver?": "Delivery is available for an extra charge. It depends on your location and is generally on weekends. We serve North Austin and confirm whether we can reach you when we quote." Pickup unchanged (Tech Ridge, North Austin; 11 AM–4 PM; 30-minute window). Resolves the earlier pickup-only question. No rates, postcodes, radius or guarantee. | CONFIRMED | owner, 9 Dec 2026 |
+| Changes, cancellation, late pickup | No order changes after confirmation, including small decoration changes. Customer cancels: no refund. Cakeopedia cancels: full refund, issued within 1–2 days (owner statement; method not supplied, no "business days", no bank-credit promise). Keep "Please let us know if you're running late." No late fee, no-show penalty or collection deadline. The extra "free withdrawal before confirmation" statement is omitted (not an enquiry charge). Public wording stays behind the policy draft gate (`docs/policy-wording-drafts.md`). | CONFIRMED (rules); wording gated | owner, 9 Dec 2026 |
+| Allergens | Ingredients: milk, eggs, wheat, nuts. Kitchen cross-contact: yes, peanuts, nuts or sesame elsewhere in the kitchen (recorded separately). No nut varieties, no per-product matrix, no allergen-free claim. | PARTIAL (matrix open) | owner, 9 Dec 2026 |
+| Cake storage (cakes only) | Keep cakes refrigerated; airtight container in the refrigerator up to one week; freezer up to four weeks. Not a food-safety assessment. Cupcakes, brownies, fillings and frostings unconfirmed. Not published until the review gate clears. | CONFIRMED (cakes); publication gated | owner, 9 Dec 2026 |
+| Tracking | Tracking and advertising stay off. No analytics, ad pixels or marketing subscriptions. | CONFIRMED | owner, 9 Dec 2026 |
+| Gallery instruction | Exact text: "Choose up to 3 photographs to use as inspiration, or upload your own images in the enquiry form." Combined limit of three images across gallery picks and uploads stays. | CONFIRMED | owner, 9 Dec 2026 |
+| Owner administration | The owner wants to change prices, add pictures and update the menu after launch. See `docs/handoff.md` for what already works and what is missing. | CONFIRMED (need) | owner, 9 Dec 2026 |
+| Launch hold | Commercial activation remains on hold pending owner-confirmed legal and operational readiness. Launch is at least 10 days away (a planning minimum, not a date). No automatic activation. | HOLD | owner, 9 Dec 2026 |
+
+Still open after 9 Dec: nut varieties and a product allergen matrix; storage for non-cake products; refund method; deletion turnaround and whether deletion covers Gmail copies; existing box labels; legal review and evidence for activation; policy effective date and launch approval.
+
 ## 4. Ingredients and dietary
 | Item | Decision | Status | Source |
 |---|---|---|---|
 | Ingredient statements | Kosher-certified ingredients/products; alcohol-free ingredients. Always shown with their scope: ingredients only, not a certification of the finished cakes or the kitchen. | CONFIRMED | repo |
 | Special diets | No special dietary requests accepted; eggless, vegan and gluten-free cakes not offered. | CONFIRMED | repo |
 | Not claimed | Kosher or halal certification of kitchen, business or cakes; allergen-safe; healthy; preservative-free. | CONFIRMED | repo |
-| Allergens, cross-contact, storage, refrigeration | Product-specific allergen matrix, cross-contact handling, storage and shelf life. | UNANSWERED (owner/compliance) | repo |
+| Allergens, cross-contact, storage, refrigeration | Ingredient and cross-contact answers and cake storage: see section 3b. Product-specific matrix and non-cake storage still open. | PARTIAL | repo; owner, 9 Dec 2026 |
 
 ## 5. Legal, compliance, media, launch
 | Item | Decision | Status | Source |
 |---|---|---|---|
 | Texas cottage food | The business is home-based and not government-licensed yet; internal context only, never published. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), food handler training and label details are open; see compliance-texas-cottage-food.md. | UNANSWERED (owner/compliance) | repo; sponsor 2026-11-29 |
 | Privacy, retention, backups wording | Draft in privacy-backup-wording.md; nothing legal is published until approved. | AWAITING FINAL ACCEPTANCE | repo |
-| Photographs and clips | All shown photographs, clips and the logo are owner-supplied and cleared. Excluded and staying out: bow/Samaa, Lego, Huda items. To confirm at acceptance: lettering visible on the Mini cakes photo/clip and the flags on the tiered red-floral photo, and "Hajj Mubarak" on the fruit cake. | AWAITING FINAL ACCEPTANCE | sponsor 2026-11-29 (cleared); frozen handover (lettering notes) |
+| Photographs and clips | All shown photographs, clips and the logo are owner-supplied and cleared. Excluded and staying out: bow/Samaa, Lego, Huda items. Lettering on the Mini cakes photo/clip, the flags on the tiered red-floral photo and "Hajj Mubarak" on the fruit cake: owner kept all three on 9 Dec 2026. | CONFIRMED (media approval only) | sponsor 2026-11-29 (cleared); frozen handover (lettering notes) |
 | Staging visual review on mobile | Sponsor reviewed protected closed staging version `a4336d7f` (main `ab57aa2`, incl. 44px hero indicators below 360px) on a phone after the 26/26 closed smoke: "all looks good to me on mobile as well". Covers the closed site's look and navigation only, not screen reader, the open enquiry/upload flow, the lettering/flags item above or policy wording. Owner (item 1 in s.6) still gives final visual acceptance unless the sponsor states it covers her. | ACCEPTED (sponsor, scoped) | sponsor in chat, 2026-12-08 |
 | Commercial launch | Separate authorisations, each given on its own: production setup, DNS cutover, first backup and drill, opening public enquiries, search consoles. The commercial launch restriction stands. | UNANSWERED (owner) | repo (owner-acceptance s.4) |
 

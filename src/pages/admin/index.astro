@@ -377,11 +377,14 @@ import Base from '../../layouts/Base.astro';
       const sizes = ['6', '7', '8', '9', '10'];
       const sizeRows = sizes.map((d) => h('div', { class: 'form price-group' }, h('h4', {}, `${d}-inch cake`),
         money_('Starting price ($)', () => c.baseCents[d], (v) => { c.baseCents[d] = v; })));
+      const tiered = [['8+6', '8-inch + 6-inch ($)'], ['7+5', '7-inch + 5-inch ($)'], ['6+4', 'Mini 6-inch + 4-inch ($)'], ['three', 'Three-tier cake, from ($)']] as const;
+      const tierRows = h('div', { class: 'form price-group' }, h('h4', {}, 'Tiered cakes'), ...tiered.map(([k, l]) => money_(l, () => c.tieredCents[k], (v) => { c.tieredCents[k] = v; })));
       root.replaceChildren(
         h('p', { class: 'hint' }, `You are editing a private draft. The website changes only when you publish. ${current ? `Published version: ${current}.` : 'Nothing published yet: the website shows the confirmed starting prices.'}`),
         ...(g.data.published?.rebuild?.status === 'failed' ? [h('div', { class: 'form note' }, h('p', { class: 'hint', role: 'status' }, 'Your latest prices are saved, but the website update could not be started. The old prices may still show.'),
           btn('Try the website update again', async () => { const r = await api('/admin/api/catalogue/rebuild', 'POST', {}); if (r.status === 0) return; notice(r.ok && r.data.rebuild === 'requested' ? '' : 'The website update still could not be started. Please try again later.'); if (r.ok) loadPrices(); }, 'btn'))] : []),
         ...sizeRows,
+        tierRows,
         h('div', { class: 'form price-group' }, h('h4', {}, 'Celebration Cake, cupcakes and brownies'),
           money_('Celebration Cake ($)', () => c.celebrationCents, (v) => { c.celebrationCents = v; }), money_('Cupcakes, per dozen ($)', () => c.cupcakeDozenCents ?? 8000, (v) => { c.cupcakeDozenCents = v; }), money_('Box of nine brownies ($)', () => c.brownieBoxCents, (v) => { c.brownieBoxCents = v; }),
           money_('Brownie slab ($)', () => c.brownieSlabCents, (v) => { c.brownieSlabCents = v; }), money_('Topping upgrade, per box or slab ($)', () => c.brownieToppingCents, (v) => { c.brownieToppingCents = v; })),

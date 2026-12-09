@@ -2,6 +2,11 @@
 import Base from '../layouts/Base.astro';
 import TierDiagram from '../components/TierDiagram.astro';
 import { configs, label, singleTierLayers } from '../data/serving';
+import { resolveCatalogue } from '../data/catalogue';
+import approved from '../data/catalogue-approved.json';
+import { formatMenuPrice } from '../data/menu-presentation';
+const tieredCents = resolveCatalogue(approved).tieredCents;
+const twoTierPrice: Record<string, number> = { 'two-8-6': tieredCents['8+6'], 'two-7-5': tieredCents['7+5'], 'two-6-4': tieredCents['6+4'] };
 const groups = [['single', 'One tier'], ['two-tier', 'Two tiers'], ['three-tier', 'Three tiers']] as const;
 // The same data drives the no-script table and the script-enhanced finder.
 const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servings, kind: c.kind }));
@@ -26,10 +31,11 @@ const data = configs.map((c) => ({ id: c.id, label: label(c), servings: c.servin
           {configs.filter((c) => c.kind === kind).map((c) => (
             <li id={c.id}>
               <TierDiagram config={c} />
-              <div><strong>{label(c)}</strong><span>About {c.servings} servings</span></div>
+              <div><strong>{label(c)}</strong><span>About {c.servings} servings{twoTierPrice[c.id] ? ` · ${formatMenuPrice(twoTierPrice[c.id]!, 'fixed')}` : ''}</span></div>
             </li>
           ))}
         </ul>
+        {kind === 'three-tier' && <p class="small">Three-tier cakes start from {formatMenuPrice(tieredCents.three, 'fixed')}. The final price is agreed in your quotation.</p>}
       </section>
     ))}
     <p>Planning for more than 100 guests, or unsure? <a href="/enquiry/">Ask for a consultation</a> and we will plan it with you.</p>

@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import GalleryPhoto from '../../components/GalleryPhoto.astro';
 import PhotoViewer from '../../components/PhotoViewer.astro';
 import SelectionBar from '../../components/SelectionBar.astro';
-import { creations, categories, categoryTitle, cover, MAX_INSPIRATION, type Category } from '../../data/creations';
+import { creations, categories, categoryTitle, cover, type Category } from '../../data/creations';
 export function getStaticPaths() { return (Object.keys(categories) as Category[]).map((cat) => ({ params: { cat } })); }
 const cat = Astro.params.cat as Category;
 const items = creations.filter((c) => c.cats.includes(cat));
@@ -13,7 +13,7 @@ const label = categories[cat], title = categoryTitle(cat);
 <Base title={`${title} · Cakeopedia Austin`} description={`${title} made by hand by Cakeopedia Austin. Previous work, shown as it was made.`} current="/collections/" image={cover(items[0]!).src}>
   <div class="cx">
     <section class="c-chap c-cream c-fill" aria-labelledby="g1"><div class="c-wrap">
-      <div class="c-chead"><div class="c-stack"><h1 class="c-hpage" id="g1">{label}</h1></div><p class="c-lead">Choose up to {MAX_INSPIRATION} photographs with “Use as inspiration”, then start your enquiry. Each cake is designed with you.</p></div>
+      <div class="c-chead"><div class="c-stack"><h1 class="c-hpage" id="g1">{label}</h1></div><p class="c-lead">Choose up to 3 photographs to use as inspiration, or upload your own images in the enquiry form.</p></div>
       <nav aria-label="Browse by style"><ul class="gal-nav">
         {(Object.keys(categories) as Category[]).map((k) => <li><a class="c-chip" href={`/collections/${k}/`} aria-current={k === cat ? 'page' : undefined}>{categories[k]}</a></li>)}
       </ul></nav>

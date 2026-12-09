@@ -12,15 +12,26 @@ export const isSpecialtyFlavour = (name: unknown) => typeof name === 'string' &&
 export const specialtySurchargeCents = (name: unknown) => (isSpecialtyFlavour(name) ? SPECIALTY_FLAVOUR_CENTS : 0);
 export const SPECIALTY_NOTE = 'Specialty flavours are available for an additional $15 on the applicable cake price.';
 
-export type Quote = { kind: 'starting'; cents: number } | { kind: 'quote-required'; reason: string };
-const isSize = (d: unknown): d is Size => SIZES.includes(d as Size);
+// Tiered cakes (owner, 9 Dec 2026): exactly these three two-tier combinations, plus a generic three-tier "from" price.
+// No three-tier size combination or serving count is implied by the price; custom work is still agreed in the quotation.
+export const TIERED_KEYS = ['8+6', '7+5', '6+4', 'three'] as const;
+export type TieredKey = (typeof TIERED_KEYS)[number];
+export const TIERED_CENTS: Record<TieredKey, number> = { '8+6': 25000, '7+5': 22000, '6+4': 18000, three: 35000 };
+export const TIERED_LABELS: Record<TieredKey, string> = { '8+6': '8-inch + 6-inch', '7+5': '7-inch + 5-inch', '6+4': 'Mini 6-inch + 4-inch', three: 'Three-tier cake' };
 
-/** Single-tier starting price (the plain base price; a specialty flavour adds SPECIALTY_FLAVOUR_CENTS on the applicable cake price). */
-export function cakeStartingPrice(input: { tiers: readonly number[] }): Quote {
+export type Quote = { kind: 'starting'; cents: number };
+const isSize = (d: unknown): d is Size => SIZES.includes(d as Size);
+const THREE_TIER = ['8+6+4', '9+7+5', '10+8+6']; // the three-tier configurations already in the serving guide
+
+/** Starting price (the plain base price; a specialty flavour adds SPECIALTY_FLAVOUR_CENTS on the applicable cake price). Unsupported tier combinations throw. */
+export function cakeStartingPrice(input: { tiers: readonly number[] }, tiered: Record<TieredKey, number> = TIERED_CENTS): Quote {
   const { tiers } = input;
-  if (!Array.isArray(tiers) || tiers.length < 1 || tiers.length > 3 || !tiers.every(isSize)) throw new RangeError('tiers');
-  if (tiers.length > 1) return { kind: 'quote-required', reason: 'Multi-tier cakes are quoted personally.' };
-  return { kind: 'starting', cents: BASE_CENTS[tiers[0] as Size] };
+  if (!Array.isArray(tiers) || tiers.length < 1 || tiers.length > 3 || !tiers.every((d) => Number.isInteger(d))) throw new RangeError('tiers');
+  const key = tiers.join('+');
+  if (tiers.length === 1) { if (!isSize(tiers[0])) throw new RangeError('tiers'); return { kind: 'starting', cents: BASE_CENTS[tiers[0]] }; }
+  if (tiers.length === 2 && (key === '8+6' || key === '7+5' || key === '6+4')) return { kind: 'starting', cents: tiered[key] };
+  if (tiers.length === 3 && THREE_TIER.includes(key)) return { kind: 'starting', cents: tiered.three };
+  throw new RangeError('tiers');
 }
 
 export const BROWNIE_TOPPING_CENTS = 1000; // once per box or slab, never per brownie or per topping
