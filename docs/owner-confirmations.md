@@ -108,7 +108,7 @@ Still open after 9 Dec: nut varieties and a product allergen matrix; storage for
 `owner-questionnaire.md` (now a pointer), the pending lists in `content-status.md`, `shared-context-and-decisions.md` s.11, `owner-brief.md` and `business.ts` `pending`, and the frozen handover `OWNER-CONFIRMATIONS.md`.
 
 ## 9 Dec 2026 answers relayed by the sponsor
-- **Cancelled and completed orders:** to be counted and shown separately (today one `closed` status covers both). Decision recorded; not yet implemented.
+- **Cancelled and completed orders:** counted and shown separately. Implemented (PR #110): closing records an outcome (completed or cancelled); the calendar counts confirmed plus completed and shows cancelled apart. Older closed orders have no outcome until reopened and closed again.
 - **Refund method:** sponsor will confirm with the owner. Open.
 - **Data deletion:** keep the standard approach already in force (owner keeps closed enquiries until she erases them; `RETENTION_DAYS` unset). Turnaround wording stays gated for legal review.
 - **Allergen matrix and non-cake storage:** the owner will confirm. Open.
