@@ -111,7 +111,7 @@ for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1440, 900], [2560, 1
   await p.click('#btn-next');
   for (const k of ['date', 'servings', 'flavour', 'theme', 'name', 'contact', 'ack']) check(await p.locator(`[data-err="${k}"] .c-err`).count() === 1, `blank submit flags ${k}`);
   check(await p.evaluate(() => document.activeElement.id === 'f-date'), 'focus moves to the first invalid field');
-  await p.fill('#f-date', '2099-01-15'); await p.fill('#f-servings', '24'); await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Synthetic pink floral');
+  await p.fill('#f-date', '2099-01-15'); await p.selectOption('#f-size', { index: 1 }); await p.selectOption('#f-serv', '25'); await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Synthetic pink floral');
   await p.fill('#f-notes', 'Gold accents please'); await p.fill('#f-name', 'Synthetic Tester'); await p.fill('#f-contact', 'synthetic@example.com'); await p.check('#f-ack');
   await p.waitForFunction(() => document.querySelector('#bot-w iframe'), null, { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(3500);

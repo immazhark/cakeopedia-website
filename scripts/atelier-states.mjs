@@ -9,7 +9,7 @@ for (const [name, w, h] of [['mobile', 390, 844], ['desktop', 1440, 900]]) {
   const p = await ctx.newPage(); const shot = (n) => p.screenshot({ path: `${out}/${name}-${n}.png` });
   await p.goto(BASE + '/enquiry/'); await p.waitForTimeout(800); await shot('design-1');
   await p.click('#btn-next'); await shot('design-errors');
-  await p.fill('#f-date', '2099-05-10'); await p.fill('#f-servings', '24'); await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Pink floral'); await p.fill('#f-name', 'Synthetic'); await p.fill('#f-contact', 'synthetic@example.com'); await shot('design-filled');
+  await p.fill('#f-date', '2099-05-10'); await p.selectOption('#f-size', { index: 1 }); await p.selectOption('#f-serv', '25'); await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Pink floral'); await p.fill('#f-name', 'Synthetic'); await p.fill('#f-contact', 'synthetic@example.com'); await shot('design-filled');
   await p.goto(BASE + '/collections/'); await p.waitForTimeout(800); await shot('collections');
   await p.goto(BASE + '/collections/floral/'); await p.waitForTimeout(800);
   await p.locator('[data-pick="blush-rose-marble"]').click(); await p.locator('[data-pick="crimson-cascade"]').click(); await shot('gallery');

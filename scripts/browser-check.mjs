@@ -94,13 +94,13 @@ try {
     await kp.waitForTimeout(400);
     const fe = await kp.evaluate(() => ({ invalid: [...document.querySelectorAll('[data-err]')].filter((e) => e.textContent.trim()).length + document.querySelectorAll('[aria-invalid="true"]').length, focusOnField: !!document.activeElement?.matches('input,select,textarea,[aria-invalid="true"],.err,[role="alert"],[tabindex="-1"]') }));
     check(fe.invalid > 0 && fe.focusOnField, `enquiry blank submit by keyboard: ${fe.invalid} invalid fields flagged, focus moved to a field/error`);
-    check(await kp.evaluate(() => ['servings', 'theme', 'contact'].every((key) => {
+    check(await kp.evaluate(() => ['serv', 'theme', 'contact'].every((key) => {
       const tokens = document.getElementById('f-' + key).getAttribute('aria-describedby')?.split(/\s+/) ?? [];
-      const hint = key === 'servings' ? 'serv-h' : key + '-h';
+      const hint = key === 'serv' ? 'serv-h' : key + '-h';
       return tokens.includes(hint) && tokens.includes('err-' + key);
     })), 'validation retains field hints alongside error descriptions');
-    await kp.fill('#f-servings', '24');
-    check(await kp.locator('#f-servings').getAttribute('aria-describedby') === 'serv-h', 'clearing the error preserves the serving-size hint');
+    await kp.selectOption('#f-serv', 'not-sure');
+    check(await kp.locator('#f-serv').getAttribute('aria-describedby') === 'serv-h', 'clearing the error preserves the serving-size hint');
     check(kerrs.length === 0, 'no uncaught page errors in keyboard pass ' + kerrs.join(' | '));
     await kctx.close();
   }
@@ -116,7 +116,7 @@ try {
     await fp.goto(BASE + '/enquiry/', { waitUntil: 'load' });
     const next = fp.locator('#btn-next');
     // One simple form: no cake picker. Fill the details first (the first touch also starts the security widget).
-    await fp.fill('#f-date', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); await fp.fill('#f-servings', '24'); await fp.selectOption('#f-flavour', 'Not sure yet'); await fp.fill('#f-theme', 'Pink floral browser check');
+    await fp.fill('#f-date', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)); await fp.selectOption('#f-size', { index: 1 }); await fp.selectOption('#f-serv', '25'); await fp.selectOption('#f-flavour', 'Not sure yet'); await fp.fill('#f-theme', 'Pink floral browser check');
     await fp.waitForTimeout(5000); // let the security widget finish its challenge
     const first = fp.waitForResponse((r) => new URL(r.url()).pathname === '/api/uploads', { timeout: 15000 });
     await fp.setInputFiles('#f-ph', { name: 'one.png', mimeType: 'image/png', buffer: await pic('#e8a0b4') });
@@ -161,7 +161,7 @@ try {
     });
     try {
       await p.goto(BASE + '/enquiry/', { waitUntil: 'load' });
-      await p.fill('#f-date', '2099-01-15'); await p.fill('#f-servings', '24');
+      await p.fill('#f-date', '2099-01-15'); await p.selectOption('#f-size', { index: 1 }); await p.selectOption('#f-serv', '25');
       await p.selectOption('#f-flavour', 'Not sure yet'); await p.fill('#f-theme', 'Synthetic upload race');
       await p.fill('#f-name', 'Synthetic Test'); await p.fill('#f-contact', 'test@example.invalid'); await p.check('#f-ack');
       await p.waitForFunction(() => !!window.turnstile);

@@ -86,10 +86,10 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
                 if(tx&&ir.left<tx.right-1&&ir.right>tx.left+1&&ir.top<tx.bottom-1&&ir.bottom>tx.top+1)issues.push('cake overlaps hero text');
                 const arch=stage.querySelector('.c-arch');if(arch){const ar=rect(arch);if(ar.left<sr.left-1||ar.right>sr.right+1||ar.top<sr.top-1||ar.bottom>sr.bottom+1)issues.push('decorative arch escapes hero stage')}
               }
-              const controls=[...document.querySelectorAll('#wiz-form .c-fi')];
+              const controls=[...document.querySelectorAll('#wiz-form .c-fi')].filter(e=>!e.closest('[hidden]'));
               let fields=null;
               if(controls.length){
-                const reference=rect(document.querySelector('#f-servings'));
+                const reference=rect(document.querySelector('#f-serv'));
                 fields=controls.map(e=>{const r=rect(e);return{id:e.id,left:r.left,right:r.right,height:r.height}});
                 for(const field of fields)if(Math.abs(field.left-reference.left)>1||Math.abs(field.right-reference.right)>1)issues.push('misaligned form field '+field.id);
                 for(const field of fields.filter(f=>f.id!=='f-notes'))if(Math.abs(field.height-reference.height)>2)issues.push('inconsistent single-line control height '+field.id);
@@ -118,7 +118,7 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               await page.waitForFunction(()=>!document.getElementById('f-date')?.matches(':disabled'));
               await page.locator('#f-date').fill('2099-12-17');
               const filled=await page.evaluate(()=>{
-                const date=document.getElementById('f-date'),a=date.getBoundingClientRect(),b=document.getElementById('f-servings').getBoundingClientRect();
+                const date=document.getElementById('f-date'),a=date.getBoundingClientRect(),b=document.getElementById('f-serv').getBoundingClientRect();
                 return{type:date.type,value:date.value,leftDelta:a.left-b.left,rightDelta:a.right-b.right,heightDelta:a.height-b.height,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
               });
               if(filled.type!=='date'||filled.value!=='2099-12-17'||Math.abs(filled.leftDelta)>1||Math.abs(filled.rightDelta)>1||Math.abs(filled.heightDelta)>2||filled.overflow>1)problems.push('filled native date alignment '+JSON.stringify(filled));
@@ -139,7 +139,7 @@ for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
               report.consent=consent;
               if(consent.labelHeight<44||!consent.explicitLabel||!consent.separateLink||consent.linkHeight<44)problems.push('consent touch targets or privacy link not independent');
               // Exercise scrolling to each field/submit without invoking a live submission.
-              for(const id of ['f-date','f-servings','f-flavour','f-theme','f-notes','f-name','f-contact','f-ack','ack-privacy','btn-next']){
+              for(const id of ['f-date','f-size','f-serv','f-flavour','f-theme','f-notes','f-name','f-contact','f-ack','ack-privacy','btn-next']){
                 const hit=await page.locator('#'+id).evaluate(e=>{e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return !!hit&&(hit===e||e.contains(hit))});
                 if(!hit)problems.push('control obscured after scrolling #'+id);
               }
