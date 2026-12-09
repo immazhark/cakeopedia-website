@@ -26,7 +26,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Reply time | Generally the same or next weekday. | CONFIRMED | repo ("same or next day"), relayed 2026-11-29 ("weekday") |
 | Lead time | About two weeks' notice recommended; short-notice requests subject to availability. | CONFIRMED | repo |
 | Pickup | SUPERSEDED 2 Dec 2026 by section 3a (Tech Ridge area, 11 AM–4 PM, 30-minute window). Exact pickup address stays private. | CONFIRMED | owner, 2 Dec 2026 |
-| Delivery | Approved wording (section 3b, 9 Dec 2026). ZIP codes and charges are not supplied and not published. | CONFIRMED (wording); boundaries and charges open | owner, 9 Dec 2026 |
+| Delivery | Approved wording (section 3b, 9 Dec 2026). No ZIP codes or charges are published: delivery is decided per request and availability when the owner replies to the enquiry, and a published list would make delivery look like the default. | CONFIRMED (wording and no published boundaries or charges, sponsor relaying owner, 9 Dec 2026) | owner, 9 Dec 2026 |
 | Payment | Zelle, verified manually by the owner. No payment identifier is ever published. | CONFIRMED | repo |
 | Deposit | 50% advance confirms the order; remaining 50% due at least 48 hours before pickup or delivery. | CONFIRMED | repo, 26 Nov |
 | Rescheduling | At least seven days ahead, subject to approval. | CONFIRMED (final wording pending) | relayed 2026-11-29 |
@@ -99,10 +99,17 @@ Still open after 9 Dec: nut varieties and a product allergen matrix; storage for
 
 ## 6. What the owner is actually asked (nothing else)
 1. Visual acceptance of the finished site, derived colours and logo.
-2. Delivery boundaries (ZIP codes) and delivery fees.
+2. ~~Delivery boundaries and fees~~ Closed 9 Dec 2026: decided per enquiry, never published.
 3. Allergens, cross-contact, storage and Texas cottage-food matters.
 4. Confirmation of the lettering/flags listed under media above.
 5. The two cupcake points, changes to the displayed menu or the tiered starting prices, and approval of privacy and cancellation wording.
 
 ## 7. Superseded records (kept for history; do not use their pending lists)
 `owner-questionnaire.md` (now a pointer), the pending lists in `content-status.md`, `shared-context-and-decisions.md` s.11, `owner-brief.md` and `business.ts` `pending`, and the frozen handover `OWNER-CONFIRMATIONS.md`.
+
+## 9 Dec 2026 answers relayed by the sponsor
+- **Cancelled and completed orders:** to be counted and shown separately (today one `closed` status covers both). Decision recorded; not yet implemented.
+- **Refund method:** sponsor will confirm with the owner. Open.
+- **Data deletion:** keep the standard approach already in force (owner keeps closed enquiries until she erases them; `RETENTION_DAYS` unset). Turnaround wording stays gated for legal review.
+- **Allergen matrix and non-cake storage:** the owner will confirm. Open.
+- **Photo rebuild:** a deploy hook (`CATALOGUE_REBUILD_HOOK`) at launch activation; no build service chosen yet.
