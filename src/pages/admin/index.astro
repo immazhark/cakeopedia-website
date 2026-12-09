@@ -391,7 +391,7 @@ import Base from '../../layouts/Base.astro';
       }) as HTMLButtonElement;
       root.replaceChildren(
         h('p', { class: 'hint', role: 'status' }, message || 'Photographs you add start as drafts and appear on the website only after you tap Publish.'),
-        h('div', { class: 'form price-group' }, h('h4', {}, 'Add a photograph'), field('Photograph', file), field('Where it belongs', cat), field('Describe what the photo shows (for screen readers)', alt, 'For example: Two-tier white cake with pink roses.'), addBtn),
+        h('div', { class: 'form' }, h('h4', {}, 'Add a photograph'), field('Photograph', file), field('Where it belongs', cat), field('Describe what the photo shows (for screen readers)', alt, 'For example: Two-tier white cake with pink roses.'), addBtn),
         ...(g.data.items as Json[]).map((it) => {
           const a = input('text', { maxlength: '300', value: it.alt }), c = select(CATS); c.value = it.category;
           const save = async (status: string, done: string) => {
@@ -415,7 +415,7 @@ import Base from '../../layouts/Base.astro';
             notice(''); loadGallery(`Removed. ${rebuildText(r.data.rebuild)}`.trim());
           }, 'btn btn--ghost');
           const live = it.status === 'published';
-          return h('div', { class: 'form price-group' }, h('h4', {}, live ? 'Published' : 'Draft (not on the website)'),
+          return h('div', { class: 'form' }, h('h4', {}, live ? 'Published' : 'Draft (not on the website)'),
             Object.assign(h('img', { src: `/admin/api/gallery/${it.id}/image?v=${encodeURIComponent(it.updatedAt)}`, alt: it.alt, width: String(it.width), height: String(it.height), style: 'max-width:100%;height:auto;max-height:18rem;object-fit:contain' })),
             field('Where it belongs', c), field('Description', a), field('Replace the photograph', swap),
             h('div', { class: 'actions' }, btn('Save', () => save(it.status, 'Saved.')), btn(live ? 'Unpublish' : 'Publish', () => save(live ? 'draft' : 'published', live ? 'Unpublished.' : 'Published.')), rm));
