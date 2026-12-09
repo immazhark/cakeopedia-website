@@ -21,7 +21,9 @@
     { "binding": "DB", "database_name": "REPLACE_WITH_DATABASE_NAME", "database_id": "REPLACE_WITH_DATABASE_ID", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [
-    { "binding": "UPLOADS", "bucket_name": "replace-with-private-bucket-name" } // private: no public access, no custom domain
+    { "binding": "UPLOADS", "bucket_name": "replace-with-private-bucket-name" }, // private: no public access, no custom domain
+    // Owner-managed public gallery photographs (separate from UPLOADS). Optional: without it the gallery admin reports "not configured". No public access or custom domain; the Worker serves published images.
+    { "binding": "GALLERY", "bucket_name": "replace-with-gallery-bucket-name" }
   ],
 
   // Scheduled maintenance (notifications, rate-window cleanup, upload cleanup, retention). Each job still needs its own switch below.

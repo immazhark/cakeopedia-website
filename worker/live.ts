@@ -9,6 +9,7 @@ import { createRateLimiter } from './rate-limit.ts';
 import { EnquiryStore, type Database } from './store.ts';
 import { createTurnstileVerifier } from './turnstile.ts';
 import { handlePublicCatalogue } from './catalogue.ts';
+import { handlePublicGallery, type GalleryBucket } from './gallery.ts';
 import { handleUpload, handleUploadDelete, ownsUploads, purgeOrphansReport, type Bucket, type UploadDatabase } from './uploads.ts';
 import { sendResendEmail } from './resend-transport.ts';
 import { creationSlugs } from './creation-slugs.ts';
@@ -20,7 +21,7 @@ import { recordMaintenance, type JobState } from './health.ts';
 // Nothing here is reachable from request headers.
 type Opt<T> = { [K in keyof T]?: T[K] | undefined };
 export type Env = Opt<{
-  DB?: Database & UploadDatabase; UPLOADS?: Bucket & PrivateBucket; ASSETS?: { fetch(request: Request): Promise<Response> };
+  DB?: Database & UploadDatabase; UPLOADS?: Bucket & PrivateBucket; GALLERY?: GalleryBucket; ASSETS?: { fetch(request: Request): Promise<Response> };
   LIVE_ENABLED?: string; ADMIN_ENABLED?: string; SITE_ORIGIN?: string; ACCESS_ISSUER?: string; ACCESS_AUD?: string; OPERATORS?: string;
   TURNSTILE_SECRET?: string; RATE_SECRET?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string; MAIL_REPLY_TO?: string; OWNER_EMAIL?: string;
@@ -62,7 +63,7 @@ function build(env: Env, transport: typeof fetch): Live | null {
   if (env.ADMIN_ENABLED === '1' && bucket && site && issuer && audience && operators.size > 0) {
     try {
       const access: AccessConfig = { issuer, audience, operators, getKeys: createAccessKeySource(issuer, transport), origin: site.origin };
-      admin = (request) => handleInbox(request, db, access, Date.now, bucket, rebuild, mail);
+      admin = (request) => handleInbox(request, db, access, Date.now, bucket, rebuild, mail, env.GALLERY);
     } catch { admin = undefined; } // malformed Access settings close the owner area only
   }
 
@@ -97,6 +98,7 @@ function build(env: Env, transport: typeof fetch): Live | null {
       const { pathname } = new URL(request.url);
       if (pathname.startsWith('/admin/api/')) return admin ? admin(request) : closed('admin_not_enabled');
       if (pathname === '/api/catalogue') return handlePublicCatalogue(request, db as never);
+      if (pathname === '/api/gallery' || pathname.startsWith('/api/gallery/')) return handlePublicGallery(request, db as never, env.GALLERY, pathname);
       if (pathname === '/api/enquiries') return intake ? intake.enquiry(request) : closed();
       if (pathname === '/api/uploads' || pathname.startsWith('/api/uploads/')) return intake ? intake.uploads(request, pathname) : closed();
       return closed();

@@ -1,4 +1,5 @@
 import manifest from './media-manifest.json';
+import { gallery, galleryImages } from './gallery.ts';
 
 // Previous work only: nothing here is a menu product. No prices, flavours, sizes or servings are
 // stated because none are owner-approved. Alt text and notes describe only what the photo shows.
@@ -59,6 +60,7 @@ export const creations: Creation[] = [
   { slug: 'black-and-gold-roses', title: 'Black cake with gold roses', cats: ['floral'], alt: 'Smooth black cake decorated with gold roses and leaves, on a table of green leaves and roses' },
   { slug: 'tuxedo-pension-cake', title: 'Tuxedo cake with a bow tie', cats: ['custom-theme'], alt: 'Two-tier cake with a white tuxedo-front top tier with gold buttons and a black bow tie, and a black base tier with gold script lettering' },
   { slug: 'sage-geometric-florals', title: 'Sage geometry with soft florals', cats: ['floral'], alt: 'Sage green cake with a geometric cream pattern, cream roses, greenery and dried pampas grass on the top' },
+  ...gallery.map((g): Creation => ({ slug: g.slug, title: g.alt, cats: [g.cat], alt: g.alt })), // owner-added photographs
 ];
 
 export const isCreation = (id: unknown): id is string => typeof id === 'string' && creations.some((c) => c.slug === id);
@@ -74,7 +76,7 @@ export function cover(c: Creation) {
     const v = manifest.videos[c.video!.slug];
     return { src: `/media/video/${c.video!.slug}-poster.webp`, srcset: undefined, w: v.w, h: v.h };
   }
-  const m = manifest.images[c.slug as keyof typeof manifest.images];
+  const m = (manifest.images as Record<string, { w: number; h: number }>)[c.slug] ?? galleryImages[c.slug]!;
   const srcset = WIDTHS.map((w) => `/media/img/${c.slug}-${w}.webp ${w}w`).join(', ');
   return { src: `/media/img/${c.slug}-800.webp`, srcset, w: 800, h: Math.round((800 * m.h) / m.w) };
 }

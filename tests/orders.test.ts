@@ -458,3 +458,44 @@ test('owner health route: authenticated only, counts and ages with no customer d
   assert.deepEqual(body.missingTables, []);
   assert.ok(!/@|CK-/.test(JSON.stringify(body)));
 });
+
+test('calendar counts: one per confirmed order on its latest quote date; quote versions, unconfirmed and closed orders never add', async () => {
+  const mk = async (date: string, confirm = true) => {
+    const id = await seed();
+    await call(`/admin/api/enquiries/${id}/quote`, 'POST', quote({ date, time: '10:00', depositCents: 0 }));
+    if (confirm) await call(`/admin/api/enquiries/${id}/status`, 'POST', { status: 'confirmed', expected: 'new' });
+    return id;
+  };
+  const range = (from: string, to: string) => call(`/admin/api/calendar?from=${from}&to=${to}`).then((r) => json<{ counts: Record<string, number>; busy: { date: string }[] }>(r));
+  const a = await mk('2028-04-10'), b = await mk('2028-04-10'); await mk('2028-04-11', false); // pending quote: not counted
+  await mk('2028-04-30'); await mk('2028-05-01'); // month boundary: each in its own month window
+  await call(`/admin/api/enquiries/${a}/quote`, 'POST', quote({ date: '2028-04-10', time: '11:00', depositCents: 0, expectedVersion: 1 })); // second version, same order
+  let c = await range('2028-04-01', '2028-04-30');
+  assert.deepEqual(c.counts, { '2028-04-10': 2, '2028-04-30': 1 });
+  assert.deepEqual((await range('2028-05-01', '2028-05-31')).counts, { '2028-05-01': 1 });
+  // busy marker and count are independent: a busy day with no orders, an unmarked day with orders
+  await call('/admin/api/busy/2028-04-20', 'PUT', {});
+  c = await range('2028-04-01', '2028-04-30');
+  assert.equal(c.counts['2028-04-20'], undefined); assert.deepEqual(c.busy.map((x) => x.date), ['2028-04-20']); assert.equal(c.counts['2028-04-10'], 2);
+  await call('/admin/api/busy/2028-04-20', 'DELETE');
+  // rescheduling (a new quote with another date) moves the order between dates
+  await call(`/admin/api/enquiries/${b}/quote`, 'POST', quote({ date: '2028-04-12', depositCents: 0, expectedVersion: 1 }));
+  assert.deepEqual((await range('2028-04-01', '2028-04-30')).counts, { '2028-04-10': 1, '2028-04-12': 1, '2028-04-30': 1 });
+  // closing an order (cancelled or completed) removes it from the count
+  assert.equal((await call(`/admin/api/enquiries/${b}/status`, 'POST', { status: 'closed', expected: 'confirmed' })).status, 200);
+  assert.deepEqual((await range('2028-04-01', '2028-04-30')).counts, { '2028-04-10': 1, '2028-04-30': 1 });
+  // owner authorisation: no counts without a valid sign-in
+  assert.equal((await call('/admin/api/calendar?from=2028-04-01&to=2028-04-30', 'GET', undefined, null)).status, 401);
+});
+
+test('quote editor: new label, no preparation-notes field, and the saved preparation note is carried into each new version', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/pages/admin/index.astro', import.meta.url), 'utf8');
+  assert.match(src, /field\('Customization needed', dn\)/); assert.doesNotMatch(src, /Agreed design|field\('Preparation notes'/);
+  assert.match(src, /prepNotes: keptPrep/); // omitted from the screen, never erased
+  const id = await seed(), url = `/admin/api/enquiries/${id}/quote`;
+  await call(url, 'POST', quote({ designNotes: 'blue roses', prepNotes: 'Bake the day before' }));
+  await call(url, 'POST', quote({ designNotes: 'blue roses and gold', prepNotes: 'Bake the day before', expectedVersion: 1 })); // what the editor now sends
+  const rows = await db.prepare('SELECT version, design_notes AS d, prep_notes AS p FROM quotes WHERE enquiry_id = ? ORDER BY version').bind(id).all<{ version: number; d: string; p: string }>();
+  assert.deepEqual(rows.results.map((r: { version: number; d: string; p: string }) => [r.version, r.d, r.p]), [[1, 'blue roses', 'Bake the day before'], [2, 'blue roses and gold', 'Bake the day before']]);
+});

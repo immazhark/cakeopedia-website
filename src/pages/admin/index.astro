@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 ---
 <Base title="Owner · Cakeopedia Austin" description="Private owner area." private>
   <div class="wrap admin" id="admin">
-    <div class="page-head" style="padding-block:var(--space-4) var(--space-3)">
+    <div class="page-head" style="padding-block:var(--space-2)">
       <p class="eyebrow">Owner area</p>
       <h1 style="font-size:var(--step-3)">Orders, calendar and prices</h1>
     </div>
@@ -11,6 +11,7 @@ import Base from '../../layouts/Base.astro';
       <button class="chip" type="button" data-tab="inbox" aria-pressed="true">Enquiries</button>
       <button class="chip" type="button" data-tab="calendar" aria-pressed="false">Calendar</button>
       <button class="chip" type="button" data-tab="prices" aria-pressed="false">Prices</button>
+      <button class="chip" type="button" data-tab="gallery" aria-pressed="false">Photos</button>
     </div>
     <p id="notice" class="err" role="alert" hidden></p>
     <section id="inbox" aria-label="Enquiries"></section>
@@ -18,6 +19,7 @@ import Base from '../../layouts/Base.astro';
     <section id="calendar" aria-label="Calendar" hidden></section>
     <section id="menu" aria-label="Menu" hidden></section>
     <section id="prices" aria-label="Prices" hidden></section>
+    <section id="gallery" aria-label="Gallery photographs" hidden></section>
   </div>
   <noscript><p class="wrap">This area needs JavaScript.</p></noscript>
   <script>
@@ -50,13 +52,13 @@ import Base from '../../layouts/Base.astro';
     const btn = (text: string, onclick: () => void, cls = 'btn') => { const b = h('button', { type: 'button', class: cls }, text) as HTMLButtonElement; b.addEventListener('click', onclick); return b; };
 
     // ---- tabs
-    const views: Record<string, string> = { inbox: 'inbox', calendar: 'calendar', menu: 'menu', prices: 'prices' };
-    function show(tab: 'inbox' | 'calendar' | 'detail' | 'menu' | 'prices') {
-      for (const k of ['inbox', 'detail', 'calendar', 'menu', 'prices']) $(k).hidden = k !== tab;
+    const views: Record<string, string> = { inbox: 'inbox', calendar: 'calendar', menu: 'menu', prices: 'prices', gallery: 'gallery' };
+    function show(tab: 'inbox' | 'calendar' | 'detail' | 'menu' | 'prices' | 'gallery') {
+      for (const k of ['inbox', 'detail', 'calendar', 'menu', 'prices', 'gallery']) $(k).hidden = k !== tab;
       document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === (tab === 'detail' ? 'inbox' : tab))));
       notice('');
     }
-    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { const t = views[b.dataset.tab!] as 'inbox' | 'calendar' | 'menu' | 'prices'; show(t); if (t === 'calendar') loadCalendar(); else if (t === 'menu') loadMenu(); else if (t === 'prices') loadPrices(); else loadInbox(true); }));
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { const t = views[b.dataset.tab!] as 'inbox' | 'calendar' | 'menu' | 'prices' | 'gallery'; show(t); if (t === 'calendar') loadCalendar(); else if (t === 'menu') loadMenu(); else if (t === 'prices') loadPrices(); else if (t === 'gallery') loadGallery(); else loadInbox(true); }));
 
     // ---- inbox
     let filter = ''; let items: Json[] = []; let next: Json | null = null; let attention: Json | null = null;
@@ -134,7 +136,7 @@ import Base from '../../layouts/Base.astro';
       const e = r.data, p = e.payload as Json, o = e.order as Json, root = $('detail'), fi = focusIndex(root); root.replaceChildren();
       const dl = h('dl', { class: 'facts' });
       const fact = (k: string, v: unknown) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(h('dt', {}, k), h('dd', {}, String(v))); };
-      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Serving size', p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Size', p.size); fact('Flavour', p.flavour);
+      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Cake size', p.size); fact('Serving size', p.servings === null && p.size ? 'Not sure — please advise' : p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Flavour', p.flavour);
       fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Specialty flavour charge', specialtyCents(p.flavour) ? '+' + money(specialtyCents(p.flavour)) + ' on the applicable cake price' : null);
       fact('Reference', e.reference);
       root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, e.status)), dl);
@@ -180,12 +182,12 @@ import Base from '../../layouts/Base.astro';
       total.addEventListener('input', () => { const t = cents(total.value); if (!depEdited && t !== null) dep.value = (splitPayment(t).depositCents / 100).toFixed(2); });
       const ful = select([['pickup', 'Pickup'], ['delivery', 'Delivery']]); if (q) ful.value = q.fulfilment;
       const date = input('date', { value: q?.date ?? '' }), time = input('time', { value: q?.time ?? '' });
-      const qrid = crypto.randomUUID(), dn = h('textarea', { rows: '3', maxlength: '2000' }) as HTMLTextAreaElement, pn = h('textarea', { rows: '3', maxlength: '2000' }) as HTMLTextAreaElement; dn.value = q?.designNotes ?? ''; pn.value = q?.prepNotes ?? '';
+      const qrid = crypto.randomUUID(), dn = h('textarea', { rows: '2', maxlength: '2000' }) as HTMLTextAreaElement; dn.value = q?.designNotes ?? ''; const keptPrep = (q?.prepNotes ?? null) as string | null; // preparation notes are no longer edited here; the saved value is carried into each new version, never erased
       root.append(h('h3', {}, q ? `Quote (version ${q.version})` : 'Quote'), h('div', { class: 'form' },
-        field('Agreed total ($)', total), field('Deposit ($)', dep), field('Pickup or delivery', ful), field('Date', date), field('Time (optional)', time), field('Agreed design', dn), field('Preparation notes', pn),
+        field('Agreed total ($)', total), field('Deposit ($)', dep), field('Pickup or delivery', ful), field('Date', date), field('Time (optional)', time), field('Customization needed', dn),
         btn(q ? 'Save new quote version' : 'Save quote', async () => {
           const t = cents(total.value), d = cents(dep.value); if (t === null || d === null || d > t || !date.value) return notice('Enter the total, a deposit that is not more than the total, and a date.');
-          const r3 = await api(`/admin/api/enquiries/${id}/quote`, 'POST', { requestId: qrid, totalCents: t, depositCents: d, fulfilment: ful.value, date: date.value, time: time.value || null, designNotes: dn.value || null, prepNotes: pn.value || null, expectedVersion: q?.version ?? 0 });
+          const r3 = await api(`/admin/api/enquiries/${id}/quote`, 'POST', { requestId: qrid, totalCents: t, depositCents: d, fulfilment: ful.value, date: date.value, time: time.value || null, designNotes: dn.value || null, prepNotes: keptPrep, expectedVersion: q?.version ?? 0 });
           if (!r3.ok) { notice(r3.status === 0 ? '' : r3.data.error === 'would_unconfirm' ? 'This order is confirmed and the deposit recorded is less than this deposit.' : r3.data.error === 'below_paid' ? 'The total cannot be less than what is already paid.' : r3.status === 409 ? 'This quote changed elsewhere. Reloaded.' : 'Please check the quote details.'); if (r3.status === 409) openDetail(id); return; } openDetail(id);
         })));
 
@@ -249,16 +251,16 @@ import Base from '../../layouts/Base.astro';
     async function loadCalendar() {
       const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1), last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
       const r = await api(`/admin/api/calendar?from=${iso(first)}&to=${iso(last)}`); if (!r.ok) return;
-      const orders: Json[] = r.data.orders, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
+      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
       const root = $('calendar'), fi = focusIndex(root); root.replaceChildren();
       root.append(h('div', { class: 'cal-nav' }, btn('‹', () => { cursor.setMonth(cursor.getMonth() - 1); loadCalendar(); }, 'chip'), h('strong', { 'aria-live': 'polite' }, first.toLocaleString('en-US', { month: 'long', year: 'numeric' })), btn('›', () => { cursor.setMonth(cursor.getMonth() + 1); loadCalendar(); }, 'chip')),
-        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
+        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Each date shows how many confirmed orders it has. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
       const list = h('ul', { class: 'admin-list' });
       for (let day = 1; day <= last.getDate(); day++) {
         const d = iso(new Date(cursor.getFullYear(), cursor.getMonth(), day)), isBusy = busy.has(d), todays = orders.filter((o) => o.date === d);
         const b = btn(`${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${isBusy ? ' · Busy' : ''}`, async () => { const r2 = isBusy ? await api('/admin/api/busy/' + d, 'DELETE') : await api('/admin/api/busy/' + d, 'PUT', {}); if (r2.ok) loadCalendar(); }, 'chip');
         b.setAttribute('aria-pressed', String(isBusy));
-        const li = h('li', {}, b); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
+        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}`)); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
         list.append(li);
       }
       root.append(list); refocus(root, fi);
@@ -352,6 +354,73 @@ import Base from '../../layouts/Base.astro';
       return h('p', { class: 'hint' }, plan.rush ? `The usual balance deadline (${due} Chicago time) has passed. Agree the payment arrangement with the customer.` : `Balance due by ${due} Chicago time (48 hours before ${q.fulfilment}).`);
     }
     // ---- prices: edit a private draft, publish the exact saved draft, restore an earlier published version. The public site only ever sees published versions.
+    // ---- public gallery photographs (separate from customers' private inspiration pictures)
+    const CATS: [string, string][] = [['floral', 'Floral Cakes'], ['custom-theme', 'Custom Theme Cakes'], ['vintage', 'Vintage Cakes']];
+    // Phones take large pictures: shrink on the device (also drops camera details) so the upload stays well under the 5 MB limit.
+    async function shrink(file: File): Promise<Blob | null> {
+      try {
+        const bmp = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+      } catch { return null; }
+    }
+    async function send(path: string, method: string, body: Blob): Promise<{ ok: boolean; status: number; data: Json }> {
+      try {
+        const r = await fetch(path, { method, headers: { 'X-Cakeopedia-Admin': '1', 'Content-Type': body.type }, body });
+        return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+      } catch { notice('No connection. Nothing was changed; please try again.'); return { ok: false, status: 0, data: {} }; }
+    }
+    const rebuildText = (r: string) => r === 'requested' ? 'The website is updating; it can take a few minutes.' : r === 'failed' ? 'Saved, but the website update could not be started. The live site is unchanged for now.' : r === 'not_configured' ? 'Saved. The website will show it after the next site update.' : '';
+    async function loadGallery(message = '') {
+      const root = $('gallery');
+      root.replaceChildren(h('p', { class: 'hint' }, 'Loading photographs…'));
+      const g = await api('/admin/api/gallery');
+      if (!g.ok) { root.replaceChildren(h('p', { class: 'hint' }, g.data.error === 'gallery_storage_not_configured' ? 'Photo storage is not set up yet, so photographs cannot be added.' : 'Could not load the photographs.')); return; }
+      const file = input('file', { accept: 'image/jpeg,image/png,image/webp' }), cat = select(CATS), alt = input('text', { maxlength: '300' });
+      const addBtn = btn('Add as draft', async () => {
+        const f = file.files?.[0];
+        if (!f || alt.value.trim().length < 5) return notice('Choose a photograph and describe it in a few words (at least 5 characters).');
+        addBtn.disabled = true;
+        const blob = await shrink(f);
+        if (!blob) { addBtn.disabled = false; return notice('That file could not be read as a picture. Use a JPEG, PNG or WebP photograph.'); }
+        const r = await send(`/admin/api/gallery?category=${encodeURIComponent(cat.value)}&alt=${encodeURIComponent(alt.value.trim())}`, 'POST', blob);
+        addBtn.disabled = false;
+        if (!r.ok) return r.status === 0 ? undefined : notice('The photograph was not accepted. Use a JPEG, PNG or WebP picture.');
+        notice(''); loadGallery('Added as a draft. Check it below, then tap Publish.');
+      }) as HTMLButtonElement;
+      root.replaceChildren(
+        h('p', { class: 'hint', role: 'status' }, message || 'Photographs you add start as drafts and appear on the website only after you tap Publish.'),
+        h('div', { class: 'form' }, h('h4', {}, 'Add a photograph'), field('Photograph', file), field('Where it belongs', cat), field('Describe what the photo shows (for screen readers)', alt, 'For example: Two-tier white cake with pink roses.'), addBtn),
+        ...(g.data.items as Json[]).map((it) => {
+          const a = input('text', { maxlength: '300', value: it.alt }), c = select(CATS); c.value = it.category;
+          const save = async (status: string, done: string) => {
+            const r = await api(`/admin/api/gallery/${it.id}`, 'PUT', { category: c.value, alt: a.value, status });
+            if (!r.ok) return r.status === 0 ? undefined : notice('Could not save. The description needs at least 5 characters.');
+            notice(''); loadGallery(`${done} ${rebuildText(r.data.rebuild)}`.trim());
+          };
+          const swap = input('file', { accept: 'image/jpeg,image/png,image/webp', 'aria-label': 'Replace this photograph' });
+          swap.addEventListener('change', async () => {
+            const f = swap.files?.[0]; if (!f) return;
+            const blob = await shrink(f); if (!blob) return notice('That file could not be read as a picture.');
+            const r = await send(`/admin/api/gallery/${it.id}/image`, 'PUT', blob);
+            if (!r.ok) return r.status === 0 ? undefined : notice('The photograph was not accepted.');
+            notice(''); loadGallery('Photograph replaced and set back to draft. Check it, then tap Publish.');
+          });
+          let armed = false;
+          const rm = btn('Remove', async () => {
+            if (!armed) { armed = true; rm.textContent = 'Tap again to remove for good'; return; }
+            const r = await api(`/admin/api/gallery/${it.id}`, 'DELETE');
+            if (!r.ok) return r.status === 0 ? undefined : notice('Could not remove it.');
+            notice(''); loadGallery(`Removed. ${rebuildText(r.data.rebuild)}`.trim());
+          }, 'btn btn--ghost');
+          const live = it.status === 'published';
+          return h('div', { class: 'form' }, h('h4', {}, live ? 'Published' : 'Draft (not on the website)'),
+            Object.assign(h('img', { src: `/admin/api/gallery/${it.id}/image?v=${encodeURIComponent(it.updatedAt)}`, alt: it.alt, width: String(it.width), height: String(it.height), style: 'max-width:100%;height:auto;max-height:18rem;object-fit:contain' })),
+            field('Where it belongs', c), field('Description', a), field('Replace the photograph', swap),
+            h('div', { class: 'actions' }, btn('Save', () => save(it.status, 'Saved.')), btn(live ? 'Unpublish' : 'Publish', () => save(live ? 'draft' : 'published', live ? 'Unpublished.' : 'Published.')), rm));
+        }));
+    }
     async function loadPrices() {
       const root = $('prices');
       root.replaceChildren(h('p', { class: 'hint' }, 'Loading prices…'));
@@ -377,11 +446,14 @@ import Base from '../../layouts/Base.astro';
       const sizes = ['6', '7', '8', '9', '10'];
       const sizeRows = sizes.map((d) => h('div', { class: 'form price-group' }, h('h4', {}, `${d}-inch cake`),
         money_('Starting price ($)', () => c.baseCents[d], (v) => { c.baseCents[d] = v; })));
+      const tiered = [['8+6', '8-inch + 6-inch ($)'], ['7+5', '7-inch + 5-inch ($)'], ['6+4', 'Mini 6-inch + 4-inch ($)'], ['three', 'Three-tier cake, from ($)']] as const;
+      const tierRows = h('div', { class: 'form price-group' }, h('h4', {}, 'Tiered cakes'), ...tiered.map(([k, l]) => money_(l, () => c.tieredCents[k], (v) => { c.tieredCents[k] = v; })));
       root.replaceChildren(
         h('p', { class: 'hint' }, `You are editing a private draft. The website changes only when you publish. ${current ? `Published version: ${current}.` : 'Nothing published yet: the website shows the confirmed starting prices.'}`),
         ...(g.data.published?.rebuild?.status === 'failed' ? [h('div', { class: 'form note' }, h('p', { class: 'hint', role: 'status' }, 'Your latest prices are saved, but the website update could not be started. The old prices may still show.'),
           btn('Try the website update again', async () => { const r = await api('/admin/api/catalogue/rebuild', 'POST', {}); if (r.status === 0) return; notice(r.ok && r.data.rebuild === 'requested' ? '' : 'The website update still could not be started. Please try again later.'); if (r.ok) loadPrices(); }, 'btn'))] : []),
         ...sizeRows,
+        tierRows,
         h('div', { class: 'form price-group' }, h('h4', {}, 'Celebration Cake, cupcakes and brownies'),
           money_('Celebration Cake ($)', () => c.celebrationCents, (v) => { c.celebrationCents = v; }), money_('Cupcakes, per dozen ($)', () => c.cupcakeDozenCents ?? 8000, (v) => { c.cupcakeDozenCents = v; }), money_('Box of nine brownies ($)', () => c.brownieBoxCents, (v) => { c.brownieBoxCents = v; }),
           money_('Brownie slab ($)', () => c.brownieSlabCents, (v) => { c.brownieSlabCents = v; }), money_('Topping upgrade, per box or slab ($)', () => c.brownieToppingCents, (v) => { c.brownieToppingCents = v; })),

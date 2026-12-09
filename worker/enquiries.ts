@@ -53,7 +53,7 @@ export async function handleEnquiry(request: Request, deps: Dependencies): Promi
       return response(200, { received: true, reference: previous.reference, notificationStatus: 'pending' });
     }
     // New public enquiries use the current form rules; an exact replay keeps its original receipt even after a form change or midnight.
-    if (!enquiry.eventDate || enquiry.eventDate < chicagoDate((deps.now ?? Date.now)()) || enquiry.servings === null || !enquiry.flavour || !enquiry.theme) throw new InvalidInput();
+    if (!enquiry.eventDate || enquiry.eventDate < chicagoDate((deps.now ?? Date.now)()) || (enquiry.servings === null && !enquiry.size) || !enquiry.flavour || !enquiry.theme) throw new InvalidInput();
     if (enquiry.attachmentIds.length > 0 && !(await deps.ownsUploads?.(enquiry.submissionId, enquiry.attachmentIds))) throw new InvalidInput();
     if (!await deps.verifyBot(botToken)) return response(400, { error: 'verification_failed' });
     const result = await deps.store.save(enquiry, hash);

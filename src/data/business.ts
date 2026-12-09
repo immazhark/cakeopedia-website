@@ -36,11 +36,10 @@ export const celebrationCake = {
 export const cupcakes = {
   id: 'cupcakes', name: 'Cupcakes', dozenCents: cupcakePrice.dozenCents, minimumDozens: cupcakePrice.minimumDozens, sameFlavour: cupcakePrice.sameFlavour, // per dozen; no topping or filling surcharges
   options: [
-    { base: 'Vanilla cupcakes with Swiss meringue buttercream', fillings: ['Butterscotch', 'Blueberry', 'Strawberry', 'Lemon curd', 'Caramel', 'Lotus Biscoff', 'Rasmalai'] },
+    { base: 'Vanilla cupcakes with Swiss meringue buttercream', fillings: ['Butterscotch', 'Blueberry', 'Strawberry', 'Lemon curd', 'Caramel', 'Chocolate ganache', 'Lotus Biscoff', 'Rasmalai'] },
     { base: 'Chocolate cupcakes with chocolate ganache', fillings: ['Nutella', 'Lotus Biscoff'] },
   ],
-  // The source image is ambiguous whether "caramel, chocolate ganache" is one filling or two. Not published until confirmed.
-  unconfirmedFillings: ['Caramel', 'Chocolate ganache'],
+  // Owner, 9 Dec 2026: caramel and chocolate ganache are two separate fillings; each dozen may be its own flavour (one flavour within a dozen).
 } as const;
 
 export const brownies = {
@@ -96,7 +95,6 @@ export const fulfilment = {
 // Genuinely open items only; the canonical register with sources and statuses is docs/owner-confirmations.md.
 export const pending = [
   'Menu currency: she flags any change to the displayed menu (menus are dated Jun–Aug 2024)',
-  'Whether caramel and chocolate ganache are separate cupcake fillings, and whether each dozen of a multi-dozen order may be a different flavour',
   'Delivery boundaries (ZIP codes) and delivery charges or pricing method',
   'Final privacy and cancellation wording and legal review (business email contact@cakeopedia.com is live and verified)',
   'Product-specific refrigeration, shelf life and allergen matrix; Texas cottage food: DSHS rules verified 27 Nov 2026 (docs/compliance-texas-cottage-food.md), owner to confirm TCS items, food handler training and label address versus DSHS number',

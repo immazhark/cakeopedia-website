@@ -23,3 +23,10 @@ export function recommend(guests: number): { best: Config; alternatives: Config[
   for (const c of fits.slice(1)) if (c.kind !== best.kind && !alternatives.some((a) => a.kind === c.kind)) alternatives.push(c);
   return { best, alternatives };
 }
+
+// Enquiry form choices (owner, 9 Dec 2026): cake size and serving requirement come from the configurations above, never a second list.
+export const NOT_SURE_ADVISE = 'Not sure — please advise';
+export const sizeChoices = configs.map((c) => ({ id: c.id, kind: c.kind, value: label(c), servings: c.servings }));
+/** The distinct serving counts of the approved configurations. A different guest count is still accepted as "Other". */
+export const servingChoices: readonly number[] = [...new Set(configs.map((c) => c.servings))].sort((a, b) => a - b);
+export const isApprovedSize = (v: unknown): v is string => v === NOT_SURE_ADVISE || (typeof v === 'string' && sizeChoices.some((c) => c.value === v));

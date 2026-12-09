@@ -1,3 +1,4 @@
+import { isApprovedSize } from '../src/data/serving.ts';
 export interface Enquiry {
   submissionId: string;
   name: string;
@@ -71,10 +72,12 @@ export function validate(value: unknown, allowedCreations: ReadonlySet<string>):
   const refs = data.creationIds ?? [];
   // Website-selected references count toward the same three-picture limit as uploads (owner, 2 Dec 2026); only known gallery ids are accepted, never URLs or paths.
   if (!Array.isArray(refs) || refs.some(id => typeof id !== 'string' || !allowedCreations.has(id)) || new Set(refs).size + new Set((files as string[]).map(id => id.toLowerCase())).size > 3) throw new InvalidInput();
+  const size = text(data.size, 100);
+  if (size !== null && !isApprovedSize(size)) throw new InvalidInput(); // approved configurations or "Not sure" only; older enquiries simply have none
   const enquiry: Enquiry = {
     submissionId: data.submissionId.toLowerCase(), name: text(data.name, 100, true)!,
     contact: { kind, value: contactValue }, eventDate, dateUndecided: data.dateUndecided,
-    occasion: text(data.occasion, 100), servings, notes: text(data.notes, 2000), size: text(data.size, 100), flavour: text(data.flavour, 100), theme: text(data.theme, 300),
+    occasion: text(data.occasion, 100), servings, notes: text(data.notes, 2000), size, flavour: text(data.flavour, 100), theme: text(data.theme, 300),
     addons: [...new Set(addons)].sort(), fulfilment, budgetCents: budget,
     creationIds: [...new Set(refs as string[])].sort(),
     attachmentIds: [...new Set((files as string[]).map(id => id.toLowerCase()))].sort(),

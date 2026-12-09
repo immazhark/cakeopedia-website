@@ -115,7 +115,7 @@ try {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64');
   const syntheticName = 'Staging Smoke ' + crypto.randomUUID();
   const eventDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0,10);
-  await page.fill('#f-date', eventDate); await page.fill('#f-servings', '24');
+  await page.fill('#f-date', eventDate); await page.selectOption('#f-size', { index: 1 }); await page.selectOption('#f-serv', '25');
   await page.selectOption('#f-flavour', 'Not sure yet'); await page.fill('#f-theme', 'Synthetic floral');
   await page.fill('#f-name', syntheticName); await page.fill('#f-contact', 'staging.smoke@example.invalid'); await page.check('#f-ack');
   await page.setInputFiles('#f-ph', { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('this is plain text, not a picture') });

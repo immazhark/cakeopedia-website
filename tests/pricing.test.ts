@@ -9,9 +9,10 @@ const price = (d: number) => (cakeStartingPrice({ tiers: [d] }) as { cents: numb
 test('single-tier base starting prices for all five sizes (no Rasmalai amounts: quoted personally)', () => {
   assert.deepEqual([6, 7, 8, 9, 10].map(price), [13500, 14500, 17000, 21000, 25000]);
 });
-test('multi-tier cakes are quote-required, never extrapolated; invalid sizes throw', () => {
-  for (const tiers of [[8, 6], [10, 8, 6]]) assert.equal(cakeStartingPrice({ tiers }).kind, 'quote-required');
-  assert.throws(() => cakeStartingPrice({ tiers: [11] })); assert.throws(() => cakeStartingPrice({ tiers: [] }));
+test('tiered prices match the owner approvals (9 Dec 2026); unsupported combinations are rejected', () => {
+  const p = (tiers: number[]) => (cakeStartingPrice({ tiers }) as { cents: number }).cents;
+  assert.deepEqual([[8, 6], [7, 5], [6, 4], [10, 8, 6]].map(p), [25000, 22000, 18000, 35000]);
+  for (const tiers of [[6, 8], [8, 5], [5, 3], [9, 7], [8, 6, 5], [11], [], [6, 4, 2, 1], [8.5]]) assert.throws(() => cakeStartingPrice({ tiers }), RangeError);
 });
 test('brownies: one $10 upgrade per box or slab, no per-topping or per-piece multiplication', () => {
   assert.equal(browniePriceCents({ format: 'box', toppings: [] }), 3500);
@@ -65,4 +66,11 @@ test('frozen business facts are recorded and the superseded ones are gone', () =
   const stale = JSON.stringify([pending, celebrationCake]);
   assert.doesNotMatch(stale, /brownie prices|Deposit, balance|Baker display name|flavour surcharges|halal/i);
   for (const f of ['src/pages/menu.astro', 'src/data/business.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /Halal baked goods|quoted with your enquiry\.<\/p>\s*<\/section>\s*<section aria-labelledby="ingredients"/);
+});
+test('catalogue: tier prices default for old snapshots, round-trip when present and reject bad values', async () => {
+  const { defaultCatalogue, parseCatalogue } = await import('../src/data/catalogue.ts');
+  const { tieredCents: _t, ...old } = defaultCatalogue;
+  assert.deepEqual(parseCatalogue(old).tieredCents, { '8+6': 25000, '7+5': 22000, '6+4': 18000, three: 35000 });
+  assert.equal(parseCatalogue({ ...defaultCatalogue, tieredCents: { ...defaultCatalogue.tieredCents, '8+6': 26000 } }).tieredCents['8+6'], 26000);
+  for (const bad of [{ '8+6': 1 }, { ...defaultCatalogue.tieredCents, three: 0 }, { ...defaultCatalogue.tieredCents, extra: 1 }]) assert.throws(() => parseCatalogue({ ...defaultCatalogue, tieredCents: bad }), /Invalid catalogue/);
 });

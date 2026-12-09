@@ -92,7 +92,11 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
       JOIN quotes q ON q.enquiry_id = e.id AND q.version = (SELECT max(version) FROM quotes WHERE enquiry_id = e.id)
       WHERE q.fulfil_date BETWEEN ? AND ?) WHERE status = 'confirmed' ORDER BY date, time`).bind(from, to).all();
     const { results: busyDates } = await db.prepare('SELECT date, note FROM busy_dates WHERE date BETWEEN ? AND ? ORDER BY date').bind(from, to).all();
-    return out(200, { orders, busy: busyDates });
+    // Workload per fulfilment date: one confirmed order counts once on the date of its LATEST quote (earlier quote versions never count).
+    // Included status: confirmed only. Closed (completed or cancelled), new, replied and quoted are excluded. Dates are stored business dates, never converted.
+    const counts: Record<string, number> = {};
+    for (const o of orders as { date: string }[]) counts[o.date] = (counts[o.date] ?? 0) + 1;
+    return out(200, { orders, busy: busyDates, counts });
   }
   // ---- manual enquiry (for example an Instagram order): same validation as the public form
   if (p === '/admin/api/enquiries' && m === 'POST') {
