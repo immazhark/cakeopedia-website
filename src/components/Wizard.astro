@@ -6,6 +6,8 @@ import { resolveCatalogue } from '../data/catalogue';
 import approved from '../data/catalogue-approved.json';
 import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS, SPECIALTY_NOTE } from '../data/pricing';
 import { pickupInfo } from '../data/business';
+import { sizeChoices, servingChoices, NOT_SURE_ADVISE } from '../data/serving';
+const groups = [['single', 'One tier'], ['two-tier', 'Two tiers'], ['three-tier', 'Three tiers']] as const;
 // Site key is public but environment-specific: Cloudflare's always-pass test key in dev only; a real key must be supplied at build.
 const testKey = '1x00000000000000000000AA';
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? testKey : '');
@@ -26,7 +28,9 @@ const surcharge = `+$${SPECIALTY_FLAVOUR_CENTS / 100}`;
       <form id="wiz-form" novalidate method="post">
         <fieldset id="wiz-controls" disabled aria-label="Cake enquiry details">
         <div class="c-field"><label for="f-date">Date needed</label><input class="c-fi" type="date" id="f-date" required autocomplete="off" aria-describedby="date-h" /><p class="c-hint" id="date-h">About two weeks’ notice is recommended.</p><div data-err="date"></div></div>
-        <div class="c-field"><label for="f-servings">Serving size</label><input class="c-fi" id="f-servings" type="number" inputmode="numeric" min="1" max="10000" step="1" required aria-describedby="serv-h" /><p class="c-hint" id="serv-h">Number of guests, or roughly how many servings.</p><div data-err="servings"></div></div>
+        <div class="c-field"><label for="f-size">Cake size</label><select class="c-fi" id="f-size" required aria-describedby="size-h"><option value="" selected disabled>Choose a size</option>{groups.map(([kind, title]) => <optgroup label={title}>{sizeChoices.filter((c) => c.kind === kind).map((c) => <option value={c.value}>{c.value} · about {c.servings} servings</option>)}</optgroup>)}<option value={NOT_SURE_ADVISE}>{NOT_SURE_ADVISE}</option></select><p class="c-hint" id="size-h">See the <a href="/size-guide/">serving size guide</a>. Your size choice does not change the servings you choose below.</p><div data-err="size"></div></div>
+        <div class="c-field"><label for="f-serv">Serving size</label><select class="c-fi" id="f-serv" required aria-describedby="serv-h"><option value="" selected disabled>Choose servings</option>{servingChoices.map((n) => <option value={String(n)}>About {n} servings</option>)}<option value="other">Other number of guests</option><option value="not-sure">{NOT_SURE_ADVISE}</option></select><p class="c-hint" id="serv-h">How many people the cake should serve.</p><div data-err="serv"></div>
+          <div id="serv-other" hidden style="margin-top:.75rem"><label for="f-servings">Number of servings</label><input class="c-fi" id="f-servings" type="number" inputmode="numeric" min="1" max="10000" step="1" aria-describedby="serv-h" /><div data-err="servings"></div></div></div>
         <div class="c-field"><label for="f-flavour">Flavour</label><select class="c-fi" id="f-flavour" required aria-describedby="flav-h"><option value="" selected disabled>Choose a flavour</option><optgroup label="Regular Flavours" data-group="regular">{regular.map((f) => <option value={f}>{f}</option>)}</optgroup>{specialty.length > 0 && <optgroup label={`Specialty Flavours — Additional ${surcharge.slice(1)}`} data-group="specialty">{specialty.map((f) => <option value={f}>{f} ({surcharge})</option>)}</optgroup>}<option value="Not sure yet">Not sure yet</option></select><p class="c-hint" id="flav-h">{SPECIALTY_NOTE} We confirm the total in your quotation.</p><div data-err="flavour"></div></div>
         <div class="c-field"><label for="f-theme">Theme</label><input class="c-fi" id="f-theme" maxlength="300" required autocomplete="off" aria-describedby="theme-h" /><p class="c-hint" id="theme-h">For example “pink floral baby shower” or “vintage heart for an anniversary”.</p><div data-err="theme"></div></div>
         <div class="c-field"><span class="c-lbl" id="ph-l">Inspiration pictures <span class="c-opt">(optional)</span></span>
@@ -52,7 +56,7 @@ const surcharge = `+$${SPECIALTY_FLAVOUR_CENTS / 100}`;
           <div data-err="ack"></div>
         </div>
         <div class="c-bot" id="bot4"><div id="bot-w" role="group" aria-label="Security check"></div><div data-err="bot" role="alert"></div><button class="c-chip" type="button" id="bot-retry" hidden>Try the security check again</button></div>
-        <div class="c-actions"><button class="c-btn c-gold" type="submit" id="btn-next">Send enquiry</button></div>
+        <div class="c-actions"><button class="c-btn c-gold" type="submit" id="btn-next">Send enquiry</button><button class="c-chip" type="button" id="btn-reset">Clear my answers and photos</button></div>
         </fieldset>
       </form>
       <p class="c-sr" id="wiz-status" role="status" aria-live="polite"></p>

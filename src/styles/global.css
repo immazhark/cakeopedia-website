@@ -405,3 +405,20 @@ main dd { max-width: 50ch; }
 main :is(dd, .reveal > h3 + p, .menu-body p) { text-wrap: pretty; }
 
 main .care h2::before, main .care li::before { content: none !important; }
+
+/* Owner area compaction (owner, 9 Dec 2026). Scoped to .admin so public pages keep their spacing. Text size, touch targets (3rem), focus rings
+   and the fixed bottom tabs with their safe-area padding are untouched; only vertical gaps and oversized empty controls shrink. */
+.admin .form { gap: var(--space-2); padding-bottom: var(--space-2); }
+.admin .form .field, .admin .field { gap: .2rem; }
+.admin .hint { margin: .25rem 0; }
+.admin h3 { margin: var(--space-3) 0 var(--space-1); }
+.admin-list { gap: .5rem; }
+.admin textarea { min-height: 4.25rem; resize: vertical; field-sizing: content; }
+.admin .cal-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: center; }
+.admin .cal-day > .row { grid-column: 1 / -1; }
+.admin .cal-count { font-weight: 600; color: var(--heading); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin .cal-count:not(.has) { font-weight: 400; }
+/* Four owner tabs fit one row on phones (the bar is fixed, so a second row would cover more of the page). */
+.admin .tabs { gap: .35rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin .tabs .chip { flex: 1 1 0; min-width: 0; padding-inline: .35rem; font-size: var(--step--1); }
+@media (min-width: 48rem) { .admin .tabs .chip { flex: 0 0 auto; padding-inline: 1.1rem; font-size: var(--step-0); } }

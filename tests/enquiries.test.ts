@@ -132,7 +132,7 @@ test('contact routes, fulfilment, add-ons and budget validate and normalise', as
   const ok = async (extra: Record<string, unknown>) => (await handleEnquiry(request(input(extra)), deps())).status;
   assert.equal(await ok({ contact: { kind: 'phone', value: '(512) 555-0100' } }), 201);
   assert.equal(await ok({ contact: { kind: 'instagram', value: '@synthetic.user' } }), 201);
-  assert.equal(await ok({ fulfilment: 'delivery', size: '6 inch', flavour: 'Not sure', addons: ['topper', 'topper'], budgetCents: 15000 }), 201);
+  assert.equal(await ok({ fulfilment: 'delivery', size: '6 inch round', flavour: 'Not sure', addons: ['topper', 'topper'], budgetCents: 15000 }), 201);
   for (const bad of [
     { contact: { kind: 'phone', value: '12345' } }, { contact: { kind: 'instagram', value: 'bad handle!' } },
     { contact: { kind: 'sms', value: 'x' } }, { fulfilment: 'courier' }, { budgetCents: 12.5 }, { budgetCents: -1 },

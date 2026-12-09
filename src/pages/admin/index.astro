@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 ---
 <Base title="Owner · Cakeopedia Austin" description="Private owner area." private>
   <div class="wrap admin" id="admin">
-    <div class="page-head" style="padding-block:var(--space-4) var(--space-3)">
+    <div class="page-head" style="padding-block:var(--space-2)">
       <p class="eyebrow">Owner area</p>
       <h1 style="font-size:var(--step-3)">Orders, calendar and prices</h1>
     </div>
@@ -136,7 +136,7 @@ import Base from '../../layouts/Base.astro';
       const e = r.data, p = e.payload as Json, o = e.order as Json, root = $('detail'), fi = focusIndex(root); root.replaceChildren();
       const dl = h('dl', { class: 'facts' });
       const fact = (k: string, v: unknown) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(h('dt', {}, k), h('dd', {}, String(v))); };
-      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Serving size', p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Size', p.size); fact('Flavour', p.flavour);
+      fact('Contact', `${p.contact.kind}: ${p.contact.value}`); fact('Date', p.eventDate ?? 'Not decided'); fact('Cake size', p.size); fact('Serving size', p.servings === null && p.size ? 'Not sure — please advise' : p.servings); fact('Theme', p.theme); fact('Occasion', p.occasion); fact('Flavour', p.flavour);
       fact('Add-ons', (p.addons ?? []).join(', ')); fact('Pickup or delivery', p.fulfilment); fact('Budget', p.budgetCents != null ? money(p.budgetCents) : null); fact('Comments', p.notes); fact('Specialty flavour charge', specialtyCents(p.flavour) ? '+' + money(specialtyCents(p.flavour)) + ' on the applicable cake price' : null);
       fact('Reference', e.reference);
       root.append(btn('← All enquiries', () => { show('inbox'); loadInbox(true); }, 'btn btn--ghost'), h('h2', { style: 'font-size:var(--step-2);margin-top:var(--space-3)' }, p.name, ' ', h('span', { class: 'badge' }, e.status)), dl);
@@ -182,12 +182,12 @@ import Base from '../../layouts/Base.astro';
       total.addEventListener('input', () => { const t = cents(total.value); if (!depEdited && t !== null) dep.value = (splitPayment(t).depositCents / 100).toFixed(2); });
       const ful = select([['pickup', 'Pickup'], ['delivery', 'Delivery']]); if (q) ful.value = q.fulfilment;
       const date = input('date', { value: q?.date ?? '' }), time = input('time', { value: q?.time ?? '' });
-      const qrid = crypto.randomUUID(), dn = h('textarea', { rows: '3', maxlength: '2000' }) as HTMLTextAreaElement, pn = h('textarea', { rows: '3', maxlength: '2000' }) as HTMLTextAreaElement; dn.value = q?.designNotes ?? ''; pn.value = q?.prepNotes ?? '';
+      const qrid = crypto.randomUUID(), dn = h('textarea', { rows: '2', maxlength: '2000' }) as HTMLTextAreaElement; dn.value = q?.designNotes ?? ''; const keptPrep = (q?.prepNotes ?? null) as string | null; // preparation notes are no longer edited here; the saved value is carried into each new version, never erased
       root.append(h('h3', {}, q ? `Quote (version ${q.version})` : 'Quote'), h('div', { class: 'form' },
-        field('Agreed total ($)', total), field('Deposit ($)', dep), field('Pickup or delivery', ful), field('Date', date), field('Time (optional)', time), field('Agreed design', dn), field('Preparation notes', pn),
+        field('Agreed total ($)', total), field('Deposit ($)', dep), field('Pickup or delivery', ful), field('Date', date), field('Time (optional)', time), field('Customization needed', dn),
         btn(q ? 'Save new quote version' : 'Save quote', async () => {
           const t = cents(total.value), d = cents(dep.value); if (t === null || d === null || d > t || !date.value) return notice('Enter the total, a deposit that is not more than the total, and a date.');
-          const r3 = await api(`/admin/api/enquiries/${id}/quote`, 'POST', { requestId: qrid, totalCents: t, depositCents: d, fulfilment: ful.value, date: date.value, time: time.value || null, designNotes: dn.value || null, prepNotes: pn.value || null, expectedVersion: q?.version ?? 0 });
+          const r3 = await api(`/admin/api/enquiries/${id}/quote`, 'POST', { requestId: qrid, totalCents: t, depositCents: d, fulfilment: ful.value, date: date.value, time: time.value || null, designNotes: dn.value || null, prepNotes: keptPrep, expectedVersion: q?.version ?? 0 });
           if (!r3.ok) { notice(r3.status === 0 ? '' : r3.data.error === 'would_unconfirm' ? 'This order is confirmed and the deposit recorded is less than this deposit.' : r3.data.error === 'below_paid' ? 'The total cannot be less than what is already paid.' : r3.status === 409 ? 'This quote changed elsewhere. Reloaded.' : 'Please check the quote details.'); if (r3.status === 409) openDetail(id); return; } openDetail(id);
         })));
 
@@ -251,16 +251,16 @@ import Base from '../../layouts/Base.astro';
     async function loadCalendar() {
       const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1), last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
       const r = await api(`/admin/api/calendar?from=${iso(first)}&to=${iso(last)}`); if (!r.ok) return;
-      const orders: Json[] = r.data.orders, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
+      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
       const root = $('calendar'), fi = focusIndex(root); root.replaceChildren();
       root.append(h('div', { class: 'cal-nav' }, btn('‹', () => { cursor.setMonth(cursor.getMonth() - 1); loadCalendar(); }, 'chip'), h('strong', { 'aria-live': 'polite' }, first.toLocaleString('en-US', { month: 'long', year: 'numeric' })), btn('›', () => { cursor.setMonth(cursor.getMonth() + 1); loadCalendar(); }, 'chip')),
-        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
+        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Each date shows how many confirmed orders it has. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
       const list = h('ul', { class: 'admin-list' });
       for (let day = 1; day <= last.getDate(); day++) {
         const d = iso(new Date(cursor.getFullYear(), cursor.getMonth(), day)), isBusy = busy.has(d), todays = orders.filter((o) => o.date === d);
         const b = btn(`${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${isBusy ? ' · Busy' : ''}`, async () => { const r2 = isBusy ? await api('/admin/api/busy/' + d, 'DELETE') : await api('/admin/api/busy/' + d, 'PUT', {}); if (r2.ok) loadCalendar(); }, 'chip');
         b.setAttribute('aria-pressed', String(isBusy));
-        const li = h('li', {}, b); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
+        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}`)); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
         list.append(li);
       }
       root.append(list); refocus(root, fi);

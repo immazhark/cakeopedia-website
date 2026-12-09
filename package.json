@@ -24,7 +24,7 @@
     "backup": "node scripts/backup.ts",
     "dev:stop": "node scripts/stop-dev.mjs",
     "check:release": "node scripts/prod-preflight.mjs && npm run check:media",
-    "check:enquiry-engines": "node scripts/enquiry-engines.mjs"
+    "check:enquiry-engines": "node scripts/enquiry-engines.mjs && node scripts/enquiry-draft-check.mjs && node scripts/owner-layout-check.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"

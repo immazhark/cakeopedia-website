@@ -5,6 +5,8 @@
 import { icons } from './icons.ts';
 import { getSaved, setSaved } from './shell.ts';
 import { creations, MAX_INSPIRATION } from '../data/creations.ts';
+import { servingChoices } from '../data/serving.ts';
+import { clearDraft, clearThumbs, delThumb, FIELDS, getThumb, loadDraft, putThumb, saveDraft } from './enquiry-draft.ts';
 import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS } from '../data/pricing.ts';
 import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, stripControls, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
@@ -14,7 +16,8 @@ let flavours = JSON.parse(root.dataset.flavours ?? '[]') as string[];
 let submissionAttempted = false;
 const SID = 'cakeopedia-enquiry-sid';
 const sidStore = { get: () => { try { return sessionStorage.getItem(SID); } catch { return null; } }, set: (v: string) => { try { sessionStorage.setItem(SID, v); } catch { /* memory copy below */ } }, del: () => { try { sessionStorage.removeItem(SID); } catch { /* ignore */ } } };
-let submissionId = sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissionId);
+const draft = loadDraft(); // answers and photo ids kept for this tab while the customer browses the galleries (see enquiry-draft.ts)
+let submissionId = draft?.sid ?? sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissionId);
 
 // ---------- state (the DOM is never re-rendered, so a recoverable error keeps everything the customer typed) ----------
 const s: FormState = blankState();
@@ -22,7 +25,7 @@ const photos: { id: string; url: string }[] = [];
 let site: string[] = getSaved(); // gallery photographs chosen as inspiration: stable ids only, validated again by the Worker
 const total = () => photos.length + site.length;
 let busy = false, botToken = '', widget: string | undefined, botLoading: Promise<void> | undefined;
-let uploadSession = false, pendingBlob: Blob | null = null;
+let uploadSession = !!draft?.photos.length, sessionAt: number | null = draft?.sessionAt ?? null, pendingBlob: Blob | null = null;
 type PhotoActivity = 'Adding photo…' | 'Removing photo…';
 let photoActivity: PhotoActivity | null = null;
 const q = <T extends HTMLElement>(sel: string, scope: ParentNode = form) => scope.querySelector<T>(sel)!;
@@ -30,7 +33,7 @@ const q = <T extends HTMLElement>(sel: string, scope: ParentNode = form) => scop
 // ---------- small DOM helpers (textContent only) ----------
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 function errNode(msg: string, key: string) { const p = h('p', 'c-err'); p.id = `err-${key}`; p.setAttribute('role', 'alert'); const i = h('span'); i.innerHTML = icons.warn; const t = h('span', '', msg); p.append(i, t); return p; }
-const fieldOf: Record<string, string> = { date: 'f-date', servings: 'f-servings', flavour: 'f-flavour', theme: 'f-theme', notes: 'f-notes', name: 'f-name', contact: 'f-contact', ack: 'f-ack' };
+const fieldOf: Record<string, string> = { date: 'f-date', size: 'f-size', serv: 'f-serv', servings: 'f-servings', flavour: 'f-flavour', theme: 'f-theme', notes: 'f-notes', name: 'f-name', contact: 'f-contact', ack: 'f-ack' };
 function setError(key: string, msg: string | undefined) {
   const slot = form.querySelector<HTMLElement>(`[data-err="${key}"]`); if (!slot) return;
   slot.replaceChildren(); const input = fieldOf[key] ? $(fieldOf[key]!) : null;
@@ -52,7 +55,7 @@ function showErrors(e: Errors) {
   if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'auto' }); }
 }
 function readForm() {
-  s.date = $<HTMLInputElement>('f-date').value; s.servings = $<HTMLInputElement>('f-servings').value; s.flavour = $<HTMLSelectElement>('f-flavour').value;
+  s.date = $<HTMLInputElement>('f-date').value; s.size = $<HTMLSelectElement>('f-size').value; s.serv = $<HTMLSelectElement>('f-serv').value; s.servings = $<HTMLInputElement>('f-servings').value; s.flavour = $<HTMLSelectElement>('f-flavour').value;
   s.theme = stripControls($<HTMLInputElement>('f-theme').value); s.notes = stripControls($<HTMLTextAreaElement>('f-notes').value); s.name = stripControls($<HTMLInputElement>('f-name').value);
   s.contact = stripControls($<HTMLInputElement>('f-contact').value); s.ack = $<HTMLInputElement>('f-ack').checked; s.photos = total();
 }
@@ -141,10 +144,12 @@ function renderPhotos(focusAfter?: 'add') {
     rm.type = 'button'; rm.dataset.rmSite = id; rm.setAttribute('aria-label', `Remove selected inspiration ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
   });
   photos.forEach((p, i) => {
-    const tile = h('div', 'c-ph'), img = h('img'), rm = h('button', 'c-rm'); img.src = p.url; img.alt = `Inspiration photo ${i + 1}`; img.width = 200; img.height = 200;
+    const tile = h('div', 'c-ph'), rm = h('button', 'c-rm');
+    const img = p.url ? h('img') : h('span', 'c-sr-note', 'Your photo'); // a photo whose preview could not be kept is still attached
+    if (img instanceof HTMLImageElement) { img.src = p.url; img.alt = `Inspiration photo ${i + 1}`; img.width = 200; img.height = 200; }
     rm.type = 'button'; rm.dataset.rm = p.id; rm.setAttribute('aria-label', `Remove photo ${i + 1}`); rm.innerHTML = icons.close; tile.append(img, rm); grid.insertBefore(tile, add);
   });
-  add.hidden = total() >= MAX_INSPIRATION; s.photos = total(); syncPhotoControls();
+  add.hidden = total() >= MAX_INSPIRATION; s.photos = total(); syncPhotoControls(); persist();
   if (focusAfter === 'add') (add.hidden ? q<HTMLElement>('[data-rm],[data-rm-site]') : $('f-ph')).focus();
 }
 async function upload(blob: Blob) {
@@ -154,7 +159,7 @@ async function upload(blob: Blob) {
     const res = await fetch('/api/uploads', { method: 'POST', headers: { 'X-Submission-Id': submissionId, 'Content-Type': 'image/jpeg', ...(uploadSession ? {} : { 'X-Bot-Token': botToken }) }, body: blob });
     if (!hadSession && res.status !== 429) botToken = '';
     if (res.status !== 201 && res.status !== 429 && !hadSession) resetBot();
-    if (res.status === 201) { uploadSession = true; resetBot(); const { attachmentId } = await res.json() as { attachmentId: string }; photos.push({ id: attachmentId, url: URL.createObjectURL(blob) }); renderPhotos(); picMsg(''); }
+    if (res.status === 201) { if (!uploadSession) sessionAt = Date.now(); uploadSession = true; resetBot(); const { attachmentId } = await res.json() as { attachmentId: string }; photos.push({ id: attachmentId, url: URL.createObjectURL(blob) }); void putThumb(attachmentId, blob); renderPhotos(); picMsg(''); }
     else if (res.status === 403) { uploadSession = false; if (hadSession) { pendingBlob = blob; resetBot(); picMsg('The photo session expired. Please complete the security check again, or cancel this photo.'); } else picMsg('The security check did not pass. Please complete it again and add the photo again.'); }
     else if (res.status === 422) picMsg('That photo could not be used. Please try a different JPEG, PNG or WebP image, or remove a photo if you already added three.');
     else if (res.status === 429) picMsg('Too many uploads just now. Please wait a minute and try again.');
@@ -183,7 +188,7 @@ $('photos').addEventListener('click', async (e) => {
   const p = photos.find((x) => x.id === btn.dataset.rm); if (!p || busy || photoPending()) return;
   let removed = false;
   await withPhotoWork('Removing photo…', async () => {
-    try { const r = await fetch(`/api/uploads/${p.id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }); if (!r.ok) throw new Error(); URL.revokeObjectURL(p.url); photos.splice(photos.indexOf(p), 1); removed = true; picMsg(''); }
+    try { const r = await fetch(`/api/uploads/${p.id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }); if (!r.ok) throw new Error(); if (p.url) URL.revokeObjectURL(p.url); void delThumb(p.id); photos.splice(photos.indexOf(p), 1); removed = true; picMsg(''); }
     catch { picMsg('We could not remove that photo. Please try again.'); }
   });
   if (removed) renderPhotos('add');
@@ -215,7 +220,7 @@ async function send() {
         failBox('We could not confirm that your enquiry was received.', 'Your details are still here. Please try again; the same enquiry reference will be recovered if it was saved.');
         return;
       }
-      sidStore.del(); photos.forEach((p) => URL.revokeObjectURL(p.url));
+      delivered = true; sidStore.del(); clearDraft(); photos.forEach((p) => p.url && URL.revokeObjectURL(p.url));
       location.assign(`/enquiry-received/?ref=${encodeURIComponent(reference)}`); return;
     }
     resetBot(); // the token may be spent; a replayed submission never needs it
@@ -223,7 +228,7 @@ async function send() {
     if (err.error === 'verification_failed') failBox('We could not send your enquiry.', 'The security check did not pass. Please complete it again and press Send enquiry.');
     else if (res.status === 400) failBox('We could not send your enquiry.', 'Some details were not accepted. Please review your details and try again in a moment.');
     else if (res.status === 409) {
-      submissionId = crypto.randomUUID(); sidStore.set(submissionId); uploadSession = false; photos.splice(0).forEach((p) => URL.revokeObjectURL(p.url)); renderPhotos();
+      submissionId = crypto.randomUUID(); sidStore.set(submissionId); uploadSession = false; sessionAt = null; photos.splice(0).forEach((p) => p.url && URL.revokeObjectURL(p.url)); void clearThumbs(); renderPhotos();
       failBox('We could not send your enquiry.', 'This form changed after an earlier attempt, so please add any photos again and press Send enquiry once more.');
     } else if (res.status === 429) failBox('We could not send your enquiry.', 'Too many attempts just now. Please wait a minute and try again. Your details are still here.');
     else failBox('We could not confirm that your enquiry was received.', 'Your details are still here. Please review your details and try again in a moment; sending twice is safe.');
@@ -253,8 +258,39 @@ const typing = (e: Event) => (e.target as HTMLElement).matches?.('input:not([typ
 form.addEventListener('focusin', (e) => { if (typing(e)) document.documentElement.classList.add('c-kb'); });
 form.addEventListener('focusout', (e) => { if (typing(e)) setTimeout(() => { if (!form.contains(document.activeElement) || !(document.activeElement as HTMLElement).matches('input:not([type=checkbox]):not([type=file]),textarea')) document.documentElement.classList.remove('c-kb'); }, 80); });
 
-{ const g = new URLSearchParams(location.search).get('servings'); if (g && /^\d{1,5}$/.test(g) && +g >= 1 && +g <= 10000) $<HTMLInputElement>('f-servings').value = g; } // size-guide hand-off: validated value only
-syncKind(); renderPhotos();
+const idOf: Record<(typeof FIELDS)[number], string> = { date: 'f-date', size: 'f-size', serv: 'f-serv', servings: 'f-servings', flavour: 'f-flavour', theme: 'f-theme', notes: 'f-notes', name: 'f-name', contact: 'f-contact' };
+const showOther = () => { $('serv-other').hidden = $<HTMLSelectElement>('f-serv').value !== 'other'; };
+/** Writes the answers and photo ids to the tab draft. Raw values (not the sanitised ones) so deliberate edits and cleared values come back exactly. */
+function persist() {
+  if (restoring || delivered) return;
+  const f = Object.fromEntries(FIELDS.map((k) => [k, (document.getElementById(idOf[k]) as HTMLInputElement).value])) as Record<(typeof FIELDS)[number], string>;
+  saveDraft({ sid: submissionId, sessionAt: photos.length ? sessionAt : null, kind: s.kind, ack: $<HTMLInputElement>('f-ack').checked, f, photos: photos.map((p) => p.id) });
+}
+let restoring = true, delivered = false; // delivered: the enquiry was received, so the pagehide save must not bring the draft back
+if (draft) {
+  for (const k of FIELDS) (document.getElementById(idOf[k]) as HTMLInputElement).value = draft.f[k];
+  s.kind = draft.kind as ContactKind; $<HTMLInputElement>('f-ack').checked = draft.ack;
+  for (const id of draft.photos) { const p = { id, url: '' }; photos.push(p); void getThumb(id).then((b) => { if (b && photos.includes(p)) { p.url = URL.createObjectURL(b); renderPhotos(); } }); }
+  site = getSaved().slice(0, Math.max(0, MAX_INSPIRATION - photos.length)); // chosen gallery photos are merged in, never replaced
+}
+{ const g = new URLSearchParams(location.search).get('servings'); if (g && /^\d{1,5}$/.test(g) && +g >= 1 && +g <= 10000) { // size-guide hand-off: validated value only
+  const f = $<HTMLSelectElement>('f-serv'); if (servingChoices.includes(+g)) f.value = g; else { f.value = 'other'; $<HTMLInputElement>('f-servings').value = g; } } }
+showOther();
+$('f-serv').addEventListener('change', () => { showOther(); clear('serv', 'servings'); });
+syncKind(); restoring = false; renderPhotos();
+form.addEventListener('input', persist); form.addEventListener('change', persist); form.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-kind]')) persist(); });
+addEventListener('pagehide', persist);
+let armed = false;
+$('btn-reset').addEventListener('click', () => { // two taps: no browser dialog, and a stray tap cannot wipe the form
+  if (busy || photoPending()) return;
+  const b = $('btn-reset');
+  if (!armed) { armed = true; b.textContent = 'Tap again to clear everything'; return; }
+  armed = false; b.textContent = 'Clear my answers and photos'; restoring = true;
+  for (const id of photos.map((p) => p.id)) void fetch(`/api/uploads/${id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }).catch(() => undefined);
+  photos.splice(0).forEach((p) => p.url && URL.revokeObjectURL(p.url)); uploadSession = false; sessionAt = null;
+  form.reset(); Object.assign(s, blankState()); syncKind(); showOther(); showErrors({}); $('sent-fail').replaceChildren();
+  submissionId = crypto.randomUUID(); sidStore.set(submissionId); clearDraft(); restoring = false; renderPhotos(); status.textContent = 'Your answers and photos were cleared.';
+});
 
 /** Refresh availability without blocking intake or changing a previously attempted payload. The menu still uses its approved static snapshot. */
 async function refreshFlavours() {

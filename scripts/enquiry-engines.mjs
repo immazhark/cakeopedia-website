@@ -296,10 +296,12 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.activeElement?.id === 'f-date');
         assert.equal(await page.locator('#f-date').getAttribute('aria-invalid'), 'true');
-        assert.equal(await page.locator('#f-servings').getAttribute('aria-describedby'), 'serv-h err-servings');
+        assert.equal(await page.locator('#f-serv').getAttribute('aria-describedby'), 'serv-h err-serv');
         await page.fill('#f-date', '2099-01-15');
+        await page.selectOption('#f-size', { index: 1 });
+        await page.selectOption('#f-serv', 'other');
         await page.fill('#f-servings', '24');
-        assert.equal(await page.locator('#f-servings').getAttribute('aria-describedby'), 'serv-h');
+        assert.equal(await page.locator('#f-serv').getAttribute('aria-describedby'), 'serv-h');
         await page.selectOption('#f-flavour', 'Not sure yet');
         await page.fill('#f-theme', 'Synthetic floral theme');
         await page.fill('#f-name', 'Synthetic Tester');
@@ -384,7 +386,7 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
         await page.locator('#btn-next').evaluate(el => el.click());
         await page.waitForFunction(()=>document.getElementById('btn-next').getAttribute('aria-disabled')==='true');
         try {
-          for(const id of ['f-date','f-servings','f-flavour','f-theme','f-name','f-contact','f-notes','f-ack']) assert.equal(await page.locator('#'+id).isDisabled(),true,id+' is locked while response pending');
+          for(const id of ['f-date','f-size','f-serv','f-servings','f-flavour','f-theme','f-name','f-contact','f-notes','f-ack']) assert.equal(await page.locator('#'+id).isDisabled(),true,id+' is locked while response pending');
           assert.equal(await page.locator('[data-kind="phone"]').isDisabled(),true);
         } finally {releaseFirst();}
         await page.locator('#sent-fail .c-errbox').waitFor();
