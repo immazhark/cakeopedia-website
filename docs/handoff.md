@@ -1,3 +1,10 @@
+# Decision — photo rebuild uses a deploy hook (9 December 2026, sponsor)
+
+- **Decided:** after the owner publishes a photo (or a price), the static site is rebuilt by the existing optional `CATALOGUE_REBUILD_HOOK` secret. No code change: the gallery publish and remove routes already call the same hook and report `rebuild: ok | failed | not_configured`.
+- **Not done (operator, external, untested):** a hook needs a build service that runs `npm run build` with `CATALOGUE_URL` and `GALLERY_URL` pointed at the live Worker's public `/api/catalogue` and `/api/gallery`, then deploys. None is set up yet. When one exists: create its deploy-hook URL, store it with `wrangler secret put CATALOGUE_REBUILD_HOOK` (secret, never a plain variable), publish a synthetic photo and confirm `rebuild: ok` and that it appears. Any build failure leaves the last good site live.
+- **Staging:** stays `not_configured`; Cloudflare Access blocks anonymous pulls, so a staging hook would also need a service token.
+- **Next precise action:** operator picks the build service (deploy hooks and deployment are still gated) and supplies the hook URL as a secret.
+
 # Staging deploy — 9 December 2026 (PR #106 head, sponsor approved in chat)
 
 - **Provider changes (staging only):** created R2 bucket `cakeopedia-gallery-staging-us` (ENAM, private, no public access); added the `GALLERY` binding to the gitignored `wrangler.staging.jsonc`; applied migration `0023_gallery.sql` to the staging D1 (`cakeopedia-db-staging`). Production, DNS and the production bucket untouched.
