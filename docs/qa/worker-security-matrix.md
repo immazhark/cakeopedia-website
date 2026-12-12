@@ -43,3 +43,22 @@ Entry: `worker/index.ts` → `worker/live.ts`. Anything not listed returns the c
 Four moderate findings, one chain: `astro >=5.16.0 → svgo → css-select → css-what 2.0.0–8.0.0`.
 Advisories: GHSA-4x64-245j-54h4 (raw CSS delimiters re-emitted, selector scope escape), GHSA-2xp8-p559-r942 (deeply nested selectors overflow the parser stack), GHSA-9j36-46c5-8qff (serialising deeply nested selector ASTs exhausts the stack).
 Exposure: build time only; `svgo` optimises this repository's own SVG files, and none of the three advisories applies unless an attacker can supply CSS selectors or an SVG to the build. Nothing in the Worker or the shipped pages loads these packages (INFERRED from the dependency path). The only offered fix is `npm audit fix --force`, which installs `astro@5.15.9`, a downgrade of a major build dependency. Decision: do not downgrade, do not suppress; re-check when Astro or svgo ships a patched `css-what`. `npm audit --audit-level=high` is the release gate and is expected to pass.
+
+## Notification integrity (T03) — 12 December 2026
+
+All results below are from the synthetic Miniflare D1 and fake transports; no real mail was sent.
+
+| Requirement | Evidence | Label |
+|---|---|---|
+| Overlapping workers send once | `outbox.test.ts` "concurrent dispatchers acquire only one send lease" (8 dispatchers, 1 send); `notification-scheduler.test.ts` "overlapping scheduler runs cannot send the same event twice" | VERIFIED |
+| Retry bounded; quota delay cannot cross the 23 h dedup window | `outbox.test.ts` "retries are bounded…", "temporary failure honours quota delay and uses the same event key" (`maxAttempts` 6, backoff capped at 1 h) | VERIFIED |
+| Lease expiry recovery keeps the provider key | `outbox.test.ts` "expired lease recovers after a crash without changing its provider key" | VERIFIED |
+| Fenced completion (stale worker cannot overwrite) | `outbox.test.ts` "stale dispatcher cannot overwrite a newer lease result"; `finish()` requires `state='leased'`, matching token and unexpired lease | VERIFIED |
+| Ambiguous provider outcome never becomes a false "failed" | `outbox-uncertainty.test.ts` (3 tests): a later permanent rejection after an earlier uncertain attempt goes to `reconcile`, not `failed` | VERIFIED |
+| Provider timeout / thrown error | `dispatch()` maps any throw to `unknown`; `resend-transport.test.ts` | VERIFIED |
+| Frozen snapshot, no payload for skips, oversize rejected | `notification-snapshot.test.ts` | VERIFIED |
+| Disabled notifications | `maintenance.test.ts`, `maintenance-runtime.test.ts` (state `disabled`, no provider call) | VERIFIED |
+| Erasure removes pending notification data | `orders.test.ts` ~l.311–338: snapshot payload nulled, outbox row `failed`; `claim()` only takes `pending` or expired `leased`, so an erased row is never sent again | VERIFIED |
+| Erasure racing an in-flight send | the batch sets state `failed`, so the in-flight worker's `finish()` returns `lease_lost`; the one message already handed to the provider cannot be recalled | INFERRED |
+
+Only real-provider proof remains. Exact controlled test needed (needs separate authority, not run): with a throwaway Resend test API key and the owner's own mailbox, enable `NOTIFICATIONS_ENABLED` on a closed staging, submit one synthetic enquiry, confirm one owner email, confirm `provider_id` is stored, then replay the same event key within 24 h and confirm the provider does not send a second message.
