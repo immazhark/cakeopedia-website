@@ -65,3 +65,10 @@ test('without the gallery bucket the admin answers 503 and non-gallery paths fal
   const url = new URL('/admin/api/catalogue', origin);
   assert.equal(await routeGallery(new Request(url), db as never, bucket, now, url), null);
 });
+
+test('the gallery refuses new photos beyond the cap', async () => {
+  const { n } = (await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!;
+  await db.batch(Array.from({ length: 300 - n }, (_, i) => db.prepare("INSERT INTO gallery_items (id, category, alt, status, content_type, width, height, created_at, updated_at) VALUES (?1, 'floral', 'Filler photo text', 'draft', 'image/png', 1, 1, 'x', 'x')").bind(`g-ffff${i.toString(16).padStart(4, '0')}`)));
+  const r = await admin(q, 'POST', await png());
+  assert.equal(r.status, 409); assert.deepEqual(await r.json(), { error: 'gallery_full' });
+});
