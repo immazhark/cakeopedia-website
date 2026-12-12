@@ -125,6 +125,7 @@ const servings = (d: number) => configs.find((c) => c.id === `single-${d}`)!.ser
   .prices { width: 100%; border-collapse: collapse; }
   .plain li { padding-block: .6rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .plain li small { display: block; font-size: var(--step--1); color: var(--text); }
+  .prices td a { display: inline-flex; align-items: center; min-height: 44px; } /* 44px touch target for the table link */
   .prices th, .prices td { text-align: left; padding: .6rem .5rem .6rem 0; border-top: 1px solid var(--border); font-size: var(--step--1); vertical-align: baseline; }
   .prices th { font-weight: 600; color: var(--heading); }
   .prices thead th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text); border-top: 0; }

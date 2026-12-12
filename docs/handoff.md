@@ -1,3 +1,9 @@
+# Design and axe audit — 12 December 2026 (main `85d733f` build, local preview, complete media)
+
+- **Method:** one-off Playwright script (not in the repo) on the built preview. Chromium at 320, 390, 430, 768, 1280, 1440 and 1920 px; WebKit at 320, 390 and 1440; 14 public routes plus a missing URL; reduced motion. Checks: horizontal overflow, broken images, interactive targets under 44 px, console errors, axe-core (WCAG 2.0/2.1/2.2 A and AA plus best-practice) at 320, 390, 1280 and 1440 in Chromium. Screenshots of home, floral gallery, menu and enquiry at 320, 390, 768 and 1440 were viewed.
+- **Result:** 0 overflow, 0 broken images, 0 axe violations, no page errors (the missing URL returns a true 404). One target defect: the "size guide" link in the tiered-cakes table was 19 px tall; fixed (44 px) in `src/pages/menu.astro`. Visual review found no clipping, crowding or inconsistent spacing; hierarchy and brand are consistent. No redesign was warranted.
+- **Limits:** automated axe is not a WCAG conformance claim; screen-reader, real-device, 200% zoom and keyboard-by-hand review remain human tasks. Owner screens (`/admin/`) were not part of this run (they need Access); `scripts/owner-layout-check.mjs` covers them with synthetic data.
+
 # Repository cleanup — 12 December 2026
 
 - **Merged:** #113 (draft preview retention, README current state) and #114 (gallery cap 300), CI green. Main `5abd6a5`.
