@@ -78,3 +78,6 @@ cakeopedia-smoke-profile/
 
 # Local critical layout audit screenshots and measurements
 ui-layout-evidence/
+
+# Local design captures (regenerable with scripts/atelier-capture.mjs)
+docs/qa/visuals/

@@ -81,7 +81,7 @@ Status: verified, unverified, partial, missing, blocked, n/a. Initial pass 28 No
 - Owner area focus-not-obscured (WCAG 2.2 SC 2.4.11), measured 28 Nov 2026 on the dev stack at 390 (Edge emulation): before, on Prices, 5 of 85 tabbed controls were fully under the fixed bottom tab bar and 6 partly (no scroll-padding-bottom). Fix: html:has(.admin .tabs) gets scroll-padding-bottom 5rem plus the safe-area inset below 48rem (global.css, end). After: Prices 110, Enquiries 103, Calendar 104 tab stops, 0 fully and 0 partly under the bar; browser-check on Chrome 112 PASS. Synthetic Tab walk only, no screen reader, no physical device.
 
 ## Phase 1 Design Lab, 28 Nov 2026 (branch feat/design-lab-phase-1 from main ef00a3b; uncommitted; Edge emulation, local dev server; not a physical device, not field data)
-Evidence: docs/qa/visuals/phase-1/ (before-* from ef00a3b, after-*, probe-* interaction frames). Capture scripts: scripts/design-capture.mjs, scripts/design-probe.mjs.
+Evidence: phase-1 screenshots and capture scripts were removed in the 12 Dec 2026 cleanup (superseded exploration; in git history before that commit). Current captures: `scripts/atelier-capture.mjs` (local, git-ignored output) and `scripts/review-capture.mjs` (CI).
 | Item | Status | Evidence |
 |---|---|---|
 | Phone hero shows a real cake in the first view | verified (390x844, 320x640 captured) | before-390_.png vs after-390_.png: header 64px (was ~103px, two rows), cake arch + CTA inside the first 844px |
