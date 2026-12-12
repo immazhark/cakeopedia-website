@@ -37,6 +37,7 @@ async function clean(request: Request) {
 }
 async function rebuildNote(rebuild?: () => Promise<boolean>) { return rebuild ? ((await rebuild().catch(() => false)) ? 'requested' : 'failed') : 'not_configured'; }
 
+const MAX_ITEMS = 300;
 export async function routeGallery(request: Request, db: AdminDb, bucket: GalleryBucket | undefined, now: () => number, url: URL, rebuild?: () => Promise<boolean>): Promise<Response | null> {
   const p = url.pathname, m = request.method;
   if (p !== '/admin/api/gallery' && !p.startsWith('/admin/api/gallery/')) return null;
@@ -49,6 +50,8 @@ export async function routeGallery(request: Request, db: AdminDb, bucket: Galler
   if (p === '/admin/api/gallery' && m === 'POST') { // raw image body; category and alt text in the query string; always starts as a draft
     const cat = category(url.searchParams.get('category')), alt = text(url.searchParams.get('alt'), 5, 300);
     if (!cat || !alt) return out(400, { error: 'invalid_input' });
+    // Bounds the public list and the build-time pull; far above any real portfolio.
+    if ((await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!.n >= MAX_ITEMS) return out(409, { error: 'gallery_full' });
     const img = await clean(request);
     if (!img) return out(400, { error: 'invalid_image' });
     const id = `g-${Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
