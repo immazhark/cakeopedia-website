@@ -104,3 +104,7 @@ No further independent implementation task is identified at this checkpoint. Res
 ## 2 December 2026 — current checkpoint
 Supersedes the 1 December reconciliation bullet that records 222 missing media (that was a fresh Linux checkout; the Windows operator checkout passed 244/244 and 128/128 on 1 December at an earlier revision, see handoff). Feature-by-feature state: [feature map](feature-map.md). Latest local checks, hero review and dependency audit: handoff entry of this date. Strict candidate for the final revision, physical device, screen reader, R2 deletion proof, mail/recovery acceptance and all production gates remain open.
 | 2 Dec 2026 owner amendments | Integrated in main through PR #84 (current main `3632c00`); final matching deployment acceptance unverified | Specialty flavours, pickup, compact categories, photo galleries, inspiration selection, retired cake pages. See handoff for checks and limits. |
+
+## 13 December 2026 — T11 accessibility checklist
+- PR #128 integrated at `a888d8e` after four green exact-head checks (browser, enquiry-engines, verify, windows-mirror). Adds `docs/qa/accessibility-audit.md` (reproducible coverage and human checklist) and a handoff entry.
+- Human screen-reader, keyboard and physical-device passes in that checklist remain open; no accessibility conformance claim is made.
