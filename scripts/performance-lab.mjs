@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-const origin = 'http://127.0.0.1:4322';
+const origin = `http://127.0.0.1:${process.env.LAB_PORT ?? 4322}`; // LAB_PORT when 4322 is taken by another local server
 const dir = 'performance-evidence';
 mkdirSync(dir,{recursive:true});
 const profile = { viewport:{width:390,height:844}, deviceScaleFactor:2, cpuSlowdown:4, latencyMs:150, downloadBytesPerSecond:200000, uploadBytesPerSecond:93750, samples:3, observationMs:6000 };
