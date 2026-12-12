@@ -72,3 +72,20 @@ test('the gallery refuses new photos beyond the cap', async () => {
   const r = await admin(q, 'POST', await png());
   assert.equal(r.status, 409); assert.deepEqual(await r.json(), { error: 'gallery_full' });
 });
+
+test('concurrent uploads at 299 rows cannot exceed the cap and leave no orphaned objects', async () => {
+  await db.prepare("DELETE FROM gallery_items WHERE id = (SELECT id FROM gallery_items ORDER BY id LIMIT 1)").run(); // 300 -> 299
+  store.clear();
+  const bodies = await Promise.all(Array.from({ length: 5 }, png));
+  const results = await Promise.all(bodies.map((b) => admin(q, 'POST', b)));
+  const statuses = results.map((r) => r.status).sort();
+  assert.deepEqual(statuses, [201, 409, 409, 409, 409]);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!.n, 300);
+  assert.equal(store.size, 1); // rejected requests stored no object
+});
+test('a failed object write removes its row, so the cap is not consumed', async () => {
+  await db.prepare("DELETE FROM gallery_items WHERE id = (SELECT id FROM gallery_items ORDER BY id LIMIT 1)").run();
+  const failing: GalleryBucket = { ...bucket, async put() { throw new Error('r2 down'); } };
+  await assert.rejects(admin(q, 'POST', await png(), failing));
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!.n, 299);
+});

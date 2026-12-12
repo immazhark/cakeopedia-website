@@ -50,14 +50,15 @@ export async function routeGallery(request: Request, db: AdminDb, bucket: Galler
   if (p === '/admin/api/gallery' && m === 'POST') { // raw image body; category and alt text in the query string; always starts as a draft
     const cat = category(url.searchParams.get('category')), alt = text(url.searchParams.get('alt'), 5, 300);
     if (!cat || !alt) return out(400, { error: 'invalid_input' });
-    // Bounds the public list and the build-time pull; far above any real portfolio.
-    if ((await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!.n >= MAX_ITEMS) return out(409, { error: 'gallery_full' });
     const img = await clean(request);
     if (!img) return out(400, { error: 'invalid_image' });
     const id = `g-${Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
-    await bucket.put(key(id), img.bytes, { httpMetadata: { contentType: img.type } });
-    try { await db.prepare(`INSERT INTO gallery_items (id, category, alt, status, content_type, width, height, created_at, updated_at) VALUES (?1, ?2, ?3, 'draft', ?4, ?5, ?6, ?7, ?7)`).bind(id, cat, alt, img.type, img.width, img.height, at).run(); }
-    catch (e) { await bucket.delete(key(id)).catch(() => undefined); throw e; }
+    // Row first, with the cap inside the same statement, so concurrent uploads cannot pass a stale count (bounds the public list and the build-time pull).
+    // A colliding id fails here, before the object write could overwrite another photo.
+    const taken = await db.prepare(`INSERT INTO gallery_items (id, category, alt, status, content_type, width, height, created_at, updated_at) SELECT ?1, ?2, ?3, 'draft', ?4, ?5, ?6, ?7, ?7 WHERE (SELECT COUNT(*) FROM gallery_items) < ?8`).bind(id, cat, alt, img.type, img.width, img.height, at, MAX_ITEMS).run();
+    if (!changed(taken)) return out(409, { error: 'gallery_full' });
+    try { await bucket.put(key(id), img.bytes, { httpMetadata: { contentType: img.type } }); }
+    catch (e) { await db.prepare('DELETE FROM gallery_items WHERE id = ?').bind(id).run().catch(() => undefined); throw e; } // a draft row with no object would show a broken preview
     return out(201, { id });
   }
   const one = p.match(/^\/admin\/api\/gallery\/(g-[0-9a-f]{8})(\/image)?$/);
@@ -75,7 +76,10 @@ export async function routeGallery(request: Request, db: AdminDb, bucket: Galler
       if (!img) return out(400, { error: 'invalid_image' });
       if (!await db.prepare('SELECT 1 AS x FROM gallery_items WHERE id = ?').bind(id).first()) return out(404, { error: 'not_found' });
       await bucket.put(key(id), img.bytes, { httpMetadata: { contentType: img.type } });
-      await db.prepare(`UPDATE gallery_items SET content_type = ?, width = ?, height = ?, status = 'draft', updated_at = ? WHERE id = ?`).bind(img.type, img.width, img.height, at, id).run();
+      if (!changed(await db.prepare(`UPDATE gallery_items SET content_type = ?, width = ?, height = ?, status = 'draft', updated_at = ? WHERE id = ?`).bind(img.type, img.width, img.height, at, id).run())) {
+        await bucket.delete(key(id)).catch(() => undefined); // the photo was removed while this upload ran: leave no orphaned object
+        return out(404, { error: 'not_found' });
+      }
       return out(200, { id });
     }
     return out(405, { error: 'method_not_allowed' });
