@@ -1,3 +1,14 @@
+# Part 1 reconciliation (F12) — 13 December 2026 (main `f8cc361`, branch `claude/f12-reconcile`)
+
+- **Baseline:** main `f8cc361`, no open PRs, exact-SHA CI green per the audit. Read-only; no provider, staging or production action.
+- **Staging version is UNKNOWN until the operator proves it.** The 9 Dec entries below say `876b71c8` with 0024 not applied; `progress.md` says `3eac1598` with 0024 applied (written later, after #110). Do not treat either as current. Operator check: `wrangler deployments list` and `wrangler d1 migrations list` on the staging D1, read-only. Production state is unknown; commercial hold unchanged.
+- **Open HIGH plans (no code until separate written approval):**
+  - F01 fail-closed release: `public/media` is git-ignored, so a remote build can pass without images. Plan in `docs/qa/rebuild-reliability.md`; recommended: operator-run strict local build (`npm run build && npm run check:media`) before any deploy; keep `CATALOGUE_REBUILD_HOOK` unset. H02.
+  - F02 backup: `scripts/backup-r2.ts:22` takes `r2_buckets[0]`, so GALLERY is not backed up. Plan in `docs/qa/` backup-gap notes (#126): named UPLOADS/GALLERY inventory, per-source state and key prefix, incomplete stage never marks a run healthy, tests for reordered or missing bindings and a synthetic restore. H03.
+  - F03 privacy: `src/pages/privacy.astro:7` still reads "Draft for owner review." and the route is indexable in a production build (`docs/qa/seo-route-matrix.md`). Plan: a draft flag on the page that forces `noindex` and makes `check:release` fail while set, plus a test; the owner and qualified reviewer approve the text. H04.
+- **Local worktree:** the main checkout has an uncommitted `src/styles/couture.css` edit (removes the `.c-orbit` spin and `c-spin` keyframes). It is unreviewed design work and was left untouched.
+- **Next precise action:** operator proves staging version and migrations; sponsor approves or rejects the F01, F02 and F03 plans.
+
 # Directive v2 continuation — 13 December 2026 (main `b0e110b`)
 
 - **Merged:** #123 privacy storage wording, #124 CSP fix (unhashed `define:vars` script in SelectionBar blocked on gallery pages; found by `check:responsive`; guard test added), #125 SEO route matrix, #126 backup gap (GALLERY bucket not in R2 backup), #127 rebuild analysis (blocker: `public/media` is git-ignored, so a remote build would deploy without images). T11 checklist in `docs/qa/accessibility-audit.md`.
