@@ -36,7 +36,10 @@ if (prod && stage) {
   check(v.ACCESS_ISSUER === sv.ACCESS_ISSUER && /^https:\/\/[\w-]+\.cloudflareaccess\.com$/.test(v.ACCESS_ISSUER ?? ''), 'ACCESS_ISSUER is the Access team domain');
   check((v.OPERATORS ?? '').split(',').filter(Boolean).length >= 1, 'operators configured');
   check(distinct(bindingId(prod.d1_databases, 'DB', 'database_id'), bindingId(stage.d1_databases, 'DB', 'database_id')), 'production and staging each have one DB binding with distinct D1 identifiers');
-  check(distinct(bindingId(prod.r2_buckets, 'UPLOADS', 'bucket_name'), bindingId(stage.r2_buckets, 'UPLOADS', 'bucket_name')), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
+  // Staging may hold more R2 bindings (the owner gallery bucket) but no staging bucket may be a production bucket, whatever its binding name.
+  const names = (rows) => (Array.isArray(rows) ? rows : []).map((r) => r?.bucket_name);
+  const only = (rows, b) => { const m = (Array.isArray(rows) ? rows : []).filter((r) => r?.binding === b); return m.length === 1 ? m[0].bucket_name : undefined; };
+  check(distinct(only(prod.r2_buckets, 'UPLOADS'), only(stage.r2_buckets, 'UPLOADS')) && !names(stage.r2_buckets).some((n) => names(prod.r2_buckets).includes(n)), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
   check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
