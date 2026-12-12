@@ -16,7 +16,8 @@ const sameDirectory = (configured, candidate) => {
 // Both sides must be explicitly identified; absence is not evidence of isolation.
 const identifier = (v) => typeof v === 'string' && v.length > 0 && v === v.trim() && !/\s|REPLACE/i.test(v) && v !== '00000000-0000-0000-0000-000000000000';
 const distinct = (a, b) => identifier(a) && identifier(b) && a !== b;
-const bindingId = (rows, binding, key) => Array.isArray(rows) && rows.length === 1 && rows[0]?.binding === binding ? rows[0][key] : undefined;
+// Exactly one binding of this name; other bindings (the owner gallery bucket) may sit beside it.
+const bindingId = (rows, binding, key) => { const m = Array.isArray(rows) ? rows.filter((r) => r?.binding === binding) : []; return m.length === 1 ? m[0][key] : undefined; };
 const env = (f) => existsSync(f) ? Object.fromEntries(readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {};
 let bad = 0; const check = (ok, m) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${m}`); if (!ok) bad++; };
 const dist = process.argv[2] ?? 'dist';
