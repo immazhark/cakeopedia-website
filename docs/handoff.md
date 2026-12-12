@@ -1,3 +1,9 @@
+# Directive v2 continuation — 13 December 2026 (main `b0e110b`)
+
+- **Merged:** #123 privacy storage wording, #124 CSP fix (unhashed `define:vars` script in SelectionBar blocked on gallery pages; found by `check:responsive`; guard test added), #125 SEO route matrix, #126 backup gap (GALLERY bucket not in R2 backup), #127 rebuild analysis (blocker: `public/media` is git-ignored, so a remote build would deploy without images). T11 checklist in `docs/qa/accessibility-audit.md`.
+- **Checks:** `check:media` 231/231; `check:browser` 0 FAIL (dev stack as CI); `check:responsive` clean; backup and erasure tests 52/52; `npm audit --audit-level=high` exit 0. `prod-preflight dist` on a production build fails only `ADMIN_ENABLED` (local production config has "0"; activation decision). Not run: `verify-clean` staging mirror, Lighthouse, T10 Chrome trace, T07 media benchmark.
+- **Next precise action:** owner/operator: decide gallery-bucket backup and the media source for any remote build; human screen-reader pass; staging smoke needs the Access login. Code: T10 trace on an isolated port.
+
 # Directive v2 iteration — 12 December 2026 (main `a44ead4`)
 
 - **Merged:** #120 gallery atomic cap and Worker security matrix, #121 notification evidence map and security-header test, #122 preflight allows the GALLERY R2 binding (CI green). No staging or production action taken.
