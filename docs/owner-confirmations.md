@@ -78,7 +78,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Owner feedback batch (9 Dec, second message) | Enquiry draft must survive visits to the galleries (fixed); quote editor label "Customization needed" and no "Preparation notes" (done, data kept); daily confirmed-order count on the calendar (done; confirmed status only); cake size and serving choices including two-tier, with "Not sure — please advise" (done, from `serving.ts`); compact owner area (done). | CONFIRMED | owner, 9 Dec 2026 |
 | Launch hold | Commercial activation remains on hold pending owner-confirmed legal and operational readiness. Launch is at least 10 days away (a planning minimum, not a date). No automatic activation. | HOLD | owner, 9 Dec 2026 |
 
-Still open after 9 Dec: nut varieties and a product allergen matrix; storage for non-cake products; refund method; deletion turnaround and whether deletion covers Gmail copies; existing box labels; legal review and evidence for activation; policy effective date and launch approval.
+Still open after 12 Dec: nut varieties (the owner's answer says only "nuts") and a product allergen matrix; storage for non-cake products (sponsor will confirm with the owner); refund method (owner will confirm); whether deletion covers Gmail copies; existing box labels; legal review and evidence for activation; policy effective date and launch approval.
 
 ## 4. Ingredients and dietary
 | Item | Decision | Status | Source |
@@ -113,3 +113,10 @@ Still open after 9 Dec: nut varieties and a product allergen matrix; storage for
 - **Data deletion:** keep the standard approach already in force (owner keeps closed enquiries until she erases them; `RETENTION_DAYS` unset). Turnaround wording stays gated for legal review.
 - **Allergen matrix and non-cake storage:** the owner will confirm. Open.
 - **Photo rebuild:** a deploy hook (`CATALOGUE_REBUILD_HOOK`) at launch activation; no build service chosen yet.
+
+## 12 Dec 2026 answers relayed by the sponsor
+- **Allergens and kitchen:** the owner's written answer repeats the 9 Dec record: milk, eggs, wheat, nuts; peanuts, nuts or sesame are used elsewhere in the kitchen. She did not name nut varieties or give a per-product matrix. Nothing new to publish.
+- **Storage:** her answer covers cakes only (refrigerated at all times; airtight container in the refrigerator up to one week; freezer up to four weeks), as already recorded. Non-cake products: sponsor will confirm with her. Open.
+- **Refund method:** owner will confirm. Open.
+- **Data deletion turnaround:** CONFIRMED by the sponsor: use the standard approach already in force (owner erases closed enquiries on her own schedule; `RETENTION_DAYS` stays unset). No new turnaround period is promised. Public wording stays behind the legal-review gate.
+
