@@ -148,7 +148,6 @@ html.c-lock{overflow:hidden}
 }
 @media (prefers-reduced-motion:no-preference){
   .c-arch{animation:c-archin .8s var(--ease) both}
-  .c-orbit{animation:c-spin 1.2s var(--ease) both}
   .c-hero .c-eyebrow,.c-hero h1,.c-hero .c-sub,.c-hero .c-ctas{animation:c-fup .7s var(--ease) both}
   .c-hero h1{animation-delay:.18s}.c-hero .c-sub{animation-delay:.3s}.c-hero .c-ctas{animation-delay:.4s}
 }
@@ -515,7 +514,6 @@ dialog.c-dlg,dialog.c-menu{border:0;padding:0;margin:0;max-width:none;max-height
 .c-orb-b:hover{background:rgba(14,23,17,.85);border-color:rgba(233,183,100,.8)}
 .c-orb-pause{right:0;top:calc(50% - 14px + var(--th)/2 + 4px)}
 .c-orb-pause[aria-pressed=false] .c-ic-play,.c-orb-pause[aria-pressed=true] .c-ic-pause{display:none}
-@keyframes c-spin{from{transform:rotateY(-25deg) scale(.95)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.c-ring{transition:none}}
 @media (max-width:359px){.c-orb-ticks{left:0;transform:none}.c-orb-ticks i{width:14px}} /* keep 44px targets: ticks sit left so they clear the pause button on a 280px stage */
 @media (max-width:1023px){.c-orb-pause{top:calc(50% - 14px + var(--th)/2 + 5px)}}
