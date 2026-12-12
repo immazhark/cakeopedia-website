@@ -32,3 +32,11 @@ _No deletion-response period is promised: the owner erases closed enquiries on h
 1. Accept the wording for the already-confirmed manual-erasure retention policy; do not reopen the choice of a fixed period.
 2. Whether to name the service providers on the page.
 3. Whether any local-law notice is required beyond this (the owner should confirm with a qualified adviser; this is a draft, not legal advice).
+
+## Browser storage on the customer's device (matches `src/scripts/enquiry-draft.ts`; draft, not published)
+
+- **What is kept:** typed answers, contact kind, consent tick, submission id and the ids of uploaded photos in this tab's sessionStorage; a shrunk preview of each uploaded photo in IndexedDB (shared by all tabs of the site). No tokens, no full-size originals, nothing logged.
+- **Expiry:** the draft is dropped when read after 2 hours idle; photo ids and previews after 55 minutes. A saved time more than 60 seconds ahead of the device clock is treated as invalid and dropped (the 60 seconds only absorbs small clock drift; it is not a retention period). Malformed or missing timestamps are dropped the same way.
+- **Clearing:** reset, successful send and the 409 path delete only this tab's draft and preview ids, so another open tab keeps its own. Expired previews are swept when the enquiry page next loads.
+- **Limit (do not promise more):** code cannot run while the site is closed, so a preview left by a closed tab stays on that device until the customer next opens the enquiry page, or clears browser data. We do not claim the data is physically erased while the browser is closed.
+- **Open for qualified review:** whether this device-local storage needs its own notice wording.

@@ -1,3 +1,11 @@
+# Directive v2 iteration — 12 December 2026 (main `a44ead4`)
+
+- **Merged:** #120 gallery atomic cap and Worker security matrix, #121 notification evidence map and security-header test, #122 preflight allows the GALLERY R2 binding (CI green). No staging or production action taken.
+- **Checked on `a44ead4`:** `PUBLIC_SITE_ENV=preview npm run verify` exit 0 (400 tests, 22 media/SEO tests, 47 output tests, 0 failures); `npm audit` 4 moderate (astro > svgo > css-what, build time only, decision in `docs/qa/worker-security-matrix.md`).
+- **T05:** browser draft storage, expiry and the 60 s clock tolerance now documented in `docs/privacy-backup-wording.md`; the stale deletion-period question was already removed.
+- **Not yet done this pass:** T07 rebuild benchmark, T08 restore drill re-run, T09 per-route SEO matrix, T10 trace, T11 reusable a11y script, full T13 browser/engine runs, `npm run check:release`.
+- **Next precise action:** run T13 browser suites (`check:browser`, `check:responsive`, `check:enquiry-engines`, `check:media`), then T09/T11.
+
 # Design and axe audit — 12 December 2026 (main `85d733f` build, local preview, complete media)
 
 - **Method:** one-off Playwright script (not in the repo) on the built preview. Chromium at 320, 390, 430, 768, 1280, 1440 and 1920 px; WebKit at 320, 390 and 1440; 14 public routes plus a missing URL; reduced motion. Checks: horizontal overflow, broken images, interactive targets under 44 px, console errors, axe-core (WCAG 2.0/2.1/2.2 A and AA plus best-practice) at 320, 390, 1280 and 1440 in Chromium. Screenshots of home, floral gallery, menu and enquiry at 320, 390, 768 and 1440 were viewed.
