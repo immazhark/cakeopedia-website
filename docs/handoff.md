@@ -7,6 +7,8 @@
   - F02 backup: `scripts/backup-r2.ts:22` takes `r2_buckets[0]`, so GALLERY is not backed up. Plan in `docs/qa/` backup-gap notes (#126): named UPLOADS/GALLERY inventory, per-source state and key prefix, incomplete stage never marks a run healthy, tests for reordered or missing bindings and a synthetic restore. H03.
   - F03 privacy: `src/pages/privacy.astro:7` still reads "Draft for owner review." and the route is indexable in a production build (`docs/qa/seo-route-matrix.md`). Plan: a draft flag on the page that forces `noindex` and makes `check:release` fail while set, plus a test; the owner and qualified reviewer approve the text. H04.
 - **Local worktree:** the main checkout has an uncommitted `src/styles/couture.css` edit (removes the `.c-orbit` spin and `c-spin` keyframes). It is unreviewed design work and was left untouched.
+- **F10 closed, no change:** `src/pages/admin/index.astro:375` words the hook result as "updating; it can take a few minutes" (requested), "could not be started" (failed) or "after the next site update" (not configured). It never says deployed. `worker/live.ts:53` treats HTTP 2xx as queued only. Not tested against a live hook.
+- **F11 checked 13 Dec:** `npm audit` still shows 4 moderate (css-what > css-select > svgo > astro, build time only, no runtime path). The offered fix downgrades Astro to 5.15.9; not taken. No change.
 - **Next precise action:** operator proves staging version and migrations; sponsor approves or rejects the F01, F02 and F03 plans.
 
 # Directive v2 continuation — 13 December 2026 (main `b0e110b`)
