@@ -6,7 +6,7 @@ import { icons } from './icons.ts';
 import { getSaved, setSaved } from './shell.ts';
 import { creations, MAX_INSPIRATION } from '../data/creations.ts';
 import { servingChoices } from '../data/serving.ts';
-import { clearDraft, clearThumbs, delThumb, FIELDS, getThumb, loadDraft, putThumb, saveDraft } from './enquiry-draft.ts';
+import { clearDraft, clearThumbs, delThumb, FIELDS, getThumb, loadDraft, putThumb, saveDraft, sweepThumbs } from './enquiry-draft.ts';
 import { isSpecialtyFlavour, SPECIALTY_FLAVOUR_CENTS } from '../data/pricing.ts';
 import { buildPayload, blankState, todayChicago, validate, publishedFlavourNames, receiptReference, stripControls, NOT_SURE, type ContactKind, type Errors, type FormState } from './wizard-logic.ts';
 
@@ -16,6 +16,7 @@ let flavours = JSON.parse(root.dataset.flavours ?? '[]') as string[];
 let submissionAttempted = false;
 const SID = 'cakeopedia-enquiry-sid';
 const sidStore = { get: () => { try { return sessionStorage.getItem(SID); } catch { return null; } }, set: (v: string) => { try { sessionStorage.setItem(SID, v); } catch { /* memory copy below */ } }, del: () => { try { sessionStorage.removeItem(SID); } catch { /* ignore */ } } };
+void sweepThumbs();
 const draft = loadDraft(); // answers and photo ids kept for this tab while the customer browses the galleries (see enquiry-draft.ts)
 let submissionId = draft?.sid ?? sidStore.get() ?? crypto.randomUUID(); sidStore.set(submissionId);
 
@@ -220,7 +221,7 @@ async function send() {
         failBox('We could not confirm that your enquiry was received.', 'Your details are still here. Please try again; the same enquiry reference will be recovered if it was saved.');
         return;
       }
-      delivered = true; sidStore.del(); clearDraft(); photos.forEach((p) => p.url && URL.revokeObjectURL(p.url));
+      delivered = true; sidStore.del(); clearDraft(photos.map((p) => p.id)); photos.forEach((p) => p.url && URL.revokeObjectURL(p.url));
       location.assign(`/enquiry-received/?ref=${encodeURIComponent(reference)}`); return;
     }
     resetBot(); // the token may be spent; a replayed submission never needs it
@@ -228,7 +229,7 @@ async function send() {
     if (err.error === 'verification_failed') failBox('We could not send your enquiry.', 'The security check did not pass. Please complete it again and press Send enquiry.');
     else if (res.status === 400) failBox('We could not send your enquiry.', 'Some details were not accepted. Please review your details and try again in a moment.');
     else if (res.status === 409) {
-      submissionId = crypto.randomUUID(); sidStore.set(submissionId); uploadSession = false; sessionAt = null; photos.splice(0).forEach((p) => p.url && URL.revokeObjectURL(p.url)); void clearThumbs(); renderPhotos();
+      submissionId = crypto.randomUUID(); sidStore.set(submissionId); uploadSession = false; sessionAt = null; void clearThumbs(photos.map((p) => p.id)); photos.splice(0).forEach((p) => p.url && URL.revokeObjectURL(p.url)); renderPhotos();
       failBox('We could not send your enquiry.', 'This form changed after an earlier attempt, so please add any photos again and press Send enquiry once more.');
     } else if (res.status === 429) failBox('We could not send your enquiry.', 'Too many attempts just now. Please wait a minute and try again. Your details are still here.');
     else failBox('We could not confirm that your enquiry was received.', 'Your details are still here. Please review your details and try again in a moment; sending twice is safe.');
@@ -286,10 +287,11 @@ $('btn-reset').addEventListener('click', () => { // two taps: no browser dialog,
   const b = $('btn-reset');
   if (!armed) { armed = true; b.textContent = 'Tap again to clear everything'; return; }
   armed = false; b.textContent = 'Clear my answers and photos'; restoring = true;
-  for (const id of photos.map((p) => p.id)) void fetch(`/api/uploads/${id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }).catch(() => undefined);
+  const resetIds = photos.map((p) => p.id);
+  for (const id of resetIds) void fetch(`/api/uploads/${id}`, { method: 'DELETE', headers: { 'X-Submission-Id': submissionId } }).catch(() => undefined);
   photos.splice(0).forEach((p) => p.url && URL.revokeObjectURL(p.url)); uploadSession = false; sessionAt = null;
   form.reset(); Object.assign(s, blankState()); syncKind(); showOther(); showErrors({}); $('sent-fail').replaceChildren();
-  submissionId = crypto.randomUUID(); sidStore.set(submissionId); clearDraft(); restoring = false; renderPhotos(); status.textContent = 'Your answers and photos were cleared.';
+  submissionId = crypto.randomUUID(); sidStore.set(submissionId); clearDraft(resetIds); restoring = false; renderPhotos(); status.textContent = 'Your answers and photos were cleared.';
 });
 
 /** Refresh availability without blocking intake or changing a previously attempted payload. The menu still uses its approved static snapshot. */

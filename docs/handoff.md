@@ -1,3 +1,11 @@
+# PRIV-02 draft preview retention — 12 December 2026 (branch `fix/draft-thumb-retention`, local only, not pushed)
+
+- **Reproduced by reading and by a failing browser check:** photo previews are kept in IndexedDB, which is shared by every tab and outlives the tab. (1) Nothing removed them when the tab closed or the draft expired (2 h idle, 55 min for photos). (2) Reset, send and the 409 path called a store-wide `clear()`, which wiped other open tabs' previews.
+- **Fix:** each preview carries a timestamp; one older than 55 minutes, future-dated or without a timestamp is dropped on read and swept when the enquiry page loads; reset, send and 409 delete only this tab's ids. Files: `src/scripts/enquiry-draft.ts`, `src/scripts/wizard.ts`. No tokens stored, no new profile, no server change.
+- **Evidence:** `npm run check` 0 errors; new `tests/thumb-retention.test.ts`; `scripts/enquiry-draft-check.mjs` (new step 8b) PASS in Firefox and WebKit and does not pass on the old code. Chromium not run.
+- **Residual limit:** a preview left by a closed tab stays on that device until the customer next opens the enquiry page (then it is swept). Code cannot run while the site is closed. Previews are the already shrunk photo the customer chose, never public.
+- **README** now carries a current-state table (evidence classes). Historical records untouched.
+
 # Cancelled and completed outcomes — 9 December 2026
 
 - **Branch:** `feat/cancelled-completed-status`. Migration `0024_closed_outcome.sql` adds nullable `enquiry_events.outcome` ('completed' | 'cancelled'); the status CHECK is untouched and no rows are dropped or rewritten. `POST /admin/api/enquiries/:id/status` accepts `outcome` only with `closed`; the latest event decides, so reopening clears it.
