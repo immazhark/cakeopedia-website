@@ -32,7 +32,7 @@ Status: **NOT published and not legal advice.** No public page has been changed.
 
 **Changes.** [OWNER/LEGAL: effective date and how changes will be shown.]
 
-**Open points** (answers needed before this is published): deletion response time; whether to name providers; mailbox retention; Turnstile and local-law notices; children; effective date. Provider retention periods and the backup lifecycle must be re-checked against the live accounts before the page claims them; the 70-day figure comes from the implemented bucket lifecycle, not from a verified production setting.
+**Open points** (answers needed before this is published; the deletion approach is already confirmed and promises no response period): whether to name providers; mailbox retention; Turnstile and local-law notices; children; effective date. Provider retention periods and the backup lifecycle must be re-checked against the live accounts before the page claims them; the 70-day figure comes from the implemented bucket lifecycle, not from a verified production setting.
 
 ---
 

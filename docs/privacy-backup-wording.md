@@ -28,7 +28,7 @@ The latest owner request adds submitted customer details (including contact and 
 Before enabling real notifications, agree the mailbox retention/deletion procedure, authorized mailbox access, and applicable provider retention with the owner/legal reviewer. Include relevant email copies in deletion-request handling and do not promise automated or immediate deletion across providers. Update the approved public privacy notice to accurately disclose the email workflow; until then preserve the existing closed production gates. Do not send real customer data for testing.
 
 ## Open points for the owner and legal review
+_No deletion-response period is promised: the owner erases closed enquiries on her own schedule and `RETENTION_DAYS` stays unset (confirmed, see `owner-confirmations.md`). Applicable legal deadlines and email-copy handling are left to qualified review._
 1. Accept the wording for the already-confirmed manual-erasure retention policy; do not reopen the choice of a fixed period.
-2. Deletion response time promised to customers.
-3. Whether to name the service providers on the page.
-4. Whether any local-law notice is required beyond this (the owner should confirm with a qualified adviser; this is a draft, not legal advice).
+2. Whether to name the service providers on the page.
+3. Whether any local-law notice is required beyond this (the owner should confirm with a qualified adviser; this is a draft, not legal advice).
