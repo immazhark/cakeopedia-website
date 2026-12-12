@@ -1,6 +1,9 @@
 # Project progress
 
-## Current checkpoint — 9 December 2026
+## Current checkpoint — 12 December 2026
+Main `5cde3d3`. Merged: #113 (enquiry photo previews bounded in time and cleared per tab, README current-state table), #114 (gallery capped at 300 items), #115 (repository cleanup: superseded screenshots, retired capture scripts, old handoff history, merged branches). CI green on each. Local `PUBLIC_SITE_ENV=preview npm run verify` exit 0 (398 tests, 47 output tests, 21 media and SEO tests); `npm audit --audit-level=high` passes, 4 moderate findings in the build-time chain astro > svgo > css-what (the offered fix downgrades Astro; not taken). Staging still runs `3eac1598` (older than main; not redeployed, no deploy authority given). Launch hold, intake, notifications, production and DNS unchanged. Details: `docs/handoff.md`.
+
+## Earlier checkpoint — 9 December 2026
 Merged: #106 (`7a3401a`) owner decisions, enquiry draft retention, cake size and serving options, calendar order counts, quote editor labels, compact owner area and the owner gallery manager; #107 and #109 records; #108 deploy-hook decision for photo rebuilds; #110 (`d5307c4`) closing an order records an outcome, completed or cancelled, counted separately on the calendar (migration 0024). All CI checks passed on each. Closed staging runs version `3eac1598` from main with migration 0024 applied; closing outcomes are tested locally only (staging intake is closed, so it has no enquiries). Intake and notifications remain closed; production and DNS untouched; launch hold unchanged.
 Open: owner answers (refund method, allergen matrix, non-cake storage, finished-site approval); a build service and deploy-hook secret for photo rebuilds at launch; legal review of policy wording. Details in `docs/handoff.md`.
 
