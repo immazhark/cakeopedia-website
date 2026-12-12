@@ -4,17 +4,21 @@ Repository foundation for an existing Austin, Texas custom home-baking business.
 The intended website presents genuine previous creations, an approved current menu
 and a dependable custom-enquiry journey.
 
-## Current stage
+## Current state (reconciled 12 December 2026)
 
-Local application foundation implemented: Astro/strict TypeScript static preview,
-a closed Worker entry point and a D1 enquiry/replay/outbox-intent core tested with
-synthetic data. This is not a production website, approved final design or live intake.
-CMS, inbox authentication, bot/rate adapters, notification dispatch and cloud resources
-remain unimplemented. See [local development](docs/local-development.md).
+Commercial launch is on HOLD. Evidence classes: **Implemented** (in code), **Locally verified** (run on a developer machine with synthetic data), **CI verified**, **Staging verified**, **Production verified**, **Blocked** (needs an outside party) and **Owner pending**. The dated detail is in [progress](docs/progress.md) and [handoff](docs/handoff.md); the canonical decisions are in [owner-confirmations](docs/owner-confirmations.md).
 
-Use Node 24.22.3, then `npm ci` and `npm run verify`. `npm run dev` starts the local
-preview. `npm run dev:api` starts the closed local Worker; `npm run db:local` applies
-the migration locally only. There is no deployment or mail-send script.
+| Area | Class | Note |
+|---|---|---|
+| Static Astro site: home, three inspiration galleries, menu and pricing, size guide, FAQ, enquiry form | Implemented, locally verified, CI verified | Frozen Couture Atelier design; owner accepted the look on 9 Dec 2026. Final site approval is Owner pending. |
+| Worker API on D1 and R2: enquiry intake, replay safety, outbox, private uploads, Access-protected owner area (inbox, quotes, calendar, prices, menu, photos), erasure ledger, backup tooling, maintenance jobs | Implemented, locally verified, CI verified | `npm test` runs 396+ tests with synthetic data. |
+| Closed staging Worker | Staging verified (closed smoke) | Intake and notifications are closed there; enquiry and upload success paths are proven locally only. |
+| Production Worker, DNS, public enquiries, live email, indexing | Not enabled | Closed deploy exists; no custom domain, secrets absent. Needs separate authorisation ([activation](docs/activation-and-rollback.md)). |
+| Photo rebuild after the owner publishes | Blocked | Needs a build service and the `CATALOGUE_REBUILD_HOOK` secret. |
+| Policy and privacy wording, allergen matrix, refund method | Owner pending / legal review | Drafts only; nothing legal is published. |
+| Screen-reader and real-device acceptance, production backup drill | Not done | Human-only tasks. |
+
+There is no checkout, customer account or analytics. Use Node 24.22.3, then `npm ci` and `npm run verify`. `npm run dev` starts the local preview, `npm run dev:api` the closed local Worker and `npm run db:local` applies migrations locally only. There is no deployment or mail-send script. See [local development](docs/local-development.md).
 
 ## Start here
 
@@ -49,6 +53,4 @@ licence has been selected for the project's own work.
 
 ## Next milestone
 
-Compare the three creative directions with labelled wireframes, then implement the
-approved gallery/form journey. Prove authentication, bot/rate controls and outbox
-dispatch before enabling live intake.
+Clear the launch hold: owner answers and legal review, a build service for photo rebuilds, production setup and a backup drill, each under its own authorisation. Code work that needs no outside input is tracked in [backlog](docs/backlog.md).

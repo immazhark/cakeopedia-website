@@ -24,7 +24,8 @@ export function parseDraft(raw: string | null, now = Date.now()): Draft | null {
 }
 export const loadDraft = (): Draft | null => { try { return parseDraft(sessionStorage.getItem(KEY)); } catch { return null; } };
 export const saveDraft = (d: Omit<Draft, 'v' | 'savedAt'>) => { try { sessionStorage.setItem(KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...d })); } catch { /* storage unavailable: the form still works, it just cannot be recovered */ } };
-export const clearDraft = () => { try { sessionStorage.removeItem(KEY); } catch { /* nothing to clear */ } void clearThumbs(); };
+/** Removes this tab's draft and only its own previews (`ids`): IndexedDB is shared by every tab, so a store-wide clear would wipe another tab's photos. */
+export const clearDraft = (ids: string[] = []) => { try { sessionStorage.removeItem(KEY); } catch { /* nothing to clear */ } void clearThumbs(ids); };
 
 // ---- previews of uploaded photos (IndexedDB; failure only means a plain "Photo added" tile)
 const open = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open('cakeopedia-enquiry', 1); r.onupgradeneeded = () => r.result.createObjectStore('thumbs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -32,7 +33,14 @@ const run = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
   try { const db = await open(); try { return await new Promise<T>((ok, no) => { const r = f(db.transaction('thumbs', mode).objectStore('thumbs')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { db.close(); } } catch { return undefined; }
 };
 // Stored as bytes plus type (not a Blob): WebKit is unreliable at persisting Blob objects.
-export const putThumb = async (id: string, blob: Blob) => { const bytes = await blob.arrayBuffer(); await run('readwrite', (st) => st.put({ type: blob.type, bytes }, id)); };
-export const getThumb = async (id: string) => { const r = await run<{ type: string; bytes: ArrayBuffer } | undefined>('readonly', (st) => st.get(id)); return r && r.bytes instanceof ArrayBuffer ? new Blob([r.bytes], { type: r.type }) : undefined; };
+// `at` bounds retention: IndexedDB outlives the tab, so a preview older than the upload session (PHOTO_MS) is useless and is removed.
+type Thumb = { type: string; bytes: ArrayBuffer; at?: number };
+export const thumbFresh = (t: Thumb | undefined, now = Date.now()): t is Thumb => !!t && t.bytes instanceof ArrayBuffer && typeof t.at === 'number' && t.at <= now + 60_000 && now - t.at <= PHOTO_MS;
+export const putThumb = async (id: string, blob: Blob) => { const bytes = await blob.arrayBuffer(); await run('readwrite', (st) => st.put({ type: blob.type, bytes, at: Date.now() }, id)); };
+export const getThumb = async (id: string) => { const r = await run<Thumb | undefined>('readonly', (st) => st.get(id)); if (thumbFresh(r)) return new Blob([r.bytes], { type: r.type }); if (r) void delThumb(id); return undefined; };
 export const delThumb = (id: string) => run('readwrite', (s) => s.delete(id));
-export const clearThumbs = () => run('readwrite', (s) => s.clear());
+export const clearThumbs = async (ids: string[]) => { for (const id of ids) await delThumb(id); };
+/** Drops every expired, malformed or future-dated preview; other tabs' fresh previews stay. Run once when the enquiry page loads. */
+export const sweepThumbs = async () => {
+  try { const db = await open(); try { await new Promise<void>((ok, no) => { const tx = db.transaction('thumbs', 'readwrite'), c = tx.objectStore('thumbs').openCursor(); c.onsuccess = () => { const cur = c.result; if (!cur) return; if (!thumbFresh(cur.value)) cur.delete(); cur.continue(); }; tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); } } catch { /* storage denied: nothing to sweep */ }
+};

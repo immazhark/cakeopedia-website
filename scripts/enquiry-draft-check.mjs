@@ -102,6 +102,15 @@ for (const [engine, type] of Object.entries({ firefox, webkit })) {
     await page.reload(); await page.waitForFunction(() => !document.getElementById('btn-next').matches(':disabled'));
     assert.equal(await page.inputValue('#f-name'), '');
 
+    // 8b) Preview retention: expired or timestamp-less previews are swept on load; a fresh preview from another tab survives this tab's reset.
+    await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('cakeopedia-enquiry', 1); r.onsuccess = () => { const tx = r.result.transaction('thumbs', 'readwrite'), st = tx.objectStore('thumbs'), b = new ArrayBuffer(4);
+      st.put({ type: 'image/jpeg', bytes: b, at: Date.now() - 3 * 3600_000 }, 'old'); st.put({ type: 'image/jpeg', bytes: b }, 'legacy'); st.put({ type: 'image/jpeg', bytes: b, at: Date.now() }, 'other-tab'); tx.oncomplete = () => { r.result.close(); ok(); }; }; }));
+    const keys = () => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('cakeopedia-enquiry', 1); r.onsuccess = () => { const q = r.result.transaction('thumbs').objectStore('thumbs').getAllKeys(); q.onsuccess = () => { r.result.close(); ok(q.result.sort()); }; }; }));
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('btn-next').matches(':disabled')); await page.waitForTimeout(500);
+    { const k = await keys(); assert.ok(!k.includes('old') && !k.includes('legacy') && k.includes('other-tab'), `${engine}: expired and legacy previews swept, fresh one kept: ${k}`); }
+    await page.locator('#btn-reset').click(); await page.locator('#btn-reset').click(); await page.waitForTimeout(500);
+    assert.ok((await keys()).includes('other-tab'), `${engine}: reset does not wipe another tab's preview`);
+
     // 9) Unavailable storage must not break the form.
     const ctx2 = await browser.newContext(); const p2 = await ctx2.newPage(); const e2 = [];
     p2.on('pageerror', (e) => e2.push(String(e)));
