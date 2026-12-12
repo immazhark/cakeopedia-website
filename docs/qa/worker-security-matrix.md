@@ -37,3 +37,9 @@ Entry: `worker/index.ts` → `worker/live.ts`. Anything not listed returns the c
 - Real Cloudflare Access issuer, real JWKS and real operator emails: UNVERIFIED (staging smoke with the owner login is still pending).
 - Production edge rate rules and `CF-Connecting-IP` behaviour behind the real edge: UNVERIFIED.
 - Result: no unresolved critical or high-severity vulnerability found by this review. This is a source and local-test finding, not a penetration test.
+
+## Dependency audit (T12) — `npm audit`, 12 December 2026
+
+Four moderate findings, one chain: `astro >=5.16.0 → svgo → css-select → css-what 2.0.0–8.0.0`.
+Advisories: GHSA-4x64-245j-54h4 (raw CSS delimiters re-emitted, selector scope escape), GHSA-2xp8-p559-r942 (deeply nested selectors overflow the parser stack), GHSA-9j36-46c5-8qff (serialising deeply nested selector ASTs exhausts the stack).
+Exposure: build time only; `svgo` optimises this repository's own SVG files, and none of the three advisories applies unless an attacker can supply CSS selectors or an SVG to the build. Nothing in the Worker or the shipped pages loads these packages (INFERRED from the dependency path). The only offered fix is `npm audit fix --force`, which installs `astro@5.15.9`, a downgrade of a major build dependency. Decision: do not downgrade, do not suppress; re-check when Astro or svgo ships a patched `css-what`. `npm audit --audit-level=high` is the release gate and is expected to pass.
