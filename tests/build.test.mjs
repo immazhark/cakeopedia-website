@@ -130,3 +130,17 @@ test('closed enquiry guidance agrees across FAQ and ordering guide', async () =>
     assert.doesNotMatch(html, /The enquiry form lets you add|Yes\. Add up to three photos/, p);
   }
 });
+
+test('security policy: enforced hash CSP, no script unsafe-inline, Turnstile allowed, no HSTS preload on a preview', async () => {
+  const headers = await read('_headers'), html = await read('index.html');
+  for (const h of ['X-Content-Type-Options: nosniff', 'Referrer-Policy: strict-origin-when-cross-origin', 'Permissions-Policy: camera=(), microphone=(), geolocation=()']) assert.ok(headers.includes(h), h);
+  assert.doesNotMatch(headers, /preload/i); // preload needs an explicit owner decision
+  const csp = html.match(/http-equiv="content-security-policy" content="([^"]*)"/)?.[1] ?? '';
+  assert.ok(csp, 'CSP meta present (enforcing, not report-only)');
+  const script = csp.match(/script-src ([^;]*)/)?.[1] ?? '';
+  assert.match(script, /'sha256-/);
+  assert.doesNotMatch(script, /unsafe-inline|unsafe-eval/);
+  assert.match(csp, /frame-src https:\/\/challenges\.cloudflare\.com/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /base-uri 'self'/);
+});
