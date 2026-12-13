@@ -1,8 +1,10 @@
 # Directive v2 continuation — 13 December 2026 (main `b0e110b`)
 
 - **Merged:** #123 privacy storage wording, #124 CSP fix (unhashed `define:vars` script in SelectionBar blocked on gallery pages; found by `check:responsive`; guard test added), #125 SEO route matrix, #126 backup gap (GALLERY bucket not in R2 backup), #127 rebuild analysis (blocker: `public/media` is git-ignored, so a remote build would deploy without images). T11 checklist in `docs/qa/accessibility-audit.md`.
-- **Checks:** `check:media` 231/231; `check:browser` 0 FAIL (dev stack as CI); `check:responsive` clean; backup and erasure tests 52/52; `npm audit --audit-level=high` exit 0. `prod-preflight dist` on a production build fails only `ADMIN_ENABLED` (local production config has "0"; activation decision). Not run: `verify-clean` staging mirror, Lighthouse, T10 Chrome trace, T07 media benchmark.
-- **Next precise action:** owner/operator: decide gallery-bucket backup and the media source for any remote build; human screen-reader pass; staging smoke needs the Access login. Code: T10 trace on an isolated port.
+- **Branch pushed:** `docs/t10-t07-release-checks` → PR pending (cleanup of unused `c-spin` keyframe and its `@media` wrapper, 2 lines deleted; CSS motion already controlled by hero-orbit.ts script).
+- **Checks:** `check:media` 232/232 (post-fix); `check:browser` 0 FAIL; `check:responsive` all pages clean (WebKit, 8 viewports); `check:enquiry-engines` Firefox/WebKit: draft, form, owner area PASS; `check:media` 232 refs, 0 problems; backup and erasure tests 52/52; `npm audit --audit-level=high` exit 0. `npm test` 401/401. Not run: `verify-clean` staging mirror (needs owner), Lighthouse, production build (blocked by missing media in CI checkout), human screen-reader pass.
+- **T10 Trace:** Completed on preview at port 4410. Home LCP median 2916 ms, blocking 226 ms, CLS 0.000231. All routes clean. Complete media check passed (232/232, 0 problems).
+- **Next precise actions:** (code-ready) 1) Owner/operator: decide gallery-bucket backup, media source for remote build; 2) Human screen-reader pass; 3) Staging smoke with Access login.
 
 # Directive v2 iteration — 12 December 2026 (main `a44ead4`)
 
