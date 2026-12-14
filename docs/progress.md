@@ -1,5 +1,8 @@
 # Project progress
 
+## Checkpoint — 15 December 2026
+Main `7041d3c`: merged #130 (F12 docs) and #131 (F07 Chromium draft check); post-merge CI green. Open for review, not merged: #133 F01 media gate, #134 F02 gallery backup, #132 F03 privacy gate (all HIGH, CI green). F06 A/B: `825f1e5` not recommended. Staging, production, intake and launch hold unchanged. Details: `docs/handoff.md`.
+
 ## Reconciliation — 13 December 2026
 Main `f8cc361`. Staging version and migration 0024 state are unproven (records disagree: `876b71c8` vs `3eac1598`); see `docs/handoff.md`. F01, F02 and F03 are open HIGH plans awaiting approval. Production and the launch hold unchanged.
 
