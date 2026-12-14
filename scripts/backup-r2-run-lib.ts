@@ -17,13 +17,40 @@ export function parseRows(stdout: string, strict = false): UploadRow[] {
   return valid;
 }
 
+/** Resolve an R2 bucket by its Worker binding name (UPLOADS or GALLERY), never by array position. Exactly one valid match, else undefined. */
+export function bucketFor(config: Record<string, unknown>, binding: 'UPLOADS' | 'GALLERY'): string | undefined {
+  const rows = (Array.isArray(config.r2_buckets) ? config.r2_buckets : []) as { binding?: unknown; bucket_name?: unknown }[];
+  const m = rows.filter((r) => r?.binding === binding);
+  const name = m.length === 1 ? m[0]!.bucket_name : undefined;
+  return typeof name === 'string' && /^[a-z0-9-]{3,63}$/.test(name) ? name : undefined;
+}
+
+/** Published owner gallery photographs. D1 records no byte size for them, so `b` holds updated_at in ms as the change
+ * fingerprint (a replaced photo is backed up again) and integrity is the decoded width and height D1 recorded. */
+export interface GalleryRow extends UploadRow { w: number; h: number }
+export const GALLERY_KEY = /^gallery\/g-[0-9a-f]{8}$/;
+export const galleryInventorySql = (after: string, limit: number) =>
+  `SELECT 'gallery/' || id AS k, updated_at AS v, width AS w, height AS h FROM gallery_items WHERE status = 'published' AND 'gallery/' || id > '${after}' ORDER BY k LIMIT ${limit}`;
+export function parseGalleryRows(stdout: string): GalleryRow[] {
+  const start = stdout.indexOf('[');
+  if (start < 0) throw new Error('No JSON in the D1 output.');
+  const sets = JSON.parse(stdout.slice(start)) as { success?: boolean; results?: Record<string, unknown>[] }[];
+  if (!Array.isArray(sets) || sets[0]?.success === false || !Array.isArray(sets[0]?.results)) throw new Error('Unexpected D1 output shape.');
+  return sets[0]!.results!.map((r) => {
+    const b = typeof r.v === 'string' ? Date.parse(r.v) : NaN;
+    if (typeof r.k !== 'string' || !GALLERY_KEY.test(r.k) || !(b > 0) || !Number.isSafeInteger(r.w) || !Number.isSafeInteger(r.h) || (r.w as number) < 1 || (r.h as number) < 1) throw new Error('Invalid gallery inventory row.');
+    return { k: r.k, b, w: r.w as number, h: r.h as number };
+  });
+}
+export const galleryMatches = (row: GalleryRow, decoded: { width?: number; height?: number }) => decoded.width === row.w && decoded.height === row.h;
+
 /** Keyset pagination over the unique object_key index. A partial, malformed or non-progressing inventory must never be called complete. */
-export function readR2Inventory(readPage: (after: string, limit: number) => string, pageSize = 1000, maxPages = 100): UploadRow[] {
+export function readR2Inventory<R extends UploadRow = UploadRow>(readPage: (after: string, limit: number) => string, pageSize = 1000, maxPages = 100, parse: (s: string) => R[] = (s) => parseRows(s, true) as R[]): R[] {
   if (!Number.isSafeInteger(pageSize) || pageSize < 1 || !Number.isSafeInteger(maxPages) || maxPages < 1) throw new Error('Invalid inventory bounds.');
-  const all: UploadRow[] = [];
+  const all: R[] = [];
   let cursor = '';
   for (let page = 0; page < maxPages; page++) {
-    const rows = parseRows(readPage(cursor, pageSize), true);
+    const rows = parse(readPage(cursor, pageSize));
     if (rows.length > pageSize) throw new Error('Unexpected inventory page size.');
     for (const row of rows) {
       if (row.k <= cursor) throw new Error('Picture inventory did not advance.');
