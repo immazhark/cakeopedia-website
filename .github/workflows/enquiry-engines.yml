@@ -21,7 +21,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright-core install --with-deps firefox webkit
+      - run: npx --no-install playwright-core install --with-deps chromium firefox webkit
       - name: Start local site (synthetic transport, no live providers)
         run: |
           nohup npm run dev > web.log 2>&1 &

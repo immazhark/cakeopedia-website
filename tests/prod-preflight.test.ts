@@ -29,6 +29,8 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
       mkdirSync(join(cwd, 'dist/enquiry'), { recursive: true });
       write('dist/_headers', '/*\n  Strict-Transport-Security: max-age=86400\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n');
       write('dist/index.html', '<link rel="canonical" href="https://cakeopedia.com/">');
+      mkdirSync(join(cwd, 'dist/privacy'), { recursive: true });
+      write('dist/privacy/index.html', '<h1>Synthetic approved notice</h1>'); // F03: a passing candidate needs an approved, indexable notice
       write('dist/enquiry/index.html', output === 'open' ? '<h1>Tell us about your cake.</h1><form id="wiz-form"></form>' : '<h1>Online enquiries are opening soon</h1>' + (output === 'stale-copy' ? '<p>your style, occasion, date and ideas</p>' : '<p>your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments</p>') + (output === 'other-form' ? '<form id="other"></form>' : output === 'file-input' ? '<input TYPE="file">' : output === 'unquoted-file-input' ? '<input type=file>' : ''));
       write('dist/robots.txt', robots === 'production' ? 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: https://cakeopedia.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
       write('dist/sitemap.xml', '<urlset><url><loc>https://cakeopedia.com/</loc></url></urlset>');

@@ -13,6 +13,8 @@ Read-only analysis. No repository connected, no build service activated, no cred
 1. the remote build runs `check:media` (or an equivalent non-skippable gate) and fails when any of the 231 references is absent; and
 2. the approved derivatives are available to that build without publishing private originals or customer uploads (for example the owner-approved web derivatives only, from a private store the build can read, or a committed derivatives folder the owner explicitly approves).
 
+**F01 update (15 Dec 2026, branch `claude/f01-media-gate`):** condition 1 is now in code. `npm run build` runs a `postbuild` gate (`scripts/check-media.mjs --postbuild`) that derives the exact approved set from `src/data/media-manifest.json` and `src/data/gallery-approved.json` (222 legacy derivatives today, no fixed count). The build fails on any missing, empty, undecodable or unapproved `/media/` file. Only CI's `SKIP_IMAGE_CHECK=1` skips the postbuild gate; `check:release` ignores that flag. Local proof: full-media build exit 0 (233 files, 0 problems); same build without media exit 1 (222 MISSING). Never set `SKIP_IMAGE_CHECK` in a deploying build environment. Condition 2 (media available to a remote build) is still open, so the hook stays unset.
+
 Until then the safe path is the **operator-controlled local build** (current practice: strict clean build on the Windows checkout, then deploy), with the hook left unset.
 
 ## Options compared

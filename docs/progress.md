@@ -1,5 +1,11 @@
 # Project progress
 
+## Checkpoint — 15 December 2026
+Main `7041d3c`: merged #130 (F12 docs) and #131 (F07 Chromium draft check); post-merge CI green. Then merged, with sponsor authorization: #133 F01 media gate (`f9b4190`), #134 F02 gallery backup (`fd6a8c0`), #132 F03 privacy gate (`4f24f60`). F06 A/B: `825f1e5` not recommended. Staging, production, intake and launch hold unchanged. Details: `docs/handoff.md`.
+
+## Reconciliation — 13 December 2026
+Main `f8cc361`. Staging version and migration 0024 state are unproven (records disagree: `876b71c8` vs `3eac1598`); see `docs/handoff.md`. F01, F02 and F03 are open HIGH plans awaiting approval. Production and the launch hold unchanged.
+
 ## Current checkpoint — 12 December 2026
 Main `5cde3d3`. Merged: #113 (enquiry photo previews bounded in time and cleared per tab, README current-state table), #114 (gallery capped at 300 items), #115 (repository cleanup: superseded screenshots, retired capture scripts, old handoff history, merged branches). CI green on each. Local `PUBLIC_SITE_ENV=preview npm run verify` exit 0 (398 tests, 47 output tests, 21 media and SEO tests); `npm audit --audit-level=high` passes, 4 moderate findings in the build-time chain astro > svgo > css-what (the offered fix downgrades Astro; not taken). Staging still runs `3eac1598` (older than main; not redeployed, no deploy authority given). Launch hold, intake, notifications, production and DNS unchanged. Details: `docs/handoff.md`.
 

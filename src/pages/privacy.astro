@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { privacyApproved } from '../data/flags';
 ---
-<Base title="Privacy · Cakeopedia Austin" description="How Cakeopedia Austin handles the contact details, notes and pictures you send in an enquiry, and keeps them private.">
+<Base title="Privacy · Cakeopedia Austin" description="How Cakeopedia Austin handles the contact details, notes and pictures you send in an enquiry, and keeps them private." noindex={!privacyApproved}>
   <div class="wrap page-head prose">
     <h1>Your details</h1>
     <p class="lede" style="margin-top:var(--space-3)">Draft for owner review.</p>

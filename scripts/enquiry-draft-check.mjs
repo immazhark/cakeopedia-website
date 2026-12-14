@@ -1,7 +1,7 @@
 // Browser proof that the enquiry draft survives normal navigation (gallery visit, Back/Forward, reload) with synthetic transports only.
 // Needs the local site running (npm run dev). Not a live Turnstile, Worker or real-device test.
 import assert from 'node:assert/strict';
-import { firefox, webkit } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 import sharp from 'sharp';
 
 const base = new URL(process.env.BASE ?? 'http://127.0.0.1:4321');
@@ -13,7 +13,7 @@ const values = { '#f-date': '2099-01-15', '#f-theme': 'Synthetic floral theme', 
 const read = (page) => page.evaluate(() => Object.fromEntries(['f-date', 'f-size', 'f-serv', 'f-servings', 'f-flavour', 'f-theme', 'f-notes', 'f-name', 'f-contact'].map((i) => [i, document.getElementById(i).value]).concat([['kind', document.querySelector('[data-kind][aria-pressed=true]').dataset.kind], ['ack', document.getElementById('f-ack').checked]])));
 const same = (a, b, msg) => assert.deepEqual(a, b, msg);
 
-for (const [engine, type] of Object.entries({ firefox, webkit })) {
+for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
   const browser = await type.launch();
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });

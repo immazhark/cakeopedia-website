@@ -42,7 +42,7 @@ if (prod && stage) {
   check(distinct(only(prod.r2_buckets, 'UPLOADS'), only(stage.r2_buckets, 'UPLOADS')) && !names(stage.r2_buckets).some((n) => names(prod.r2_buckets).includes(n)), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
-  check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
+  check(prod.d1_databases?.[0]?.binding === 'DB' && !!only(prod.r2_buckets, 'UPLOADS'), 'production D1 and R2 binding names match the Worker');
   const requiredRoutes = ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'];
   const routes = prod.assets?.run_worker_first;
   check(Array.isArray(routes) && routes.length === requiredRoutes.length && requiredRoutes.every(p => routes.includes(p)), 'all required Worker routes are configured, without shadowing exclusions or unreviewed routes');
@@ -66,6 +66,7 @@ const home = read(dist + '/index.html');
 const robots = read(dist + '/robots.txt');
 const sitemap = read(dist + '/sitemap.xml');
 const enquiry = read(dist + '/enquiry/index.html');
+const privacy = read(dist + '/privacy/index.html');
 const rootHeaders = h.split('/admin/*')[0] ?? '';
 check(/Strict-Transport-Security: max-age=[1-9]\d*/.test(rootHeaders) && !/X-Robots-Tag:.*noindex/i.test(rootHeaders), 'dist is a production build: HSTS present, site not noindex');
 check(/User-agent: \*\r?\nAllow: \/\r?\nDisallow: \/api\/\r?\nDisallow: \/admin\//.test(robots) && /^Sitemap: https:\/\/cakeopedia\.com\/sitemap\.xml\r?$/m.test(robots), 'production robots policy and sitemap declaration');
@@ -73,5 +74,7 @@ check(/<loc>https:\/\/cakeopedia\.com\/<\/loc>/.test(sitemap), 'production sitem
 check(!!home && !/noindex/i.test(home) && /rel="canonical" href="https:\/\/cakeopedia\.com\/"/.test(home), 'home page is indexable with the production canonical');
 check(enquiry.includes('Online enquiries are opening soon') && !/<form\b|<input\b[^>]*\s+type\s*=\s*(?:"file"|'file'|file(?=[\s/>]))/i.test(enquiry), 'built enquiry page is closed: no form or file input');
 check(enquiry.includes('your date, serving size, flavour and theme, up to three optional inspiration pictures and additional comments') && !enquiry.includes('your style, occasion, date and ideas'), 'built enquiry page describes the current owner-approved fields');
+// No release with a draft notice: flip privacyApproved only after owner and qualified-review approval.
+check(!!privacy && !/noindex/i.test(privacy) && !/draft for owner review/i.test(privacy), 'privacy notice is approved: not a draft and indexable');
 console.log(bad ? `\n${bad} preflight check(s) FAILED` : '\nPreflight passed (config only: no remote state was read or changed)');
 process.exit(bad ? 1 : 0);
