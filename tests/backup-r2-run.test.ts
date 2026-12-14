@@ -69,7 +69,7 @@ test('picture inventory dry run counts beyond 2000 and reports the outstanding c
   try {
     const wr = join(dir, 'node_modules/wrangler/bin');
     mkdirSync(wr, { recursive: true });
-    writeFileSync(join(dir, 'wrangler.staging.jsonc'), JSON.stringify({ r2_buckets: [{ bucket_name: 'synthetic-test-bucket' }] }));
+    writeFileSync(join(dir, 'wrangler.staging.jsonc'), JSON.stringify({ r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-test-bucket' }] }));
     writeFileSync(join(wr, 'wrangler.js'), [
       "const sql = process.argv[process.argv.indexOf('--command') + 1];",
       "if (!sql || !sql.startsWith('SELECT object_key AS k, bytes AS b FROM uploads')) process.exit(9);",

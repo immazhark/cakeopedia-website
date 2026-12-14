@@ -85,8 +85,9 @@ try {
   if (!src.local) {
     // The upload is retained, but the entire run is incomplete until both follow-up stages succeed.
     let incomplete = false;
-    for (const [stage, script, what] of [['ledger', 'scripts/backup-ledger.ts', 'the erasure ledger'], ['r2', 'scripts/backup-r2.ts', 'customer pictures']] as const) {
-      try { step(stage, ['--source', source], script); log({ evt: stage, ok: true, source }); }
+    // F02: customer pictures (UPLOADS) and approved gallery photographs (GALLERY) are separate stages with separate inventories and state.
+    for (const [stage, script, what, extra] of [['ledger', 'scripts/backup-ledger.ts', 'the erasure ledger', []], ['r2', 'scripts/backup-r2.ts', 'customer pictures', []], ['gallery', 'scripts/backup-r2.ts', 'gallery photographs', ['--bucket', 'gallery']]] as const) {
+      try { step(stage, ['--source', source, ...extra], script); log({ evt: stage, ok: true, source }); }
       catch (e2) { incomplete = true; log({ evt: stage, ok: false, source, stage, code: (e2 as { code?: number }).code ?? -1 }); notify(`Cakeopedia ${stage} backup failed`, `The database backup worked but backing up ${what} failed. The next run will retry.`); }
     }
     if (incomplete) throw Object.assign(new Error('follow-up stages'), { stage: 'follow-up', code: 1 });
