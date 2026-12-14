@@ -11,13 +11,13 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { credsPath, loadCreds, s3 } from './b2-lib.ts';
 import { decryptBackup, checkRestore, REQUIRED_TABLES } from './backup-lib.ts';
-import { backupKey, parseJsonc } from './backup-r2-run-lib.ts';
+import { backupKey, bucketFor, parseJsonc } from './backup-r2-run-lib.ts';
 import { readPassphrase } from './backup-secret.ts';
 
 const command = process.argv[2], CONFIG = 'wrangler.staging.jsonc';
 const stateDir = join(process.env.LOCALAPPDATA ?? '.', 'cakeopedia-backup-staging'), stateFile = join(stateDir, 'drill-state.json');
 mkdirSync(stateDir, { recursive: true });
-const bucket = ((parseJsonc(readFileSync(CONFIG, 'utf8')).r2_buckets as { bucket_name: string }[])[0]!).bucket_name;
+const bucket = bucketFor(parseJsonc(readFileSync(CONFIG, 'utf8')), 'UPLOADS') ?? (console.error('Could not identify exactly one UPLOADS R2 binding.'), process.exit(2));
 const wrangler = (argv: string[]) => execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', ...argv, '--config', CONFIG], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5 * 60_000, maxBuffer: 20_000_000 });
 const d1 = (sql: string): Record<string, unknown>[] => { const out = wrangler(['d1', 'execute', 'DB', '--remote', '--json', '--command', sql]); return (JSON.parse(out.slice(out.indexOf('['))) as { results: Record<string, unknown>[] }[])[0]!.results; };
 let bad = 0;

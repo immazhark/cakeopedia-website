@@ -37,6 +37,7 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_SITE_ENV: preview
+          SKIP_IMAGE_CHECK: '1' # no photos in the repository by policy; postbuild media gate skipped
       - name: Start local closed preview and open-form dev site
         run: |
           nohup npm run preview -- --port 4322 > preview.log 2>&1 &
