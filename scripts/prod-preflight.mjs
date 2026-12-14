@@ -42,7 +42,7 @@ if (prod && stage) {
   check(distinct(only(prod.r2_buckets, 'UPLOADS'), only(stage.r2_buckets, 'UPLOADS')) && !names(stage.r2_buckets).some((n) => names(prod.r2_buckets).includes(n)), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
-  check(prod.d1_databases?.[0]?.binding === 'DB' && prod.r2_buckets?.[0]?.binding === 'UPLOADS', 'production D1 and R2 binding names match the Worker');
+  check(prod.d1_databases?.[0]?.binding === 'DB' && !!only(prod.r2_buckets, 'UPLOADS'), 'production D1 and R2 binding names match the Worker');
   const requiredRoutes = ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'];
   const routes = prod.assets?.run_worker_first;
   check(Array.isArray(routes) && routes.length === requiredRoutes.length && requiredRoutes.every(p => routes.includes(p)), 'all required Worker routes are configured, without shadowing exclusions or unreviewed routes');
