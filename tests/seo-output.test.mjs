@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -95,4 +95,28 @@ test('staging build is closed: noindex meta everywhere, X-Robots-Tag header, Dis
   assert.match(read(stage, '_headers'), /X-Robots-Tag: noindex, nofollow/);
   assert.equal(read(stage, 'robots.txt').trim(), 'User-agent: *\nDisallow: /');
   assert.doesNotMatch(read(stage, 'sitemap.xml'), /<loc>/);
+});
+
+test('F03: a draft privacy notice is noindexed, kept out of the sitemap and fails the release preflight', () => {
+  const privacyApproved = /export const privacyApproved = true;/.test(read('.', 'src/data/flags.ts'));
+  const page = read(prod, 'privacy/index.html'), sitemap = read(prod, 'sitemap.xml');
+  if (/draft for owner review/i.test(page)) assert.equal(privacyApproved, false, 'draft wording must not be marked approved');
+  if (!privacyApproved) {
+    assert.match(page, /<meta name="robots" content="noindex, nofollow"/);
+    assert.doesNotMatch(sitemap, /\/privacy\//);
+  }
+  const gate = (html) => {
+    const d = mkdtempSync(join(tmpdir(), 'cake-privacy-gate-'));
+    mkdirSync(join(d, 'privacy'));
+    writeFileSync(join(d, 'privacy', 'index.html'), html);
+    try { return execFileSync(process.execPath, ['scripts/prod-preflight.mjs', d], { stdio: 'pipe' }).toString(); } catch (e) { return e.stdout.toString(); }
+  };
+  const line = /^(PASS|FAIL) privacy notice is approved/m;
+  assert.equal(gate(page).match(line)?.[1], privacyApproved ? 'PASS' : 'FAIL');
+  assert.equal(gate('<p>Draft for owner review.</p>').match(line)?.[1], 'FAIL');
+  assert.equal(gate('<meta name="robots" content="noindex, nofollow"><p>Notice</p>').match(line)?.[1], 'FAIL');
+  assert.equal(gate('<p>Approved notice</p>').match(line)?.[1], 'PASS');
+  const missing = mkdtempSync(join(tmpdir(), 'cake-privacy-gate-'));
+  let out; try { out = execFileSync(process.execPath, ['scripts/prod-preflight.mjs', missing], { stdio: 'pipe' }).toString(); } catch (e) { out = e.stdout.toString(); }
+  assert.equal(out.match(line)?.[1], 'FAIL');
 });

@@ -17,7 +17,7 @@
 | /faq/ | yes | 44 | 96 | yes | 1 | 2 | yes |
 | /how-it-works/ | yes | 41 | 147 | yes | 1 | 1 | yes |
 | /menu/ | yes | 36 | 143 | yes | 1 | 1 | yes |
-| /privacy/ | yes | 27 | 117 | yes | 1 | 1 | yes |
+| /privacy/ | noindex while draft (F03, `privacyApproved` in `src/data/flags.ts`) | 27 | 117 | n/a | 1 | 0 | yes |
 | /saved/ | noindex | 36 | 90 | n/a | 1 | 0 | yes |
 | /size-guide/ | yes | 38 | 131 | yes | 1 | 1 | yes |
 | /story/ | yes | 55 | 93 | yes | 1 | 1 | yes |
