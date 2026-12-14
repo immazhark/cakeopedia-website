@@ -2,12 +2,20 @@
 // is not part of `npm run verify`). Fails on: missing or empty files, missing alt, missing width/height, bad
 // srcset (descriptor not matching the file, missing sizes, unordered), oversized assets, image metadata
 // (EXIF/GPS/XMP/IPTC), videos with audio or location tags, and videos missing poster, muted/playsinline or label.
-import { readFileSync, statSync, existsSync } from 'node:fs';
+// F01 fail-closed: the build must hold exactly the approved derivative set derived from src/data/media-manifest.json and
+// src/data/gallery-approved.json (no fixed count), each file must decode, and nothing else may ship under /media/.
+// `postbuild` runs this with --postbuild so every `npm run build` fails without media; only that mode honours CI's
+// SKIP_IMAGE_CHECK=1. check:release runs it without the flag, so the release gate can never be skipped.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { htmlFiles, allRefs } from './media-lib.mjs';
 
+if (process.argv.includes('--postbuild') && process.env.SKIP_IMAGE_CHECK === '1') {
+  console.log('NOTE postbuild media gate skipped (SKIP_IMAGE_CHECK=1, CI without photos). check:release still enforces it.');
+  process.exit(0);
+}
 const dist = process.env.DIST ?? 'dist';
 const KB = 1024, LIMIT = { image: 400 * KB, poster: 120 * KB, video: 1536 * KB };
 const errors = [], refs = allRefs(dist);
@@ -64,6 +72,17 @@ for (const f of htmlFiles(dist)) {
 }
 
 if (!refs.size) errors.push('No media references found in the built pages');
+const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
+const manifest = json('src/data/media-manifest.json'), gallery = json('src/data/gallery-approved.json');
+const approved = new Set([
+  ...Object.entries(manifest.images).flatMap(([slug, m]) => m.widths.flatMap((w) => ['avif', 'webp', 'jpg'].map((e) => `/media/img/${slug}-${w}.${e}`))),
+  ...Object.keys(manifest.videos).flatMap((slug) => [`/media/video/${slug}.mp4`, `/media/video/${slug}-poster.webp`]),
+  ...gallery.flatMap((g) => [480, 800, 1280].flatMap((w) => ['avif', 'webp', 'jpg'].map((e) => `/media/img/${g.slug}-${w}.${e}`))),
+]);
+for (const r of refs) if (r.startsWith('/media/') && !approved.has(r)) errors.push(`UNAPPROVED: ${r} is referenced but not in the approved manifest`);
+const shipped = (d) => existsSync(join(dist, d)) ? readdirSync(join(dist, d)).map((f) => `/${d}/${f}`) : [];
+for (const f of [...shipped('media/img'), ...shipped('media/video')]) if (!approved.has(f)) errors.push(`UNAPPROVED: ${f} is in the build but not in the approved manifest`);
+for (const a of approved) refs.add(a);
 let checked = 0;
 for (const r of refs) {
   const p = file(r);
@@ -72,7 +91,10 @@ for (const r of refs) {
   const size = statSync(p).size, ext = r.split('.').pop();
   if (ext === 'mp4') {
     if (size > LIMIT.video) errors.push(`OVERSIZED: ${r} is ${Math.round(size / KB)} KB (limit ${LIMIT.video / KB})`);
-    const j = JSON.parse(execFileSync(process.env.FFPROBE ?? 'ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', p]).toString());
+    let j;
+    try { j = JSON.parse(execFileSync(process.env.FFPROBE ?? 'ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], { stdio: ['ignore', 'pipe', 'pipe'] }).toString()); }
+    catch { errors.push(`CORRUPT: ${r} could not be read as video`); continue; }
+    if (!j.streams?.some((s) => s.codec_type === 'video')) { errors.push(`CORRUPT: ${r} has no video stream`); continue; }
     if (j.streams.some((s) => s.codec_type === 'audio')) errors.push(`AUDIO TRACK: ${r}`);
     const tags = Object.keys({ ...j.format.tags, ...j.streams[0]?.tags });
     const meta = tags.filter((k) => /location|gps|xyz|manufacturer|model|author|com\.apple/i.test(k));
@@ -80,10 +102,12 @@ for (const r of refs) {
   } else {
     const lim = /-poster\./.test(r) ? LIMIT.poster : LIMIT.image;
     if (size > lim) errors.push(`OVERSIZED: ${r} is ${Math.round(size / KB)} KB (limit ${lim / KB})`);
+    // Full decode, not just the header: a truncated or damaged file fails here.
+    try { await sharp(p, { failOn: 'error' }).stats(); } catch { errors.push(`CORRUPT: ${r} does not decode`); continue; }
     const m = await sharp(p, { failOn: 'none' }).metadata();
     const meta = ['exif', 'xmp', 'iptc', 'tifftagPhotoshop'].filter((k) => m[k]);
     if (meta.length) errors.push(`METADATA: ${r} has ${meta.join(', ')}`);
   }
 }
-console.log(`${refs.size} media references checked (${checked} files present, ${errors.length} problems)`);
+console.log(`${refs.size} media files checked, ${approved.size} from the approved manifest (${checked} present, ${errors.length} problems)`);
 if (errors.length) { console.error('MEDIA CHECK FAILED:\n' + errors.join('\n')); process.exit(1); }
