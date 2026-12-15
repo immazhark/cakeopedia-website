@@ -89,3 +89,13 @@ test('a failed object write removes its row, so the cap is not consumed', async 
   await assert.rejects(admin(q, 'POST', await png(), failing));
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM gallery_items').first<{ n: number }>())!.n, 299);
 });
+
+test('replacing a published photo takes it off the public route before the new bytes are written', async () => {
+  const { id } = await (await admin(q, 'POST', await png())).json() as { id: string };
+  await admin(`/${id}`, 'PUT', JSON.stringify({ category: 'floral', alt: 'Pink roses on a white cake', status: 'published' }), bucket, async () => true);
+  let publicAtWrite: number | undefined;
+  const watching: GalleryBucket = { ...bucket, async put(k, v, o) { publicAtWrite = (await pub(`/api/gallery/${id}/image`)).status; return bucket.put(k, v, o); } };
+  assert.equal((await admin(`/${id}/image`, 'PUT', await png(), watching)).status, 200);
+  assert.equal(publicAtWrite, 404);
+  assert.equal((await admin(`/${id}`, 'DELETE')).status, 200);
+});
