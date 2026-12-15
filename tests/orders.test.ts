@@ -115,7 +115,7 @@ test('manual Instagram enquiry uses the same validation, starts as new and sends
 
 test('every order route requires authentication and CSRF protection', async () => {
   const id = await seed();
-  const routes: [string, string][] = [['GET', '/admin/api/calendar?from=2027-01-01&to=2027-02-01'], ['GET', '/admin/api/busy'], ['PUT', '/admin/api/busy/2027-01-01'], ['POST', '/admin/api/enquiries'], ['POST', `/admin/api/enquiries/${id}/quote`], ['POST', `/admin/api/enquiries/${id}/payments`]];
+  const routes: [string, string][] = [['GET', '/admin/api/calendar?from=2027-01-01&to=2027-02-01'], ['GET', '/admin/api/busy'], ['PUT', '/admin/api/busy/2027-01-01'], ['PUT', '/admin/api/day-orders/2027-01-01'], ['POST', '/admin/api/enquiries'], ['POST', `/admin/api/enquiries/${id}/quote`], ['POST', `/admin/api/enquiries/${id}/payments`]];
   for (const [m, p] of routes) assert.equal((await call(p, m, m === 'GET' ? undefined : {}, null)).status, 401, `${m} ${p}`);
   const noCsrf = await handleInbox(new Request(`${ORIGIN}/admin/api/busy/2027-01-01`, { method: 'PUT', headers: { 'Cf-Access-Jwt-Assertion': token }, body: '{}' }), db as unknown as InboxDb, cfg);
   assert.equal(noCsrf.status, 403);
@@ -478,6 +478,16 @@ test('calendar counts: one per confirmed order on its latest quote date; quote v
   c = await range('2028-04-01', '2028-04-30');
   assert.equal(c.counts['2028-04-20'], undefined); assert.deepEqual(c.busy.map((x) => x.date), ['2028-04-20']); assert.equal(c.counts['2028-04-10'], 2);
   await call('/admin/api/busy/2028-04-20', 'DELETE');
+  // hand-entered "other orders" stay apart from recorded counts; 0 clears; bad input rejected
+  assert.equal((await call('/admin/api/day-orders/2028-04-10', 'PUT', { count: 3 })).status, 200);
+  let mc = await call('/admin/api/calendar?from=2028-04-01&to=2028-04-30').then((r) => json<{ counts: Record<string, number>; manual: Record<string, number> }>(r));
+  assert.deepEqual(mc.manual, { '2028-04-10': 3 }); assert.equal(mc.counts['2028-04-10'], 2);
+  for (const bad of [{ count: -1 }, { count: 100 }, { count: 1.5 }, { count: '2' }, {}]) assert.equal((await call('/admin/api/day-orders/2028-04-10', 'PUT', bad)).status, 400);
+  assert.equal((await call('/admin/api/day-orders/2028-02-30', 'PUT', { count: 1 })).status, 400);
+  assert.equal((await call('/admin/api/day-orders/2028-04-10', 'GET')).status, 405);
+  assert.equal((await call('/admin/api/day-orders/2028-04-10', 'PUT', { count: 0 })).status, 200);
+  mc = await call('/admin/api/calendar?from=2028-04-01&to=2028-04-30').then((r) => json<{ counts: Record<string, number>; manual: Record<string, number> }>(r));
+  assert.deepEqual(mc.manual, {});
   // rescheduling (a new quote with another date) moves the order between dates
   await call(`/admin/api/enquiries/${b}/quote`, 'POST', quote({ date: '2028-04-12', depositCents: 0, expectedVersion: 1 }));
   assert.deepEqual((await range('2028-04-01', '2028-04-30')).counts, { '2028-04-10': 1, '2028-04-12': 1, '2028-04-30': 1 });

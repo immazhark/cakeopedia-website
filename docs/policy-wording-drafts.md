@@ -50,7 +50,7 @@ Built only from the CONFIRMED rows in the owner register (section 2). The regist
 
 **If you cancel.** Advance and other payments are not refunded when you cancel. [LEGAL: confirm this is acceptable under Texas consumer rules and is shown before the customer pays, for example in the quote email and on the confirmation. The owner chose not to add a statement about free withdrawal before confirmation; do not add one, and do not read that as permission to charge for an enquiry.]
 
-**If we cancel.** If Cakeopedia cancels your order, you receive a full refund. The owner states the refund will be issued within 1–2 days (9 Dec 2026). The refund method is not supplied and stays open. Do not invent a method, do not write "business days", and do not promise when the customer's bank will credit the payment.
+**If we cancel.** If Cakeopedia cancels your order, you receive a full refund. The refund is sent by Zelle within one to two days. [Owner, 9 and 16 Dec 2026. Do not write "business days" and do not promise when the customer's bank will credit the payment.]
 
 **Late pickup.** Keep "Please let us know if you're running late." The owner confirmed on 9 Dec 2026 that there is no late fee, no no-show penalty and no collection deadline to state. Add none.
 
@@ -75,7 +75,7 @@ The seven named allergens are only the examples on the Texas DSHS cottage food p
 ### 3c-bis. Owner answers of 9 Dec 2026 (recorded, not published)
 - Ingredient information: milk, eggs, wheat and nuts. Not stated: nut varieties, a per-product matrix, or that every recipe contains every item.
 - Kitchen cross-contact: the owner answered yes to peanuts, nuts or sesame elsewhere in the kitchen. Record this separately from ingredients. Make no allergen-free claim.
-- Cake storage (cakes only): keep cakes refrigerated; store in an airtight container in the refrigerator for up to one week; store in the freezer for up to four weeks. This is the owner's instruction, not a food-safety assessment. Cupcakes, brownies, separate fillings and frostings stay unconfirmed. Publication stays behind the review gates below.
+- Cake storage (cakes only): keep cakes refrigerated; store in an airtight container in the refrigerator for up to one week; store in the freezer for up to four weeks. This is the owner's instruction, not a food-safety assessment. Other items (cupcakes, cookies, others) and hot-weather advice: the owner gives instructions at pickup and does not want them on the site (16 Dec 2026). Publication stays behind the review gates below.
 
 ### 3d. Product table the owner must complete before any per-product allergen text is published
 | Product or flavour | Contains (milk, egg, wheat, tree nut, peanut, soy, sesame, plus fish and crustacean shellfish if any ingredient has them; list any other allergen found) | Cross-contact in the kitchen | Storage and how long it keeps | Needs refrigeration? |

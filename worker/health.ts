@@ -3,7 +3,7 @@ import type { AdminDb } from './admin-common.ts';
 // Privacy-safe operational health: counts, ages and table names only, never a row of customer data. Every query is bounded
 // (aggregate over an index, or LIMIT 1 on the primary key).
 export const EXPECTED_TABLES = ['enquiries', 'enquiry_references', 'notification_outbox', 'uploads', 'enquiry_events', 'quotes', 'payments', 'busy_dates',
-  'notification_snapshots', 'request_rate_windows', 'menu_items', 'menu_history', 'catalogue_draft', 'catalogue_published', 'upload_sessions', 'communications', 'catalogue_rebuilds', 'maintenance_runs', 'erasure_ledger'];
+  'notification_snapshots', 'request_rate_windows', 'menu_items', 'menu_history', 'catalogue_draft', 'catalogue_published', 'upload_sessions', 'communications', 'catalogue_rebuilds', 'maintenance_runs', 'erasure_ledger', 'day_orders'];
 
 export interface Health {
   oldestPendingOutboxAgeMs: number | null;
