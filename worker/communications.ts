@@ -99,8 +99,9 @@ export async function routeCommunications(request: Request, db: AdminDb, actor: 
   if (prior) return prior.enquiryId === id ? out(200, { message: prior, replay: true }) : out(409, { error: 'request_id_reused' }); // a double tap never sends twice
   const payload = JSON.stringify({ from: address(mail.from), to: [address(draft.to)], reply_to: [address(mail.replyTo)], subject: b.subject, text: b.body });
   const t = now();
-  const ins = await db.prepare("INSERT OR IGNORE INTO communications (id, enquiry_id, template, recipient, subject, body, payload, state, created_at, updated_at, actor) VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)")
-    .bind(mid, id, b.template, draft.to, b.subject, b.body, payload, t, t, actor).run();
-  if (!changed(ins)) return out(409, { error: 'request_id_reused' });
+  // The erased check sits inside the INSERT: an erasure that commits after the draft check must not leave a new copy behind.
+  const ins = await db.prepare("INSERT OR IGNORE INTO communications (id, enquiry_id, template, recipient, subject, body, payload, state, created_at, updated_at, actor) SELECT ?, e.id, ?, ?, ?, ?, ?, 'queued', ?, ?, ? FROM enquiries e WHERE e.id = ? AND json_extract(e.payload_json, '$.erased') IS NULL")
+    .bind(mid, b.template, draft.to, b.subject, b.body, payload, t, t, actor, id).run();
+  if (!changed(ins)) return await db.prepare('SELECT 1 AS x FROM communications WHERE id = ?').bind(mid).first() ? out(409, { error: 'request_id_reused' }) : out(409, { error: 'erased' });
   return out(200, { message: await deliver(db, mail, mid, payload, now()) });
 }
