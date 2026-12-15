@@ -252,16 +252,19 @@ import Base from '../../layouts/Base.astro';
     async function loadCalendar() {
       const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1), last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
       const r = await api(`/admin/api/calendar?from=${iso(first)}&to=${iso(last)}`); if (!r.ok) return;
-      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, cancelled = (r.data.cancelled ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
+      const orders: Json[] = r.data.orders, counts = (r.data.counts ?? {}) as Record<string, number>, cancelled = (r.data.cancelled ?? {}) as Record<string, number>, manual = (r.data.manual ?? {}) as Record<string, number>, busy = new Map<string, string>((r.data.busy as Json[]).map((b) => [b.date, b.note ?? '']));
       const root = $('calendar'), fi = focusIndex(root); root.replaceChildren();
       root.append(h('div', { class: 'cal-nav' }, btn('‹', () => { cursor.setMonth(cursor.getMonth() - 1); loadCalendar(); }, 'chip'), h('strong', { 'aria-live': 'polite' }, first.toLocaleString('en-US', { month: 'long', year: 'numeric' })), btn('›', () => { cursor.setMonth(cursor.getMonth() + 1); loadCalendar(); }, 'chip')),
-        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Each date shows how many confirmed orders it has. Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
+        h('p', { class: 'hint' }, 'Tap a day to mark it busy or free. Each date shows how many confirmed orders it has. To count orders you took elsewhere, type the number in "Other orders" and press Save (0 clears it). Confirmed orders show under their date. Busy dates are a note for you; the public site does not show availability.'));
       const list = h('ul', { class: 'admin-list' });
       for (let day = 1; day <= last.getDate(); day++) {
         const d = iso(new Date(cursor.getFullYear(), cursor.getMonth(), day)), isBusy = busy.has(d), todays = orders.filter((o) => o.date === d);
         const b = btn(`${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${isBusy ? ' · Busy' : ''}`, async () => { const r2 = isBusy ? await api('/admin/api/busy/' + d, 'DELETE') : await api('/admin/api/busy/' + d, 'PUT', {}); if (r2.ok) loadCalendar(); }, 'chip');
         b.setAttribute('aria-pressed', String(isBusy));
-        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}${cancelled[d] ? ` · ${cancelled[d]} cancelled` : ''}`)); for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
+        const n = counts[d] ?? 0, li = h('li', { class: 'cal-day' }, b, h('span', { class: 'cal-count' + (n ? ' has' : '') }, `${n} ${n === 1 ? 'order' : 'orders'}${manual[d] ? ` · ${manual[d]} other` : ''}${cancelled[d] ? ` · ${cancelled[d]} cancelled` : ''}`));
+        const other = h('input', { type: 'number', min: '0', max: '99', step: '1', inputmode: 'numeric', value: String(manual[d] ?? 0), 'aria-label': `Other orders on ${d}`, style: 'width:4.5em' }) as HTMLInputElement;
+        li.append(h('label', { class: 'hint' }, 'Other orders ', other), btn('Save', async () => { const v = Number(other.value); if (!Number.isInteger(v) || v < 0 || v > 99) { other.setCustomValidity('Enter a whole number from 0 to 99'); other.reportValidity(); return; } other.setCustomValidity(''); const r2 = await api('/admin/api/day-orders/' + d, 'PUT', { count: v }); if (r2.ok) loadCalendar(); }, 'chip'));
+        for (const o of todays) li.append(btn(`${o.time ?? ''} ${o.name} (${o.fulfilment})`, () => openDetail(o.id), 'row'));
         list.append(li);
       }
       root.append(list); refocus(root, fi);
