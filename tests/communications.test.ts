@@ -125,3 +125,21 @@ test('erasing a customer blanks sent-message content but keeps the record that a
   assert.deepEqual(row, { recipient: null, subject: null, body: null, payload: null, state: 'accepted' });
   assert.equal((await send(id, {})).status, 409); // erased customers cannot be written to
 });
+
+test('an erasure that lands between draft and send stores and sends nothing', async () => {
+  mail = transport(); sent.length = 0; next = { kind: 'accepted', providerId: 'prov_1' };
+  const id = await seed(), requestId = crypto.randomUUID();
+  // Erase the enquiry exactly when the send prepares its insert: the draft check has already passed.
+  const racing = { prepare: (sql: string) => {
+    if (sql.includes('INTO communications')) void db.prepare(`UPDATE enquiries SET payload_json = '{"erased":true}' WHERE id = ?`).bind(id).run();
+    return db.prepare(sql);
+  }, batch: db.batch.bind(db) };
+  const r = await handleInbox(new Request(`${ORIGIN}/admin/api/enquiries/${id}/messages`, { method: 'POST',
+    body: JSON.stringify({ template: 'reply', requestId, subject: 'Hello', body: 'Hi there' }),
+    headers: { 'Cf-Access-Jwt-Assertion': token, Origin: ORIGIN, 'X-Cakeopedia-Admin': '1', 'Content-Type': 'application/json' } }),
+    racing as unknown as InboxDb, cfg, () => clock, undefined, undefined, mail);
+  assert.equal(r.status, 409);
+  assert.equal((await json(r)).error, 'erased');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM communications WHERE id = ?').bind(requestId).first('n'), 0);
+  assert.equal(sent.length, 0);
+});
