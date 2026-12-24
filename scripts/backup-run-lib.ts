@@ -1,4 +1,15 @@
 // Pure logic for the unattended backup run: when to run, what to record, capacity projection and a log line that cannot carry sensitive data.
+import { existsSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
+
+/** Where a Wrangler config is read from. The scheduled task runs in the disposable build mirror, which verify-clean empties of private configs,
+ *  so it passes the real folder through CAKEOPEDIA_CONFIG_DIR. Unset means the current folder; set but not an absolute folder holding the file fails closed. */
+export function configPath(name: string, dir = process.env.CAKEOPEDIA_CONFIG_DIR): string {
+  if (!dir) return name;
+  const p = join(dir, name);
+  if (!isAbsolute(dir) || !existsSync(p)) throw new Error(`Config not found: ${name} in CAKEOPEDIA_CONFIG_DIR (must be an absolute folder containing it).`);
+  return p;
+}
 export const RETENTION_DAYS = 70; // lifecycle: hidden after 35 days, deleted 35 days after hiding (versions are recoverable in between)
 export const FREE_CAP_BYTES = 10_000_000_000; // Backblaze free storage; spending caps are $0 so going over fails uploads, never bills
 

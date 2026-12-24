@@ -11,12 +11,13 @@ import { encryptBackup } from './backup-lib.ts';
 import sharp from 'sharp';
 import { backupKey, bucketFor, emptyR2State, galleryInventorySql, galleryMatches, isSafeKey, parseGalleryRows, parseJsonc, readR2Inventory, planR2, sizeMatches, type GalleryRow, type R2State, type UploadRow } from './backup-r2-run-lib.ts';
 import { readPassphrase } from './backup-secret.ts';
+import { configPath } from './backup-run-lib.ts';
 import { putObject } from './backup-upload-lib.ts';
 
 const args = process.argv.slice(2), source = args[args.indexOf('--source') + 1] ?? '', dry = args.includes('--dry-run');
 const kind = args.includes('--bucket') ? args[args.indexOf('--bucket') + 1] ?? '' : 'uploads', gallery = kind === 'gallery';
 const CONFIG: Record<string, string> = { production: 'wrangler.production.jsonc', staging: 'wrangler.staging.jsonc' };
-const config = CONFIG[source];
+const config = CONFIG[source] && configPath(CONFIG[source]!);
 if (!config || !['uploads', 'gallery'].includes(kind)) { console.error('Usage: node scripts/backup-r2.ts --source production|staging [--bucket uploads|gallery] [--dry-run]'); process.exit(2); }
 const stateDir = join(process.env.LOCALAPPDATA ?? '.', source === 'production' ? 'cakeopedia-backup' : `cakeopedia-backup-${source}`), stateFile = join(stateDir, gallery ? 'gallery-done.json' : 'r2-done.json');
 mkdirSync(stateDir, { recursive: true });
