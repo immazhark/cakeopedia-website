@@ -74,7 +74,8 @@ export async function routeGallery(request: Request, db: AdminDb, bucket: Galler
     if (m === 'PUT') { // replace the photograph: it returns to draft so the owner previews it before it replaces the live one
       const img = await clean(request);
       if (!img) return out(400, { error: 'invalid_image' });
-      if (!await db.prepare('SELECT 1 AS x FROM gallery_items WHERE id = ?').bind(id).first()) return out(404, { error: 'not_found' });
+      // Unpublish before the bytes change, so the public route never serves an unreviewed photo.
+      if (!changed(await db.prepare(`UPDATE gallery_items SET status = 'draft', updated_at = ? WHERE id = ?`).bind(at, id).run())) return out(404, { error: 'not_found' });
       await bucket.put(key(id), img.bytes, { httpMetadata: { contentType: img.type } });
       if (!changed(await db.prepare(`UPDATE gallery_items SET content_type = ?, width = ?, height = ?, status = 'draft', updated_at = ? WHERE id = ?`).bind(img.type, img.width, img.height, at, id).run())) {
         await bucket.delete(key(id)).catch(() => undefined); // the photo was removed while this upload ran: leave no orphaned object
