@@ -1,5 +1,8 @@
 # Project progress
 
+## Checkpoint — 24 December 2026
+#139 merged (`865c999`): new HIGH build-only advisory cleared, `npm audit` 0. #137 (erasure race, gallery unpublish-first) and #138 (owner answers 16 Dec, "Other orders" with migration 0025, TS2345 fix, `gallery_items` in health/backup, production GALLERY preflight) are integrated after fresh exact-head CI. Strict media build passes locally (222 approved, 0 problems). Staging still runs `33fc365c` without 0025. Production, DNS, intake and launch hold unchanged. Details: `docs/handoff.md`.
+
 ## Checkpoint — 15 December 2026 (updated)
 Main `0794cdd` (adds #135: F06 A/B record, reproducible lab options, F10/F11 rechecks): merged #130 (F12 docs) and #131 (F07 Chromium draft check); post-merge CI green. Then merged, with sponsor authorization: #133 F01 media gate (`f9b4190`), #134 F02 gallery backup (`fd6a8c0`), #132 F03 privacy gate (`4f24f60`). F06 A/B: `825f1e5` not recommended. Staging version proven read-only: active `33fc365c` (12 Dec), migrations 0023/0024 applied ("No migrations to apply"); production and launch hold unchanged. Local `PUBLIC_SITE_ENV=preview npm run verify` exit 0 (408 unit + 54 output tests). Details: `docs/handoff.md`.
 

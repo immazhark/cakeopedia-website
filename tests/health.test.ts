@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
-import { collectHealth } from '../worker/health.ts';
+import { EXPECTED_TABLES, collectHealth } from '../worker/health.ts';
 import type { AdminDb } from '../worker/admin-common.ts';
 
 let mf: Miniflare, db: Awaited<ReturnType<Miniflare['getD1Database']>>;
@@ -18,7 +18,7 @@ after(async () => { await mf?.dispose(); });
 const h = (now: number) => collectHealth(db as unknown as AdminDb, now);
 
 test('health: an empty database reports nulls and zeros with every table present', async () => {
-  assert.deepEqual(await h(1000), { oldestPendingOutboxAgeMs: null, oldestQueuedCommunicationAgeMs: null, failedCommunications: 0, pendingUploadSessions: 0, lastCatalogueRebuild: null, maintenance: [], tablesPresent: 19, missingTables: [] });
+  assert.deepEqual(await h(1000), { oldestPendingOutboxAgeMs: null, oldestQueuedCommunicationAgeMs: null, failedCommunications: 0, pendingUploadSessions: 0, lastCatalogueRebuild: null, maintenance: [], tablesPresent: EXPECTED_TABLES.length, missingTables: [] });
 });
 
 test('health: ages, counts and the last rebuild come from the data, and no customer value appears in the result', async () => {
@@ -78,7 +78,7 @@ test('health reports a genuinely absent communications table without querying it
     const fresh=await local.getD1Database('DB');
     const report=await collectHealth(fresh as unknown as AdminDb,1000);
     assert.equal(report.tablesPresent,0);
-    assert.equal(report.missingTables.length,19);
+    assert.equal(report.missingTables.length,EXPECTED_TABLES.length);
     assert.equal(report.failedCommunications,null);
     assert.equal(report.pendingUploadSessions,null);
     assert.equal(report.oldestPendingOutboxAgeMs,null);

@@ -13,7 +13,7 @@ Proof labels: **STAGING** = run against protected staging. **LOCAL** = automated
 
 ## Activation order
 Each step is separate; stop and check after every one.
-1. **Production data and storage.** Time Travel bookmark of the production D1, then apply all pending migrations (including `0023_gallery.sql` and `0024_closed_outcome.sql`) with `wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc`. Create the private gallery R2 bucket and add its `GALLERY` binding in the gitignored production config (template: `wrangler.production.example.jsonc`). Apply migrations **before** deploying code that reads them. Proof: STAGING (0023 and 0024 applied there, health and smoke passed). Production: UNTESTED.
+1. **Production data and storage.** Time Travel bookmark of the production D1, then apply all pending migrations (including `0023_gallery.sql`, `0024_closed_outcome.sql` and `0025_day_orders.sql`) with `wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc`. Create the private gallery R2 bucket and add its `GALLERY` binding in the gitignored production config (template: `wrangler.production.example.jsonc`). Apply migrations **before** deploying code that reads them. Proof: STAGING (0023 and 0024 applied there, health and smoke passed). Production: UNTESTED.
 2. **Secrets** by name only, with `wrangler secret put`: Turnstile secret, `RATE_SECRET`, `RESEND_API_KEY`, and `CATALOGUE_REBUILD_HOOK` once it exists. Never plain variables. Proof: LOCAL (a test rejects secrets as plain variables).
 3. **Closed production deploy.** `LIVE_ENABLED=0`, `NOTIFICATIONS_ENABLED=0`, `ADMIN_ENABLED=1`, `RETENTION_DAYS` unset, cleanup switches on. Candidate first on protected staging. Proof: STAGING (closed smoke passes); production deploy UNTESTED for this release.
 4. **Owner area check** behind Cloudflare Access: unauthenticated request redirected, forged token refused, approved email works, Photos, Prices, Calendar and order screens load, health route is clean. Proof: STAGING (the smoke run signed in through Access with a human login and the admin API checks passed); the owner has not tried it.
@@ -33,7 +33,7 @@ Each step is separate; stop and check after every one.
 | Bad data change | D1 Time Travel restore to the saved bookmark, then erase again per the runbook. | UNTESTED for this release |
 | DNS problem | Restore the exact records from the private snapshot, never the old historical values. | UNTESTED |
 
-Migrations 0023 and 0024 only add a table and a nullable column; rolling code back leaves them harmless. Do not drop them.
+Migrations 0023, 0024 and 0025 only add tables and a nullable column; rolling code back leaves them harmless. Do not drop them.
 
 ## Stays closed until each approval is given
 Public enquiries, customer email, indexing, the domain, and the policy wording. The site is **not** launch-ready.

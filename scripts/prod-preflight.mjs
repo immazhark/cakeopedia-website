@@ -40,6 +40,7 @@ if (prod && stage) {
   const names = (rows) => (Array.isArray(rows) ? rows : []).map((r) => r?.bucket_name);
   const only = (rows, b) => { const m = (Array.isArray(rows) ? rows : []).filter((r) => r?.binding === b); return m.length === 1 ? m[0].bucket_name : undefined; };
   check(distinct(only(prod.r2_buckets, 'UPLOADS'), only(stage.r2_buckets, 'UPLOADS')) && !names(stage.r2_buckets).some((n) => names(prod.r2_buckets).includes(n)), 'production and staging each have one UPLOADS binding with distinct R2 buckets');
+  check(distinct(only(prod.r2_buckets, 'GALLERY'), only(prod.r2_buckets, 'UPLOADS')), 'production has one GALLERY binding on its own R2 bucket, apart from the private UPLOADS bucket');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
   check(prod.d1_databases?.[0]?.binding === 'DB' && !!only(prod.r2_buckets, 'UPLOADS'), 'production D1 and R2 binding names match the Worker');

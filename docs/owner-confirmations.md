@@ -14,8 +14,8 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Contact | Public email contact@cakeopedia.com; Instagram @cakeopedia.austin (existing order channel); business mailbox is private operations. | CONFIRMED | repo, relayed 2026-11-29 |
 | Service area | North Austin, Texas. Private home address never published. | CONFIRMED | repo |
 | Brand palette | Sage #91AE8F, Butter Orange #FFB64F, Vanilla Cream #FFF9F0, Warm Beige #F3E5D5, Chocolate Brown #665447, White #FFFFFF. | CONFIRMED | repo, Library palette |
-| Derived Couture Atelier colours | Forest #0E1711, atelier #16241A, champagne #E9B764 derived from the palette. | AWAITING FINAL ACCEPTANCE | frozen design; she approves by reviewing the site |
-| Logo | Chef-hat script logo, "Custom baked goods", supplied by the owner and in use (footer, structured data, favicon). | AWAITING FINAL ACCEPTANCE | sponsor 2026-11-29 |
+| Derived Couture Atelier colours | Forest #0E1711, atelier #16241A, champagne #E9B764 derived from the palette. | CONFIRMED ("Yes approved" after viewing staging on her phone) | owner, 16 Dec 2026 |
+| Logo | Chef-hat script logo, "Custom baked goods", supplied by the owner and in use (footer, structured data, favicon). | CONFIRMED ("Yes approved" after viewing staging on her phone) | sponsor 2026-11-29; owner, 16 Dec 2026 |
 | Owner portrait | No personal photograph; do not ask again unless she chooses to change this. | CONFIRMED | repo (owner-acceptance s.2) |
 | Founder story | Hyderabad homemade treats, lockdown recipe experiments, cakes for friends and college celebrations, orders, continuing in Austin. Text only. | AWAITING FINAL ACCEPTANCE (wording approval only) | repo (owner-brief); live on home and /story/ |
 | Portfolio titles | Photographed cakes carry accurate descriptive working titles (for example "Blush roses", "Fruit and figs"). Specific names are optional: she may supply them. These are portfolio titles, distinct from the actual product and flavour names in the menu. | CONFIRMED (optional names) | sponsor 2026-11-29 |
@@ -30,7 +30,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Payment | Zelle, verified manually by the owner. No payment identifier is ever published. | CONFIRMED | repo |
 | Deposit | 50% advance confirms the order; remaining 50% due at least 48 hours before pickup or delivery. | CONFIRMED | repo, 26 Nov |
 | Rescheduling | At least seven days ahead, subject to approval. | CONFIRMED (final wording pending) | relayed 2026-11-29 |
-| Cancellation | If Cakeopedia cancels: full refund. If the customer cancels: no refund. No changes after confirmation (including small decoration changes, 9 Dec). Refund method open. | PARTIAL: rules CONFIRMED; public wording and legal review pending, so not published | repo, 26 Nov; owner, 9 Dec 2026 |
+| Cancellation | If Cakeopedia cancels: full refund. If the customer cancels: no refund. No changes after confirmation (including small decoration changes, 9 Dec). Refund method: Zelle, within a day or two (16 Dec). | PARTIAL: rules and refund method CONFIRMED; public wording and legal review pending, so not published | repo, 26 Nov; owner, 9 and 16 Dec 2026 |
 | Inspiration pictures | Up to three, from any source; optional comments. | CONFIRMED | repo |
 
 ## 3. Menu and pricing (do not ask again; she only flags changes at final acceptance)
@@ -78,7 +78,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Owner feedback batch (9 Dec, second message) | Enquiry draft must survive visits to the galleries (fixed); quote editor label "Customization needed" and no "Preparation notes" (done, data kept); daily confirmed-order count on the calendar (done; confirmed status only); cake size and serving choices including two-tier, with "Not sure — please advise" (done, from `serving.ts`); compact owner area (done). | CONFIRMED | owner, 9 Dec 2026 |
 | Launch hold | Commercial activation remains on hold pending owner-confirmed legal and operational readiness. Launch is at least 10 days away (a planning minimum, not a date). No automatic activation. | HOLD | owner, 9 Dec 2026 |
 
-Still open after 12 Dec: nut varieties (the owner's answer says only "nuts") and a product allergen matrix; storage for non-cake products (sponsor will confirm with the owner); refund method (owner will confirm); whether deletion covers Gmail copies; existing box labels; legal review and evidence for activation; policy effective date and launch approval.
+Still open after 16 Dec: whether deletion covers Gmail copies; existing box labels; legal review and evidence for activation; policy effective date and launch approval.
 
 ## 4. Ingredients and dietary
 | Item | Decision | Status | Source |
@@ -86,21 +86,21 @@ Still open after 12 Dec: nut varieties (the owner's answer says only "nuts") and
 | Ingredient statements | Kosher-certified ingredients/products; alcohol-free ingredients. Always shown with their scope: ingredients only, not a certification of the finished cakes or the kitchen. | CONFIRMED | repo |
 | Special diets | No special dietary requests accepted; eggless, vegan and gluten-free cakes not offered. | CONFIRMED | repo |
 | Not claimed | Kosher or halal certification of kitchen, business or cakes; allergen-safe; healthy; preservative-free. | CONFIRMED | repo |
-| Allergens, cross-contact, storage, refrigeration | Ingredient and cross-contact answers and cake storage: see section 3b. Product-specific matrix and non-cake storage still open. | PARTIAL | repo; owner, 9 Dec 2026 |
+| Allergens, cross-contact, storage, refrigeration | Ingredient and cross-contact answers and cake storage: see section 3b. 16 Dec: products "contain common allergens like wheat, milk, egg, nuts"; no dairy-free, gluten-free or allergy-free options; no per-product or nut-free/sesame-free claims (none needed, none made; no per-product matrix will be published). Non-cake storage and hot-weather advice are given to the customer at pickup and are not published on the site. | CONFIRMED (publication still behind legal review) | repo; owner, 9 and 16 Dec 2026 |
 
 ## 5. Legal, compliance, media, launch
 | Item | Decision | Status | Source |
 |---|---|---|---|
-| Texas cottage food | The business is home-based and not government-licensed yet; internal context only, never published. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), food handler training and label details are open; see compliance-texas-cottage-food.md. | UNANSWERED (owner/compliance) | repo; sponsor 2026-11-29 |
+| Texas cottage food | The business is home-based and not government-licensed yet; internal context only, never published. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), food handler training and label details are open; see compliance-texas-cottage-food.md. 16 Dec: the owner says no approval is needed beyond a food handler certificate, which she has **not** obtained yet and cannot until a private personal matter is resolved. Until then she takes orders only within her existing community, mostly not weddings or events. TCS and label questions still open. | PARTIAL (certificate pending; legal review) | repo; sponsor 2026-11-29; owner, 16 Dec 2026 |
 | Privacy, retention, backups wording | Draft in privacy-backup-wording.md; nothing legal is published until approved. | AWAITING FINAL ACCEPTANCE | repo |
 | Photographs and clips | All shown photographs, clips and the logo are owner-supplied and cleared. Excluded and staying out: bow/Samaa, Lego, Huda items. Lettering on the Mini cakes photo/clip, the flags on the tiered red-floral photo and "Hajj Mubarak" on the fruit cake: owner kept all three on 9 Dec 2026. | CONFIRMED (media approval only) | sponsor 2026-11-29 (cleared); frozen handover (lettering notes) |
 | Staging visual review on mobile | Sponsor reviewed protected closed staging version `a4336d7f` (main `ab57aa2`, incl. 44px hero indicators below 360px) on a phone after the 26/26 closed smoke: "all looks good to me on mobile as well". Covers the closed site's look and navigation only, not screen reader, the open enquiry/upload flow, the lettering/flags item above or policy wording. Owner (item 1 in s.6) still gives final visual acceptance unless the sponsor states it covers her. | ACCEPTED (sponsor, scoped) | sponsor in chat, 2026-12-08 |
 | Commercial launch | Separate authorisations, each given on its own: production setup, DNS cutover, first backup and drill, opening public enquiries, search consoles. The commercial launch restriction stands. | UNANSWERED (owner) | repo (owner-acceptance s.4) |
 
 ## 6. What the owner is actually asked (nothing else)
-1. Visual acceptance of the finished site, derived colours and logo.
+1. ~~Visual acceptance of the finished site, derived colours and logo~~ Closed 16 Dec 2026: "Yes approved".
 2. ~~Delivery boundaries and fees~~ Closed 9 Dec 2026: decided per enquiry, never published.
-3. Allergens, cross-contact, storage and Texas cottage-food matters.
+3. ~~Allergens, cross-contact, storage~~ Closed 16 Dec 2026. Texas cottage-food: she wants to start the website and community home orders now; legal review to confirm (see 16 Dec notes).
 4. Confirmation of the lettering/flags listed under media above.
 5. The two cupcake points, changes to the displayed menu or the tiered starting prices, and approval of privacy and cancellation wording.
 
@@ -120,3 +120,11 @@ Still open after 12 Dec: nut varieties (the owner's answer says only "nuts") and
 - **Refund method:** owner will confirm. Open.
 - **Data deletion turnaround:** CONFIRMED by the sponsor: use the standard approach already in force (owner erases closed enquiries on her own schedule; `RETENTION_DAYS` stays unset). No new turnaround period is promised. Public wording stays behind the legal-review gate.
 
+## 16 Dec 2026 answers from the owner (relayed by the sponsor)
+- **Refunds:** if Cakeopedia cancels, the full refund is returned through Zelle "in a day or two". CONFIRMED.
+- **Allergens:** "Contains common allergens like wheat, milk, egg, nuts." No dairy-free, gluten-free or allergy-free options. Free-from claims per product are "not needed": none are made. The earlier kitchen cross-contact answer (9 Dec) stands; she did not repeat or change it.
+- **Storage (cupcakes, cookies, other items) and hot weather:** instructions are given to the customer at pickup; the website does not need to include them. CONFIRMED: nothing published.
+- **Texas cottage-food / launch timing:** the owner wants the website to start now and to continue her home-made orders within her community while a pending personal authorisation is processed (details private: never in Git, the CMS or public text). Follow-up the same day: she believes the only requirement is a food handler certificate, not yet obtained (it waits on that private matter); meanwhile she sells only within her existing community, mostly not weddings or events. Consequence for the site: do not claim the certificate, and do not open public enquiries to the general public before the certificate is held and the legal review agrees. A public site invites strangers, which is wider than her current community-only practice; the sponsor decides whether the site goes live as a portfolio only (intake closed) until then. Commercial launch still needs its separate authorisations.
+- **Older closed orders without an outcome:** leave them as they are. CONFIRMED.
+- **Finished site look, colours and logo:** "Yes approved". CONFIRMED.
+- **Owner area:** Prices, Photos and order screens raised no issue. Calendar request: enter the number of orders for a day by hand, not only mark it busy. Built 16 Dec 2026 (migration 0025 `day_orders`, "Other orders" field per day); shown beside, never added into, the recorded order count. Needs the migration applied to staging before she sees it.

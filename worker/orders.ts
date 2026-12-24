@@ -68,6 +68,19 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
     if (m === 'DELETE') { await db.prepare('DELETE FROM busy_dates WHERE date = ?').bind(date).run(); return out(204); }
     return new Response(null, { status: 405 });
   }
+  // ---- hand-entered order count for a date (orders the owner took outside the admin); 0 clears it
+  const dayOrders = p.match(/^\/admin\/api\/day-orders\/(\d{4}-\d{2}-\d{2})$/);
+  if (dayOrders) {
+    const date = dayOrders[1]!;
+    if (!isDate(date)) return bad();
+    if (m !== 'PUT') return new Response(null, { status: 405 });
+    const b = await body(request); if (b === 'too_large') return out(413, { error: 'too_large' });
+    const count = b?.count;
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > 99) return bad();
+    if (count === 0) await db.prepare('DELETE FROM day_orders WHERE date = ?').bind(date).run();
+    else await db.prepare('INSERT INTO day_orders (date, count, updated_at, actor) VALUES (?, ?, ?, ?) ON CONFLICT(date) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at, actor = excluded.actor').bind(date, count, now(), actor).run();
+    return out(200, { date, count });
+  }
   // ---- "needs attention": what the owner should act on today. Four bounded queries; names and amounts only (the owner already sees these in the list).
   if (p === '/admin/api/attention' && m === 'GET') {
     const from = url.searchParams.get('from'), to = url.searchParams.get('to'); // the owner's local "today" and today + 14 days
@@ -92,6 +105,8 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
       JOIN quotes q ON q.enquiry_id = e.id AND q.version = (SELECT max(version) FROM quotes WHERE enquiry_id = e.id)
       WHERE q.fulfil_date BETWEEN ? AND ?) WHERE status IN ('confirmed', 'closed') ORDER BY date, time`).bind(from, to).all<{ date: string; status: string; outcome: string | null }>();
     const { results: busyDates } = await db.prepare('SELECT date, note FROM busy_dates WHERE date BETWEEN ? AND ? ORDER BY date').bind(from, to).all();
+    const { results: manualRows } = await db.prepare('SELECT date, count FROM day_orders WHERE date BETWEEN ? AND ?').bind(from, to).all<{ date: string; count: number }>();
+    const manual = Object.fromEntries(manualRows.map((r) => [r.date, r.count])); // shown beside, never added into, `counts`
     // Workload per fulfilment date: one order counts once on the date of its LATEST quote (earlier quote versions never count).
     // Counted: confirmed and closed-as-completed. Closed-as-cancelled is counted apart (`cancelled`); closed without an outcome (older closes), new, replied and quoted are excluded. Dates are stored business dates, never converted.
     const counts: Record<string, number> = {}, cancelled: Record<string, number> = {};
@@ -100,7 +115,7 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
       if (o.status === 'confirmed' || o.outcome === 'completed') counts[o.date] = (counts[o.date] ?? 0) + 1;
       else if (o.outcome === 'cancelled') cancelled[o.date] = (cancelled[o.date] ?? 0) + 1;
     }
-    return out(200, { orders, busy: busyDates, counts, cancelled });
+    return out(200, { orders, busy: busyDates, counts, cancelled, manual });
   }
   // ---- manual enquiry (for example an Instagram order): same validation as the public form
   if (p === '/admin/api/enquiries' && m === 'POST') {
