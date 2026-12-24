@@ -46,7 +46,7 @@ test('the required table list covers the money, enquiry and upload records', () 
 });
 
 test('the required restore schema includes the erasure ledger and catalogue recovery state', () => {
-  for (const t of ['erasure_ledger', 'catalogue_draft', 'catalogue_rebuilds', 'communications']) assert.ok(REQUIRED_TABLES.includes(t), t);
+  for (const t of ['erasure_ledger', 'catalogue_draft', 'catalogue_rebuilds', 'communications', 'gallery_items', 'day_orders']) assert.ok(REQUIRED_TABLES.includes(t), t);
   const incomplete = REQUIRED_TABLES.filter(t => t !== 'erasure_ledger').map(t => 'CREATE TABLE "' + t + '" (id TEXT);').join('\n');
   assert.throws(() => checkRestore(incomplete, REQUIRED_TABLES), /erasure_ledger/);
 });

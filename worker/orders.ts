@@ -76,7 +76,7 @@ export async function routeOrders(request: Request, db: AdminDb, actor: string, 
     if (m !== 'PUT') return new Response(null, { status: 405 });
     const b = await body(request); if (b === 'too_large') return out(413, { error: 'too_large' });
     const count = b?.count;
-    if (!Number.isInteger(count) || (count as number) < 0 || (count as number) > 99) return bad();
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > 99) return bad();
     if (count === 0) await db.prepare('DELETE FROM day_orders WHERE date = ?').bind(date).run();
     else await db.prepare('INSERT INTO day_orders (date, count, updated_at, actor) VALUES (?, ?, ?, ?) ON CONFLICT(date) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at, actor = excluded.actor').bind(date, count, now(), actor).run();
     return out(200, { date, count });

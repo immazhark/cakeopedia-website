@@ -16,7 +16,7 @@ function run({ config = {}, output = 'closed', robots = 'production', malformed 
       ACCESS_AUD: 'synthetic-production-aud', OPERATORS: 'owner@example.invalid', LIVE_ENABLED: '0', ADMIN_ENABLED: '1',
       NOTIFICATIONS_ENABLED: '0', RATE_CLEANUP_ENABLED: '1', UPLOAD_CLEANUP_ENABLED: '1' },
     d1_databases: [{ binding: 'DB', database_id: 'synthetic-prod' }],
-    r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }],
+    r2_buckets: [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }, { binding: 'GALLERY', bucket_name: 'synthetic-prod-gallery' }],
     assets: { directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'] },
     ...config,
   };
@@ -152,3 +152,14 @@ test('closed build rejects any enquiry form, file input or stale owner copy', ()
     assert.match(result.stdout, /FAIL.*built enquiry page/);
   }
 });
+
+for (const [label, r2_buckets] of [
+  ['no GALLERY binding', [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }]],
+  ['GALLERY sharing the private uploads bucket', [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }, { binding: 'GALLERY', bucket_name: 'synthetic-prod-bucket' }]],
+  ['GALLERY on a staging bucket', [{ binding: 'UPLOADS', bucket_name: 'synthetic-prod-bucket' }, { binding: 'GALLERY', bucket_name: 'synthetic-stage-bucket' }]],
+] as const) {
+  test('preflight rejects production with ' + label, () => {
+    const r = run({ config: { r2_buckets } });
+    assert.notEqual(r.status, 0); assert.match(r.stdout, /FAIL.*(GALLERY|UPLOADS)/);
+  });
+}
