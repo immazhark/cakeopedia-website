@@ -100,3 +100,14 @@ test('config path: unset means the current folder; set must be an absolute folde
     assert.throws(() => configPath('wrangler.production.jsonc', 'relative-folder'), /Config not found/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('--status without --source reads the production state, not a folder named after the flag', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { existsSync } = await import('node:fs');
+  const home = mkdtempSync(join(tmpdir(), 'cake-status-'));
+  try {
+    spawnSync(process.execPath, ['scripts/backup-run.ts', '--status'], { env: { ...process.env, LOCALAPPDATA: home }, encoding: 'utf8' });
+    assert.ok(existsSync(join(home, 'cakeopedia-backup')));
+    assert.ok(!existsSync(join(home, 'cakeopedia-backup---status')));
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});

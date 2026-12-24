@@ -14,7 +14,7 @@ import { isStaleTemp } from './backup-r2-run-lib.ts';
 import { capacity, configPath, emptyStatus, freshness, logLine, objectKey, recordFailure, recordSuccess, shouldRun, type Status } from './backup-run-lib.ts';
 import { ask } from './prompt.ts';
 
-const args = process.argv.slice(2), flag = (n: string) => args.includes(n), opt = (n: string) => args[args.indexOf(n) + 1];
+const args = process.argv.slice(2), flag = (n: string) => args.includes(n), opt = (n: string) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined); // absent must not read args[0]
 if (flag('--config-dir')) process.env.CAKEOPEDIA_CONFIG_DIR = opt('--config-dir') ?? ''; // inherited by every stage below
 const source = opt('--source') ?? (flag('--status') ? 'production' : '');
 // state is kept per source so a staging or synthetic run can never make the production run skip itself
