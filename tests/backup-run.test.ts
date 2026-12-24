@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { FREE_CAP_BYTES, capacity, dayOf, emptyStatus, freshness, logLine, objectKey, recordFailure, recordSuccess, shouldRun } from '../scripts/backup-run-lib.ts';
+import { FREE_CAP_BYTES, capacity, configPath, dayOf, emptyStatus, freshness, logLine, objectKey, recordFailure, recordSuccess, shouldRun } from '../scripts/backup-run-lib.ts';
 import { readPassphrase, storePassphrase, validatePassphrase } from '../scripts/backup-secret.ts';
 
 const H = 3_600_000, T0 = Date.UTC(2026, 10, 27, 3, 0, 0);
@@ -87,4 +87,16 @@ test('an interrupted attempt recorded after a successful run is retryable', () =
   const interrupted = { ...prior, lastAttemptAt: T0 + H };
   assert.equal(shouldRun(interrupted, T0 + 2 * H, false).run, true);
   assert.equal(freshness(interrupted, T0 + 2 * H), 'stale');
+});
+
+test('config path: unset means the current folder; set must be an absolute folder holding the file (the mirror has no private configs)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cake-cfg-'));
+  try {
+    writeFileSync(join(dir, 'wrangler.production.jsonc'), '{}');
+    assert.equal(configPath('wrangler.production.jsonc', undefined), 'wrangler.production.jsonc');
+    assert.equal(configPath('wrangler.production.jsonc', ''), 'wrangler.production.jsonc');
+    assert.equal(configPath('wrangler.production.jsonc', dir), join(dir, 'wrangler.production.jsonc'));
+    assert.throws(() => configPath('wrangler.staging.jsonc', dir), /Config not found/);
+    assert.throws(() => configPath('wrangler.production.jsonc', 'relative-folder'), /Config not found/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -11,10 +11,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { secretsDir } from './b2-lib.ts';
 import { isStaleTemp } from './backup-r2-run-lib.ts';
-import { capacity, emptyStatus, freshness, logLine, objectKey, recordFailure, recordSuccess, shouldRun, type Status } from './backup-run-lib.ts';
+import { capacity, configPath, emptyStatus, freshness, logLine, objectKey, recordFailure, recordSuccess, shouldRun, type Status } from './backup-run-lib.ts';
 import { ask } from './prompt.ts';
 
 const args = process.argv.slice(2), flag = (n: string) => args.includes(n), opt = (n: string) => args[args.indexOf(n) + 1];
+if (flag('--config-dir')) process.env.CAKEOPEDIA_CONFIG_DIR = opt('--config-dir') ?? ''; // inherited by every stage below
 const source = opt('--source') ?? (flag('--status') ? 'production' : '');
 // state is kept per source so a staging or synthetic run can never make the production run skip itself
 const stateDir = join(process.env.LOCALAPPDATA ?? '.', source === 'production' || source === '' ? 'cakeopedia-backup' : 'cakeopedia-backup-' + source), statusFile = join(stateDir, 'status.json'), logFile = join(stateDir, 'backup.log');
@@ -69,7 +70,7 @@ if (!decision.run) { log({ evt: 'skipped', source, reason: decision.reason }); c
 
 const tmp = join(stateDir, `run-${now}.ckbak`);
 const step = (stage: string, argv: string[], script = 'scripts/backup.ts') => {
-  try { execFileSync(process.execPath, [script, ...argv], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, WRANGLER_CONFIG: src.config }, timeout: 20 * 60_000 }); }
+  try { execFileSync(process.execPath, [script, ...argv], { stdio: ['ignore', 'ignore', 'ignore'], env: { ...process.env, WRANGLER_CONFIG: configPath(src.config) }, timeout: 20 * 60_000 }); }
   catch (e) { const code = (e as { status?: number }).status ?? -1; throw Object.assign(new Error(stage), { stage, code }); }
 };
 // Record an incomplete attempt before any external operations, so a terminated process remains retryable.
