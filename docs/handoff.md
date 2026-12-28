@@ -19,14 +19,18 @@
 - **Merged:** #145 as `f9f5288`; main CI 4/4 green.
 - **Production Turnstile imported (29 Dec, by the operator):** checked with Cloudflare. Undeployed version `a34a6506-8a56-4642-b5d2-26c1c8a0115b` holds `RATE_SECRET` and `TURNSTILE_SECRET`. Production still serves `ddc46354` at 100%. `.env.production` already had the matching site key. That both keys belong to one widget is proven only by a real enquiry on production.
 - **Production preflight rerun:** 35 PASS, 1 FAIL (draft privacy notice, intended).
-- **Next secret:** `RESEND_API_KEY`, with `node scripts/resend-import.ts` (checked so far with made-up keys only).
+- **Production Resend key imported (29 Dec, by the operator):** Resend recognises it as send-only. Newest undeployed version `02b96790-9cd8-4779-8dcc-0034ed51c49e` holds `RATE_SECRET`, `RESEND_API_KEY` and `TURNSTILE_SECRET`. It is a secret holder, not a release: it carries the 30 Nov code and has no GALLERY binding. A send-only key cannot show its own domain limit, so the operator must check that in the Resend dashboard.
+- **Merged:** #146 as `4c4b458`; main CI 4/4 green.
+- **Final checks on `4c4b458`, Node 24.22.3:** production build exit 0, preflight 35 PASS and 1 FAIL (draft privacy notice), media 234 / 222 approved / 0 problems, 288 files, `npm audit` 0. Two builds on 29 Dec gave the same artifact: SHA-256 `8d8e83c8a12b7026bd2fbbd7ae4920daa8038fcd0f4ed17e317ff4e3e5e9d21f` (from `dist`: `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`). The privacy approval will change it.
+- **Production read-only state:** `ddc46354` at 100%, no web address (workers.dev 404, no route), no pending migrations, 0 enquiries, uploads, photos or queued notices, both R2 buckets private. Rollback target after a deploy: `ddc46354`.
+- **Attaching the domain publishes the site and opens it to search engines.** The production build is always indexable. A public site hidden from search would need a small code change and a decision.
 
 **To repeat the open-mode test (separate approval each time)**, from `%LOCALAPPDATA%\cakeopedia-build` (a later `verify-clean` deletes `dist-open`; rebuild with `PUBLIC_SITE_ENV=staging PUBLIC_ENQUIRY_FORM=on npx astro build --mode staging --outDir dist-open`):
 1. Open: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc --assets dist-open --var LIVE_ENABLED:1`.
 2. Test: `MANUAL=1 MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 node scripts/staging-smoke.mjs`, then send the form from a normal browser with the name it prints.
 3. Close, whatever the result: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc`, then run the closed smoke.
 
-- **Next precise action:** privacy notice approval (owner and qualified review), then the production secrets. Each production step needs its own authorization.
+- **Next precise action:** confirm the Resend key's domain limit in the dashboard, then privacy notice approval (owner and qualified review). Each production step needs its own authorization.
 
 # Release closure — 28 December 2026 (main `e6deb7a`, PR #143)
 
