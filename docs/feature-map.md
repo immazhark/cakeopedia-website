@@ -30,7 +30,7 @@ current-state section at the end, the end section, [owner-confirmations](owner-c
 | F24 | Confirmed-order calendar | Implemented locally | Month view of confirmed orders by stored Austin date/time (DST-safe, no conversion). |
 | F14, F16, F25-F34 | Later phase | Intentionally deferred | |
 | Erase customer data | Owner action | Implemented locally | Owner types the reference; names, contacts, request text, pictures and notes are removed, amounts and dates kept; refused while an order is confirmed; safe to repeat. Retention period and export/restore not decided or built. |
-| Accessibility and performance gates | Quality | Implemented locally | axe-core WCAG A/AA scan on every public page and the owner views, keyboard-only and reduced-motion checks, layout at 320/390/430px, run on every pull request (Chrome in CI). Lab performance only: no first-party JavaScript on content pages, home LCP about 2 s on throttled emulation. No field data or screen-reader pass. |
+| Accessibility and performance gates | Quality | Implemented locally | axe-core WCAG A/AA scan on every public page and the owner views, keyboard-only and reduced-motion checks, layout at 320/390/430px, run on every pull request (Chrome in CI). Lab performance only: no first-party JavaScript on content pages, home LCP about 2 s on throttled emulation. No field data. Narrator pass on the closed site, 29 Dec 2026. |
 
 ## Current state — 2 December 2026
 Local, CI and staging evidence is bound to specific revisions in [handoff](handoff.md); this table does not replace it.
@@ -41,4 +41,4 @@ Retired and not to be restored: Studio, Cake Kit, the wizard, the cake picker an
 | Public site (Couture Atelier) | Implemented; owner amendments of 29-30 November integrated. Owner visual acceptance pending. |
 | Closed staging | Protected staging passed 25/25 closed smoke on 1 December; matching candidate for the latest main not yet redeployed. |
 | Alerts (F20) | Off by design (NOTIFICATIONS_ENABLED=0); mail acceptance needs separate authorisation. |
-| Open acceptance | Screen reader (iPhone/Safari passed 29 Dec 2026), independent R2 object-deletion proof, remote recovery drill, owner/legal and production gates. |
+| Open acceptance | Screen reader on the open enquiry form (iPhone and Narrator passed on the closed site, 29 Dec 2026), independent R2 object-deletion proof, remote recovery drill, owner/legal and production gates. |

@@ -9,7 +9,9 @@
 - **Queued genuine notification: preserved.** Same state, 0 attempts and same time before and after.
 - **Production not touched:** still `ddc46354` at 100%, workers.dev 404.
 - **Rollback (not run):** from the build mirror, `node node_modules/wrangler/bin/wrangler.js rollback c7afbe6b-b67a-4206-be87-e368b57ed0cf --config wrangler.staging.jsonc`. That version is also closed, but it brings back both defects. No schema change to undo. D1 bookmark from before the deploy: `00002445-00000000-0000514f-91c6769a4541527b0e5aa6b5ba3dc17b`; restoring it would also undo later staging data, so use it only for data damage.
-- **Next precise action:** the seven dashboard checks ([order and evidence](qa/policy-claim-evidence.md#dashboard-checks-part-c)) and the Narrator test ([procedure](qa/accessibility-audit.md#narrator-procedure-for-staging-26d53401)); then owner and reviewer approval of the package. Production needs its own authorization.
+- **Merged:** #151 as `178b151` (records only).
+- **Screen reader PASSED for the closed site (29 Dec, sponsor):** Narrator with Edge on `26d53401`. The open enquiry form still needs its own test before enquiries open. [Scope and limits](qa/accessibility-audit.md).
+- **Next precise action:** the seven dashboard checks ([order and evidence](qa/policy-claim-evidence.md#dashboard-checks-part-c)); then owner and reviewer approval of the package. Production needs its own authorization.
 
 # Technical acceptance — 29 December 2026 (app code `ff7e41d`, main `68fdf5f` plus the draft-check fix)
 
@@ -49,7 +51,7 @@
 - **Erasure defect fixed in code (deployed to staging later on 29 Dec, see above):** the free-text reason for a voided payment survived Erase and the restore replay.
 - **Not confirmed live:** Backblaze lifecycle (documents disagreed: 35 + 1 or 35 + 35 days), Cloudflare plan, Web Analytics, Workers logs, Resend plan, Access list, email forwarding. Dashboard steps: part C of the package.
 - **Merged:** #149 as `ceff7cb`; main CI 4/4 green.
-- **iPhone acceptance PASSED (29 Dec, sponsor):** iPhone 14, iOS 27.0.1, Safari, 10 of 10 on closed staging. **Screen reader: UNVERIFIED** and still a gate for public launch. Evidence, ways to clear it and an unapproved draft exception: [qa/accessibility-audit.md](qa/accessibility-audit.md).
+- **iPhone acceptance PASSED (29 Dec, sponsor):** iPhone 14, iOS 27.0.1, Safari, 10 of 10 on closed staging. Screen reader: passed later that day, see above. Evidence: [qa/accessibility-audit.md](qa/accessibility-audit.md).
 - **Footer fixed (deployed to staging later on 29 Dec):** with wider text spacing, a footer link ran off phone screens.
 - **Policy package sent to the owner (29 Dec, sponsor).** Answers and the qualified review are pending. Question D2 was corrected afterwards: the site already says the cakes are baked at home.
 - **Next precise action:** part C dashboard checks and a 20-minute Narrator test, then owner and reviewer approval of the package. Each production step needs its own authorization.

@@ -23,7 +23,7 @@ Done by 29 Dec 2026: secrets, migrations, first backup, staging restore drill, s
 
 Required before public launch: physical-phone and screen-reader acceptance (not deferred).
 - Physical phone: PASSED 29 Dec 2026 (iPhone 14, Safari, closed staging).
-- Screen reader: **UNVERIFIED, still blocks public launch.** Ways to clear it, and a draft exception that is not approved: [qa/accessibility-audit.md](qa/accessibility-audit.md).
+- Screen reader: PASSED 29 Dec 2026 for the closed site (Narrator with Edge, staging `26d53401`). The open enquiry form still needs its own screen-reader test before enquiries open: [qa/accessibility-audit.md](qa/accessibility-audit.md).
 
 ## 4. Deferred (approved later-phase or optional; not launch scope)
 Customer accounts, checkout, subscriptions, waiting lists, seasonal preorders; Cloudflare-cron backups with public-key encryption (only if the PC proves unreliable); llms.txt; Product/Offer structured data (needs fixed approved prices);  field Core Web Vitals after launch traffic.

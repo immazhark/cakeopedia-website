@@ -47,7 +47,7 @@ P0 means prerequisite/release-critical; P1 core product; P2 completion; P3 condi
 | P2 / C03 | Approved menu story FAQ terms privacy | Owner/editor | B01/B02 | No placeholder claims; actual handling matches text | Before launch |
 | P2 / D04 | Signature motion and responsive polish | Implementer | D03/U01 | First frame useful; reduced motion/focus/back parity | Before launch |
 | P2 / Q01 | Technical SEO and schema checks | Implementer | Built routes/approved facts | HTML/status/canonical/sitemap/schema genuine; private address absent | Before launch |
-| P2 / Q02 | Accessibility and device verification | Implementer/owner | Working slice | Screen-reader trial (iPhone, keyboard and zoom checks done, see qa/accessibility-audit.md) | Before launch |
+| P2 / Q02 | Accessibility and device verification | Implementer/owner | Working slice | Screen-reader check of the open enquiry form (iPhone, Narrator on the closed site, keyboard and zoom checks done, see qa/accessibility-audit.md) | Before launch |
 | P2 / Q03 | Performance and quota measurement | Implementer | Working staging | Lab budgets and Worker CPU/query headroom measured; field unclaimed | Before launch |
 | P2 / Q04 | Domain sender preview/production separation | Sponsor/implementer | Name/domain approval | DNS/HTTPS/sender verified; preview protected; production indexing explicit | Before launch |
 | P3 / G01 | Eligible local profiles/community directory | Owner/sponsor | Actual operations/final domain | GBP eligibility/hide-address correct; organisers consent | After launch |

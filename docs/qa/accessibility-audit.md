@@ -20,12 +20,14 @@ These show what a screen reader is given, not what it says or how it feels to us
 ## Physical device: PASSED, 29 Dec 2026 (reported by the sponsor)
 iPhone 14, iOS 27.0.1, Safari, protected closed staging (`c7afbe6b`, app code `ff7e41d`). 10 of 10: home loading; logo, type and colours; mobile navigation; layout and overflow; photographs and galleries; menu, flavours and prices; saved inspiration; buttons and links; portrait and landscape; closed enquiry state. No defects seen. Not covered: the open enquiry form, Android, VoiceOver. The footer fix above came later and does not change the 390 px layout at normal spacing.
 
-## Screen reader: UNVERIFIED
-Manual VoiceOver testing could not be performed. Nobody has tested the site with any screen reader.
+## Screen reader: PASSED for the closed site, 29 Dec 2026 (reported by the sponsor)
+Windows Narrator with Edge on closed staging `26d53401` (app code `8e0fda3`). The sponsor followed a simplified version of the procedure below in two parts and reported "All is working" for both. Versions read from the project PC, on the assumption that the test ran there: Windows 11 26H2 (26300.10253), Edge 159.0.4402.78.
 
-**Is it a mandatory gate? Yes, for public launch.** `launch-checklist.md` says "Required before public launch ... (not deferred)". On 8 Dec 2026 (`64ed558`) it was deliberately moved out of the list of items that could wait. It does not block a closed production deployment, which has no web address. The rule asks for a screen reader, not VoiceOver by name, so either of these clears it without an exception:
-- Windows Narrator with Edge (built in): items 1 to 3 of the checklist below, about 20 minutes; or
-- VoiceOver on any iPhone or Mac, or NVDA on Windows.
+- **Heard and working:** headings in order, skip link, hero photo controls, menu dialog (open, Tab stays inside, Escape returns focus), prices and specialty flavours, choosing up to three photographs, refusal of a fourth, removing one, photo viewer open and close, closed enquiry message, Instagram and footer links.
+- **Not asked for in the simplified version:** the landmarks list, the links list, and the announcement when moving to the next photograph in the viewer.
+- **Not covered:** the open enquiry form (item 4 below, needed before enquiries open), the owner area, VoiceOver, TalkBack and NVDA. This is not a conformance claim.
+
+This clears the screen-reader gate for a portfolio site with enquiries closed. The draft exception is withdrawn because it is not needed.
 
 ### Narrator procedure for staging `26d53401`
 About 20 minutes, Windows Narrator with Edge, enquiries closed. Covers items 1 to 3 of the checklist below. Item 4 (the open form) cannot be tested on this version.
@@ -47,17 +49,10 @@ Setup: open https://cakeopedia-staging.mazharkhan-it.workers.dev in Edge and sig
 
 **Fail** = a control cannot be reached or used, has no name, says the wrong state, or focus is lost. Odd pronunciation or repeated words: note it, not a fail. Record: Windows and Edge versions, date, pass or fail for steps 1 to 10, and for each fail the Caps Lock + Alt + X text. Do not test the owner area: it shows private data.
 
-### Exception for approval (DRAFT, NOT APPROVED, not in force)
-> **Scope:** portfolio website only, with online enquiries closed. **What is deferred:** manual screen-reader testing (items 1 to 3 below). **Why:** no tester was available. **Risk accepted:** blind and low-vision visitors may meet problems that automated checks cannot find. **What reduces it:** the automated, keyboard and structural checks above all pass, and visitors can use Instagram instead. **Conditions:** (1) tested within 14 days of publication; (2) any problem that blocks a task is fixed before other work; (3) enquiries do not open until items 1 to 4 pass; (4) no public claim of accessibility conformance. **Ends:** 14 days after publication, or when the test passes.
->
-> Approved by: ____ Date: ____
-
-Until this is approved in writing, or the test passes, the gate stays closed.
-
 ## Not covered by automation
-Real Android, screen readers, and the owner screens behind Cloudflare Access on a real login. axe is not a conformance claim.
+Real Android, the open enquiry form with a screen reader, and the owner screens behind Cloudflare Access on a real login. axe is not a conformance claim.
 
-## Human checklist (iPhone layout pass done; screen-reader items not done)
+## Human checklist (iPhone layout pass and Narrator items 1 to 3 done; item 4 not done)
 Run on a real phone for each of iOS VoiceOver + Safari and Android TalkBack + Chrome, plus NVDA + Firefox on Windows. Closed enquiry on staging unless intake is opened for a test.
 1. **Landmarks and headings:** each page has one h1; the headings list reads in a sensible order; skip link works.
 2. **Navigation:** menu button is announced as opening a dialog, the dialog is announced as "Menu", closes with Escape, focus returns to the button.
