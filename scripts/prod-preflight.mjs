@@ -43,6 +43,8 @@ if (prod && stage) {
   check(distinct(only(prod.r2_buckets, 'GALLERY'), only(prod.r2_buckets, 'UPLOADS')), 'production has one GALLERY binding on its own R2 bucket, apart from the private UPLOADS bucket');
   check(prod.workers_dev === false, 'workers.dev is off for production (only the custom domain serves it)');
   check(prod.preview_urls === false, 'alternate preview URLs are explicitly disabled');
+  // wrangler deploy attaches configured routes at once, and the production build is indexable: a "closed" deploy would publish the site.
+  check(!('routes' in prod) && !('route' in prod), 'no route in the config: a closed deploy must not attach the public domain (separate authorised step)');
   check(prod.d1_databases?.[0]?.binding === 'DB' && !!only(prod.r2_buckets, 'UPLOADS'), 'production D1 and R2 binding names match the Worker');
   const requiredRoutes = ['/api/*', '/admin/api/*', '/health', '/media/video/*', '/atelier/video/*'];
   const routes = prod.assets?.run_worker_first;
