@@ -60,6 +60,7 @@ if (command === 'setup') {
   drill.counts ??= Object.fromEntries(COUNTED.map((t) => [t, Number(d1(`SELECT count(*) AS n FROM ${t}`)[0]?.n)]));
   writeFileSync(stateFile, JSON.stringify(drill));
   wrangler(['d1', 'execute', 'DB', '--remote', '--command', reapplyErasureSql(drill.ref, Date.now()).join(' ')]);
+  wrangler(['r2', 'object', 'delete', `${bucket}/${drill.key}`, '--remote']); // the owner Erase deletes the picture too; without this /health/storage reports an untracked file
   check(d1(`SELECT json_extract(payload_json, '$.erased') AS e FROM enquiries WHERE id = '${drill.enquiryId}'`)[0]?.e === 1 && d1(`SELECT count(*) AS n FROM erasure_ledger WHERE reference = '${drill.ref}'`)[0]?.n === 1, 'synthetic enquiry erased live and recorded in the erasure ledger');
   execFileSync(process.execPath, ['scripts/backup-ledger.ts', '--source', 'staging'], { stdio: 'inherit', timeout: 5 * 60_000 });
   process.exitCode = bad ? 1 : 0;

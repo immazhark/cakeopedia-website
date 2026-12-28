@@ -1,3 +1,25 @@
+# Technical acceptance — 29 December 2026 (main `ff7e41d`, branch `fix/release-closure-dec29`)
+
+- **Staging is closed again (authorized 29 Dec):** version `055b1d4b-30a1-47b7-8e62-c80a9a6d5942`, tag `ff7e41d`, 100% of traffic. Built with `STAGING_BUILD=1 node scripts/verify-clean.mjs` on Node 24.22.3 (416 unit, 22 + 54 + 10 output tests, 0 failures; media 233 files / 222 approved / 0 problems). `LIVE_ENABLED=0`, `NOTIFICATIONS_ENABLED=0`, `ADMIN_ENABLED=1`; no pending migrations. This replaces the open version `8289acb3`.
+- **Checked without a login:** 11 GET and 3 POST routes, and a forged Access token, all redirect to Access.
+- **Closed smoke with a login: 25 PASS, 1 real FAIL.** Pages, noindex, no form, 503 on public writes, 403 on bare owner writes, and all tables passed. The FAIL is "private bucket and uploads table agree". Cause: `backup-drill.ts erase` removed the synthetic picture's row but not its file, unlike the owner Erase. The file is the drill's own image (SHA-256 matches). The script is fixed. The file stays until the restore drill is done; `cleanup` removes it. Run the closed smoke again after that.
+- **Gallery on staging: 18/18 PASS** (`scripts/staging-gallery-smoke.mjs`, now with replacement): draft, publish, replace (returns to draft), corrupt file refused, publish again, delete. The test photo is gone. The price catalogue was not touched.
+- **Staging media: 231/231.** The first run reported a bad byte range for one video. The deployed Worker was correct in 20 of 20 uncached requests; the test browser had an old cached copy. The checker now bypasses the browser cache. The private staging config also gained the `/atelier/video/*` route that the checklist requires.
+- **Production domain route removed** from the private `wrangler.production.jsonc` (old copy in `%LOCALAPPDATA%\cakeopedia-secrets\`). With `workers_dev` and `preview_urls` also off, a closed deploy has no public address. Preflight on a fresh production build: 35 PASS, 1 FAIL (draft privacy notice, intended). `wrangler deploy --dry-run` shows only production D1 and R2, intake 0, notifications 0. Nothing was deployed.
+- **WebKit date field:** a limit of Playwright's Windows WebKit, not an application defect. Evidence and a one-line reproduction are in `docs/local-development.md`. Assertions unchanged.
+- **Node 24.22.3** is installed beside the old version in `%LOCALAPPDATA%\Programs\node-24.22.3` (official SHA-256 checked) and was used for every check here. The system Node is still 24.18.0: other programs were using it and the installer needs administrator approval.
+- **Queued non-synthetic notification:** unchanged (same state, attempts and time before and after). Not sent, changed or discarded.
+- **Local suites on Node 24.22.3:** `check:browser` 127 PASS / 0 FAIL (includes axe A/AA); `check:responsive` clean in Chromium, Firefox and WebKit; enquiry engines 34 PASS, draft 3, owner layout 2, hero motion 3, 0 failures; `npm audit` 0 vulnerabilities. Performance lab on the staging build, median LCP of 3 cold runs on a throttled phone profile (lab only, not field data): / 1440 ms, blocking 433 ms, 366314 bytes, max CLS 0.0002; /collections/ 1052 ms, blocking 0 ms, 141268 bytes, max CLS 0.0000; /menu/ 1236 ms, blocking 35 ms, 96743 bytes, max CLS 0.0000; /enquiry/ 1148 ms, blocking 0 ms, 85664 bytes, max CLS 0.0000. Not done here: human screen-reader pass and a real iPhone.
+
+**Open-mode test (needs separate approval and a person at the Edge window).** From `%LOCALAPPDATA%\cakeopedia-build`, with the open build already in `dist-open` (a later `verify-clean` deletes it; rebuild with `PUBLIC_SITE_ENV=staging PUBLIC_ENQUIRY_FORM=on npx astro build --mode staging --outDir dist-open`):
+1. Open: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc --assets dist-open --var LIVE_ENABLED:1` (dry run passed).
+2. Test: `MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 node scripts/staging-smoke.mjs`. The person ticks Turnstile twice, within 3 minutes each time.
+3. Close, whatever the result: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc`, then run the closed smoke.
+
+**Restore drill (needs the reader key).** From the same folder: the operator runs `node scripts/b2-reader-import.ts` (hidden prompt), then `node scripts/backup-drill.ts verify`, `node scripts/backup-drill.ts cleanup` and `node scripts/b2-reader-import.ts --remove`.
+
+- **Next precise action:** reader key, then `verify` and `cleanup`; then the closed smoke; then the open-mode session.
+
 # Release closure — 28 December 2026 (main `e6deb7a`, PR #143)
 
 - **Staging discrepancy explained:** `8289acb3-9807-4926-8718-c960f7e07dcb` (24 Dec 23:36 UTC) is app code `e6deb7a` built with the enquiry form on and deployed with `LIVE_ENABLED=1`, notifications off, for the open-mode test the sponsor authorized on 25 Dec. The session ended before the test finished, so staging was never closed again. The 27/27 closed smoke belongs to `b108c38f` only.

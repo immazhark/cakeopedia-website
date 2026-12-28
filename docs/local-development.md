@@ -75,5 +75,12 @@ The mirror now rejects identical or nested source/destination paths (including c
 
 The explicit closed staging build now overrides any stale enquiry flag with `PUBLIC_ENQUIRY_FORM=off` and performs the existing built-output tests followed by the strict media audit on its own `dist`. A failed check prevents a ready message. This is not permission to deploy; use the exact checked artifact under the existing approval gate.
 
+### WebKit on Windows has no native date input
+`scripts/ui-layout-audit.mjs` fails on Windows for WebKit on `/enquiry/` only, because Playwright's Windows WebKit build does not support the control. The application is not the cause: on an empty page with no site code (WebKit 27.2, 29 Dec 2026), `<input type="date">` reports `type` `text`, and so do `month`, `time` and `color`. Chrome and Firefox report `date`. Reproduce it from the repository folder:
+
+`node -e "import('playwright-core').then(async({webkit})=>{const b=await webkit.launch(),p=await b.newPage();await p.setContent('<input type=date>');console.log(await p.evaluate(()=>document.querySelector('input').type));await b.close()})"`
+
+The assertion stays as it is. Linux CI (`enquiry-engines`) is the proof for WebKit: 546 of 546 cases passed on `ff7e41d`. If a browser shows a text box, the form still refuses anything that is not a real `YYYY-MM-DD` date, in the page and again in the Worker. This is not a test on a real iPhone.
+
 ### Linux scratch verification
 The clean-mirror script requires Windows Robocopy. On Linux, use a clean isolated checkout with no private environment files for local verification; this does not produce the operator staging candidate. If the checkout and system temporary directory are on different filesystems, Astro's production-output test can fail with `EXDEV` when moving assets. Create an ignored temporary directory on the checkout filesystem (`mkdir -p .cache/tmp`) and set `TMPDIR="$PWD/.cache/tmp"` for `npm run verify`. Do not change the test or suppress that error. CI's `SKIP_IMAGE_CHECK=1` is only an explicit incomplete-media test mode; run the separate strict `npm run check:media` on the actual release output with no bypass. Original media, private provenance and matching staging configuration are still required for staging readiness.

@@ -1,5 +1,8 @@
 # Project progress
 
+## Checkpoint — 29 December 2026
+Main `ff7e41d` (#143 merged, CI green). Staging is closed again on `055b1d4b`, built from that commit. The gallery workflow and all staging media pass. The production config can no longer attach the public domain by accident. Open: restore drill (reader key), open-mode test (approval and a person), privacy approval, production secrets. Launch hold unchanged. Details: `docs/handoff.md`.
+
 ## Checkpoint — 28 December 2026
 Main `e6deb7a`; PR #143 adds the fixed staging smoke, a fuller restore drill, a preflight check against attaching the public domain by accident, and corrected records. Production has migrations 0023 to 0025, a gallery bucket and working daily backups, but still runs the 30 Nov Worker with no domain. Staging runs `8289acb3` with intake open behind Access; the open test is unfinished. Launch hold unchanged. Details: `docs/handoff.md`.
 

@@ -1,5 +1,6 @@
 // Deployed-media check through an already Access-authenticated browser profile (no service token). HEADs every /media/ URL the built
 // pages reference from inside the page, so the Access cookie applies. Video must satisfy the same exact two-byte range contract as the direct origin check.
+// The browser cache is bypassed: a copy cached from an older version once failed the range check while the deployed Worker was correct.
 // Usage: BASE=https://staging-host DIST=dist node scripts/check-media-browser.mjs     (log in to Access in the window if asked)
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -21,11 +22,11 @@ try {
     const out = [], queue = [...list];
     await Promise.all(Array.from({ length: 8 }, async () => { for (let u; (u = queue.shift()); ) {
       try {
-        const r = await fetch(new URL(u, origin), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(15000) });
+        const r = await fetch(new URL(u, origin), { method: 'HEAD', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(15000) });
         const row = { u, s: r.type === 'opaqueredirect' ? 302 : r.status, t: (r.headers.get('content-type') ?? '').split(';')[0].trim(), l: r.headers.get('content-length'), c: r.headers.get('cache-control') };
         if (row.s === 200 && u.endsWith('.mp4')) {
           try {
-            const g = await fetch(new URL(u, origin), { headers: { Range: 'bytes=0-1' }, redirect: 'manual', signal: AbortSignal.timeout(15000) });
+            const g = await fetch(new URL(u, origin), { headers: { Range: 'bytes=0-1' }, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(15000) });
             row.rs = g.type === 'opaqueredirect' ? 302 : g.status;
             row.cr = g.headers.get('content-range'); row.rt = (g.headers.get('content-type') ?? '').split(';')[0].trim();
             row.rl = g.headers.get('content-length'); row.rr = g.headers.get('accept-ranges');
