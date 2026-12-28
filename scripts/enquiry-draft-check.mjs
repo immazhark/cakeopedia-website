@@ -42,6 +42,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     await page.locator('[data-kind="phone"]').click(); await page.fill('#f-contact', values['#f-contact']); await page.check('#f-ack');
     await page.locator('#f-ph').focus(); await page.waitForFunction(() => typeof window.syntheticUnlock === 'function'); await page.evaluate(() => window.syntheticUnlock());
     await addPhoto(1); await addPhoto(2);
+    // The page shows the count first and saves the previews in the background. Leave only once both are saved; step 1 then proves they come back.
+    const savedPreviews = () => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('cakeopedia-enquiry', 1); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(0); r.onsuccess = () => { const q = r.result.transaction('thumbs').objectStore('thumbs').count(); q.onsuccess = () => { r.result.close(); ok(q.result); }; }; }));
+    for (const t0 = Date.now(); await savedPreviews() !== 2;) { assert.ok(Date.now() - t0 < 10_000, `${engine}: both previews are saved`); await page.waitForTimeout(50); }
     const original = await state();
     assert.equal(original.uploads, 2);
     same(original.fields['f-size'], '8 inch + 6 inch (two tier)'); assert.equal(original.fields['f-serv'], 'other');
