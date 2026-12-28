@@ -61,8 +61,8 @@ These are account settings that could not be read with the access available. Eac
 | Step | Must be done first |
 |---|---|
 | Closed production deployment (no web address) | Privacy notice 1A or 1B approved and recorded below; Mazhar's authorization |
-| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; C3 checked; screen-reader check, or an approved exception (the iPhone check passed on 29 December); domain authorization |
-| Taking enquiries from the public | Food handler certificate; D1 to D7 answered; wording 1B, 2 and 3 approved; C1, C2 and C5 to C7 confirmed; owner's authorization |
+| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; C3 checked; (iPhone and screen-reader checks passed on 29 December); domain authorization |
+| Taking enquiries from the public | Food handler certificate; screen-reader check of the open enquiry form; D1 to D7 answered; wording 1B, 2 and 3 approved; C1, C2 and C5 to C7 confirmed; owner's authorization |
 | Email notifications to the owner | B2 decided; a live email test; separate authorization |
 
 Search engines can find the site from the moment the domain is attached.
