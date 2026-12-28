@@ -21,7 +21,7 @@ Checks the wording in [policy-wording-drafts.md](../policy-wording-drafts.md) ag
 | 12 | Mailbox copies | The owner address is a Gmail inbox; the public address uses Cloudflare Email Routing (MX records). Erase cannot reach either. Earlier wording did not name Google | FAIL (omitted) | Google and email forwarding added; retention is decision B2 | Owner |
 | 13 | Erasure is manual | Owner action with typed reference. `RETENTION_DAYS` unset | PASS | Earlier "removed straight away" changed: requests are handled by hand | Done |
 | 13a | "Nothing is deleted automatically" | True for sent enquiries only; see 2a | FAIL | Limited to sent enquiries | Done |
-| 13b | Notes are deleted | **Defect found and fixed:** the free-text reason for a voided payment survived Erase and the restore replay. Tests failed before the fix and pass after it. Not deployed yet | FAIL, fixed in code | Included in the next deployment | Engineering |
+| 13b | Notes are deleted | **Defect found and fixed:** the free-text reason for a voided payment survived Erase and the restore replay. Tests failed before the fix and pass after it. Verified on staging `26d53401` with a synthetic order (29 Dec); not in production yet | FAIL, fixed | Production with its next authorized deployment | Engineering |
 | 14 | What stays after erasure | Reference, dates, amounts, status history, pickup or delivery, chosen gallery photographs, and a one-way hash of the original submission. Earlier wording said only amounts, dates and order numbers | FAIL (incomplete) | Main items listed in 1B; the hash is noted here for the reviewer | Done |
 | 14a | Calendar notes | A busy-date note is free text and not linked to an enquiry, so Erase cannot clear it | Limit | Do not write customer names there | Owner |
 | 15 | Confirmed orders cannot be erased | Refused until closed (`erase.ts` `order_active`); tested | PASS | None | |
@@ -34,6 +34,20 @@ Checks the wording in [policy-wording-drafts.md](../policy-wording-drafts.md) ag
 | 21 | Soy, sesame and peanuts "are used" | Owner confirmed wheat, milk, egg and nuts as ingredients; peanuts, nuts or sesame elsewhere in the kitchen. Soy never confirmed | FAIL | Soy removed; ingredients and kitchen separated | Owner (B4) |
 | 22 | Pickup and delivery | Same as the confirmed text in `business.ts` | PASS | None | |
 | 23 | Storage advice | Owner's advice, no food-safety evidence. **The care page in the current build already says up to four weeks in the freezer** | UNVERIFIED | Reviewer question D9; page unchanged | Reviewer |
+
+## Dashboard checks (part C)
+
+Read only: change nothing. Order: the plan first, because it sets the log and recovery periods; then the rest of Cloudflare in one login; then the two other providers. C3 blocks the portfolio site; C1, C2 and C5 to C7 block public enquiries. Menu names were checked against provider documentation on 29 Dec where it could be read; dashboards change. Keep screenshots in the git-ignored `private/` folder (they show email addresses) and record only the value and date here.
+
+| Order | Item | Where | Expected | Evidence | Result and date |
+|---|---|---|---|---|---|
+| 1 | C2 Cloudflare plan | Cloudflare, Compute, Workers & Pages, Plans. Cross-check: Manage Account, Billing, Subscriptions | No fixed expectation. Free = 7 days of database recovery history; Workers Paid = 30 | Screenshot of the plan name | |
+| 2 | C4 Worker logs | Workers & Pages, `cakeopedia` (not `cakeopedia-staging`), Settings, Observability | Logs off. On is acceptable if recorded: kept up to 7 days | Screenshot with the Worker name and the setting | |
+| 3 | C3 Web Analytics | Cloudflare account, Web Analytics. If `cakeopedia.com` is listed: Manage site | Not listed, or Disable | Screenshot of the site list, or of the setting | |
+| 4 | C6 Access | Zero Trust, Access controls, Applications, the production application (its audience tag ends `16e03`), Policies | One Allow rule with exactly the two operator addresses. No Everyone, email-domain or Bypass rule. Repeat for staging (tag ends `bdfdd`) | Screenshot of each policy's rules | |
+| 5 | C7 Email forwarding | Compute, Email Service, Email Routing, `cakeopedia.com`: Routing rules, then Destination addresses | Routing on. `contact@cakeopedia.com` goes only to the business Gmail inbox, which is Verified. Catch-all off or drop | Screenshots of the rules and destinations | |
+| 6 | C5 Resend plan | Resend, Settings, Billing | Free, Pro or Scale: 30 days. Enterprise can differ | Screenshot of the plan name | |
+| 7 | C1 Backup lifecycle | Backblaze, B2 Cloud Storage, Buckets, `cakeopedia-austin-backups`, Lifecycle Settings | Prefix `backups/`, hide after 35 days, delete 35 days after hiding; no other rule. If it says 1, the total is about 36 days, not 70 | Screenshot of every rule | |
 
 ## Legal sources (checked 29 December 2026)
 
