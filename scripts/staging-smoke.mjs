@@ -1,8 +1,9 @@
 // Authenticated smoke test of the STAGING Worker with synthetic data only. Cloudflare Access is NOT bypassed: a visible Edge window opens and a
 // human logs in once (email code). Default: closed staging. Open/positive staging writes require explicit authorization.
-// Usage: node scripts/staging-smoke.mjs [outDir] (MODE=closed default; MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 only after operator verifies notifications are off).
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Usage: node scripts/staging-smoke.mjs [outDir] (MODE=closed default; MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 only after operator verifies notifications are off;
+// add MANUAL=1 to send the form by hand from a normal browser).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { chromium, devices } from 'playwright-core';
 import sharp from 'sharp';
 import { settleAuditImages } from './media-audit-images.mjs';
@@ -144,8 +145,16 @@ try {
   // 3. Real enquiry through the current single form; client rejects corrupt images before upload.
   // generated, not a pasted constant: the earlier hard-coded 1x1 PNG had a bad IDAT CRC, so browsers rightly refused it
   const png = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r: 214, g: 150, b: 120 } } }).png().toBuffer();
-  const syntheticName = 'Staging Smoke ' + crypto.randomUUID();
+  const manual = process.env.MANUAL === '1', syntheticName = 'Staging Smoke ' + (manual ? crypto.randomUUID().slice(0, 8) : crypto.randomUUID());
   const eventDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0,10);
+  if (manual) { // Turnstile can refuse this script-driven window: a person sends the form from an everyday browser instead, and the owner checks below run on it
+    const photo = resolve(out, 'manual-test-photo.png'); writeFileSync(photo, png);
+    console.log(`>>> In your normal browser open ${BASE}/enquiry/ and send one enquiry.\n>>> Name: ${syntheticName}\n>>> Email: staging.smoke@example.invalid\n>>> Photo: ${photo}\n>>> Other answers: anything synthetic. Waiting up to 12 minutes...`);
+    let arrived = false;
+    for (const t1 = Date.now(); !arrived && Date.now() - t1 < 720_000;) { await page.waitForTimeout(5000); arrived = !!(await admin('/admin/api/enquiries?limit=10')).body?.items?.some((x) => x.name === syntheticName); }
+    check(arrived, 'public enquiry sent by a person through the real form and security check');
+    if (!arrived) throw Error('no manual enquiry arrived');
+  } else {
   await page.fill('#f-date', eventDate); await page.selectOption('#f-size', { index: 1 }); await page.selectOption('#f-serv', '25');
   await page.selectOption('#f-flavour', 'Not sure yet'); await page.fill('#f-theme', 'Synthetic floral');
   await page.fill('#f-name', syntheticName); await page.fill('#f-contact', 'staging.smoke@example.invalid'); await page.check('#f-ack');
@@ -165,6 +174,7 @@ try {
   check(true, 'actual public enquiry submitted and confirmation reached');
   const copy = await page.locator('main').innerText();
   check(!/email you|confirmation email|we have emailed/i.test(copy), 'thank-you page promises no automatic email');
+  }
 
   // 4. Owner: locate the unique synthetic enquiry from the successful public form; no admin fallback.
   const list = await admin('/admin/api/enquiries?limit=10');
