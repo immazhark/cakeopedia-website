@@ -1,3 +1,5 @@
+**29 Dec 2026:** state sites could not be opened again from this PC; search extracts agree with the notes below. Sources and open questions: [qa/policy-claim-evidence.md](qa/policy-claim-evidence.md) and part D of [policy-wording-drafts.md](policy-wording-drafts.md). No exemption is assumed for an enquiry-only site.
+
 # VERIFIED against the official DSHS page (retrieved 27 Nov 2026)
 Source: https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production (fetched directly; the earlier agent fetches failed on DNS). Everything below is quoted/paraphrased from that page only; the rest of this file is still from secondary sources. Not legal advice; owner and legal review required before anything is published.
 - **SB 541:** allowable foods now include any food EXCEPT meat/poultry, seafood, ice and frozen desserts (ice cream, frozen custard, gelato, popsicles), low-acid canned goods, products with CBD/THC, raw milk products. Annual gross income threshold for a cottage food production operation (CFPO): **$150,000**.

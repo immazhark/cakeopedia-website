@@ -2,19 +2,8 @@
 
 Status: NOT published. `src/pages/privacy.astro` still says retention and deletion "will be confirmed here before enquiries open". This is proposed wording for the implemented lifecycle, not evidence that production backup schedules, provider retention or deletion acceptance are complete. Do not publish it, or edit the privacy page, until the owner and a legal reviewer approve it. Facts below are limited to what the code and runbook implement; anything marked [OWNER] is a business decision.
 
-## Proposed text (plain language)
-
-**How long we keep your enquiry**
-We keep enquiries and their attached pictures until we manually erase them, including after an enquiry is closed. Automatic deletion after a fixed period is not enabled. [OWNER/LEGAL: accept the wording; the owner-controlled retention decision is already CONFIRMED in the canonical register and must not be asked again.]
-
-**Asking us to delete your information**
-Email contact@cakeopedia.com and tell us the reference on your enquiry confirmation page. We will delete your name, contact details, notes and pictures from our working system. We keep only the amounts, dates and order numbers that we need for our own financial records, without your personal details.
-
-**Backups**
-We keep encrypted backups so that we can recover from a failure. If you ask us to delete your information, the copy in our working system is deleted straight away, but a copy may remain in an encrypted backup for up to about 70 days before the backup is automatically and permanently removed. The backups are encrypted, stored separately from our working system, and used only to recover from a failure. If we ever have to restore a backup, we delete again everything that had already been deleted at your request before the restored system is used.
-
-**Who can see your information**
-Only Cakeopedia Austin can open enquiries and pictures. We use service providers to run the website, store the data, send our own notifications and keep backups. [OWNER/LEGAL: list them as required: Cloudflare (website, database, picture storage, bot protection), Resend (our emails), Backblaze (encrypted backups).]
+## Proposed text
+Moved on 29 Dec 2026 to the single review package, [policy-wording-drafts.md](policy-wording-drafts.md) (1A and 1B). Evidence: [qa/policy-claim-evidence.md](qa/policy-claim-evidence.md). This file keeps only the technical background. **The 35 + 35 day lifecycle below has not been confirmed on the live bucket.**
 
 ## What the system really does (so the wording stays true)
 - Erase (owner action): removes the customer's name, contact, request details and pictures from the live database and the private picture storage; keeps amounts, dates and order numbers. Repeat-safe. Confirmed orders must be closed first.
@@ -26,12 +15,6 @@ Only Cakeopedia Austin can open enquiries and pictures. We use service providers
 The latest owner request adds submitted customer details (including contact and free-text comments) to owner-only email notifications. Pictures are not attached and remain behind authenticated dashboard access. An email copy is separate from the D1 record and encrypted Backblaze backup: erasure in the app clears its notification snapshot but does not automatically recall delivered mail, remove copies in the owner mailbox, or delete provider-side records. The ~70-day backup lifecycle does not apply to email.
 
 Before enabling real notifications, agree the mailbox retention/deletion procedure, authorized mailbox access, and applicable provider retention with the owner/legal reviewer. Include relevant email copies in deletion-request handling and do not promise automated or immediate deletion across providers. Update the approved public privacy notice to accurately disclose the email workflow; until then preserve the existing closed production gates. Do not send real customer data for testing.
-
-## Open points for the owner and legal review
-_No deletion-response period is promised: the owner erases closed enquiries on her own schedule and `RETENTION_DAYS` stays unset (confirmed, see `owner-confirmations.md`). Applicable legal deadlines and email-copy handling are left to qualified review._
-1. Accept the wording for the already-confirmed manual-erasure retention policy; do not reopen the choice of a fixed period.
-2. Whether to name the service providers on the page.
-3. Whether any local-law notice is required beyond this (the owner should confirm with a qualified adviser; this is a draft, not legal advice).
 
 ## Browser storage on the customer's device (matches `src/scripts/enquiry-draft.ts`; draft, not published)
 

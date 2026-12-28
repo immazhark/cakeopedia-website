@@ -25,14 +25,14 @@ test('restore scenario: an old backup brings an erased customer back; re-applyin
   const db = schemaDb();
   const add = (id: string, ref: string) => {
     db.prepare('INSERT INTO enquiries (id, submission_id, payload_hash, public_reference, created_at, payload_json) VALUES (?,?,?,?,?,?)').run(id, `s-${id}`, 'h', ref, 1, JSON.stringify({ name: `Person ${id}`, contact: { kind: 'email', value: `${id}@example.invalid` } }));
-    db.prepare("INSERT INTO payments (id, enquiry_id, kind, amount_cents, received_on, note, recorded_at, actor) VALUES (?,?,'deposit',5000,'2026-11-01','note',1,'t')").run(`p-${id}`, id);
+    db.prepare("INSERT INTO payments (id, enquiry_id, kind, amount_cents, received_on, note, recorded_at, actor, voided_at, void_reason) VALUES (?,?,'deposit',5000,'2026-11-01','note',1,'t',2,'paid by a person')").run(`p-${id}`, id);
     db.prepare("INSERT INTO uploads (id, submission_id, object_key, content_type, bytes, created_at, enquiry_id, ready_at) VALUES (?,?,?,'image/png',3,1,?,1)").run(`u-${id}`, `s-${id}`, `uploads/${id}.png`, id);
   };
   add('x1', 'CK-erased-later'); add('x2', 'CK-stays');
   for (const s of reapplyErasureSql('CK-erased-later', 10, 'owner')) db.exec(s);
-  const row = (id: string) => db.prepare('SELECT json_extract(payload_json, \'$.erased\') AS e, (SELECT count(*) FROM uploads WHERE enquiry_id = ?1) AS up, (SELECT amount_cents FROM payments WHERE enquiry_id = ?1) AS amt, (SELECT note FROM payments WHERE enquiry_id = ?1) AS note FROM enquiries WHERE id = ?1').get(id) as { e: number | null; up: number; amt: number; note: string | null };
-  assert.deepEqual({ ...row('x1') }, { e: 1, up: 0, amt: 5000, note: null }); // erased, money kept
-  assert.deepEqual({ ...row('x2') }, { e: null, up: 1, amt: 5000, note: 'note' });
+  const row = (id: string) => db.prepare('SELECT json_extract(payload_json, \'$.erased\') AS e, (SELECT count(*) FROM uploads WHERE enquiry_id = ?1) AS up, (SELECT amount_cents FROM payments WHERE enquiry_id = ?1) AS amt, (SELECT note FROM payments WHERE enquiry_id = ?1) AS note, (SELECT void_reason FROM payments WHERE enquiry_id = ?1) AS why FROM enquiries WHERE id = ?1').get(id) as { e: number | null; up: number; amt: number; note: string | null; why: string | null };
+  assert.deepEqual({ ...row('x1') }, { e: 1, up: 0, amt: 5000, note: null, why: null }); // erased, money kept
+  assert.deepEqual({ ...row('x2') }, { e: null, up: 1, amt: 5000, note: 'note', why: 'paid by a person' });
   assert.equal((db.prepare("SELECT source FROM erasure_ledger WHERE reference = 'CK-erased-later'").get() as { source: string }).source, 'owner');
   assert.equal(db.prepare('PRAGMA integrity_check').get()!.integrity_check, 'ok');
 });

@@ -20,14 +20,14 @@ const A = () => db as unknown as AdminDb;
 async function seed(id: string, ref: string) {
   await db.prepare('INSERT INTO enquiries (id, submission_id, payload_hash, public_reference, created_at, payload_json) VALUES (?,?,?,?,?,?)').bind(id, `sub-${id}`, 'h', ref, 1000, JSON.stringify({ name: 'Real Name', contact: { kind: 'email', value: 'real@example.invalid' } })).run();
   await db.prepare("INSERT INTO enquiry_events (id, enquiry_id, status, created_at, actor, note) VALUES (?,?,'new',1000,'t','private note')").bind(`ev-${id}`, id).run();
-  await db.prepare("INSERT INTO payments (id, enquiry_id, kind, amount_cents, received_on, note, recorded_at, actor) VALUES (?,?,'deposit',7500,'2026-11-01','zelle from a person',1000,'t')").bind(`pay-${id}`, id).run();
+  await db.prepare("INSERT INTO payments (id, enquiry_id, kind, amount_cents, received_on, note, recorded_at, actor, voided_at, void_reason) VALUES (?,?,'deposit',7500,'2026-11-01','zelle from a person',1000,'t',1001,'refunded to a person')").bind(`pay-${id}`, id).run();
   await db.prepare("INSERT INTO uploads (id, submission_id, object_key, content_type, bytes, created_at, enquiry_id, ready_at) VALUES (?,?,?,'image/jpeg',5,1000,?,1000)").bind(`up-${id}`, `sub-${id}`, `uploads/${id}.jpg`, id).run();
   await db.prepare("INSERT INTO communications (id, enquiry_id, template, recipient, subject, body, state, created_at, updated_at, actor) VALUES (?,?,'reply','real@example.invalid','s','private body','accepted',1000,1000,'t')").bind(`c-${id}`, id).run();
 }
 const state = async (id: string) => ({
   erased: JSON.parse((await db.prepare('SELECT payload_json AS p FROM enquiries WHERE id = ?').bind(id).first<{ p: string }>())!.p).erased === true,
   note: (await db.prepare('SELECT note FROM enquiry_events WHERE enquiry_id = ?').bind(id).first<{ note: string | null }>())!.note,
-  pay: await db.prepare('SELECT amount_cents AS a, note FROM payments WHERE enquiry_id = ?').bind(id).first<{ a: number; note: string | null }>(),
+  pay: await db.prepare('SELECT amount_cents AS a, COALESCE(note, void_reason) AS note FROM payments WHERE enquiry_id = ?').bind(id).first<{ a: number; note: string | null }>(),
   uploads: (await db.prepare('SELECT count(*) AS n FROM uploads WHERE enquiry_id = ?').bind(id).first<{ n: number }>())!.n,
   body: (await db.prepare('SELECT body FROM communications WHERE enquiry_id = ?').bind(id).first<{ body: string | null }>())!.body,
 });
@@ -50,6 +50,7 @@ test('every real erasure writes the ledger inside its batch: owner and retention
   assert.equal(await ledger('CK-erase-retention'), null);
   await db.prepare("INSERT INTO enquiry_events (id,enquiry_id,status,created_at,actor) VALUES ('closed-e2','e2','closed',2000,'t')").run();
   assert.deepEqual(await eraseEnquiry(A(), 'e2', 'retention', 3000, bucket, undefined, false), { ok: true, alreadyErased: false });
+  for (const id of ['e1', 'e2']) assert.deepEqual((await state(id)).pay, { a: 7500, note: null }); // free text about the payment goes, the amount stays
   assert.equal((await ledger('CK-erase-owner'))?.source, 'owner'); assert.equal((await ledger('CK-erase-retention'))?.source, 'retention');
   await eraseEnquiry(A(), 'e1', 'owner@example.invalid', 9000, bucket, 'CK-erase-owner');
   assert.equal((await db.prepare("SELECT count(*) AS n FROM erasure_ledger WHERE reference = 'CK-erase-owner'").first<{ n: number }>())!.n, 1);

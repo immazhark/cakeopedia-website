@@ -13,7 +13,7 @@ Evidence levels: **L** locally verified, **S** staging verified (synthetic data)
 
 ## 2. Human-only blockers and release gates
 The owner decision register (`owner-confirmations.md`) is canonical; the 29 November simplified enquiry and three inspiration categories supersede older forms and category descriptions. PR #6 is merged at `3234803` with passing PR and post-merge CI. The earlier staging proofs below do not verify this changed form or full-detail email on staging. Repeat only the affected acceptance checks before release.
-1. Owner answers (`owner-questionnaire.md`): cupcake flavour rule, ganache, delivery detail, menu currency, cottage-food items (TCS, training, label), photos/logo, privacy and policy wording with legal review, including full-detail email retention/deletion (see `privacy-backup-wording.md`).
+1. Owner and reviewer answers: only the review package, `policy-wording-drafts.md` (parts B, C, D; part E lists what blocks each release step).
 2. Owner authorisations, each separate and in order: production setup (missing secrets, only the migrations a schema comparison shows pending, closed deploy; do not replay setup already done); DNS cutover (placeholder root records return 522); first production backup, restore drill and scheduled task; opening public enquiries; search-console verification.
 3. Provider values only the owner can hold: production Turnstile and Resend secrets (done 29 Dec 2026, undeployed), `wrangler login` on the backup PC, Bitwarden recovery items (done), optional healthcheck account.
 
