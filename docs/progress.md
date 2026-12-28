@@ -1,5 +1,8 @@
 # Project progress
 
+## Checkpoint — 28 December 2026
+Main `e6deb7a`; PR #143 adds the fixed staging smoke, a fuller restore drill, a preflight check against attaching the public domain by accident, and corrected records. Production has migrations 0023 to 0025, a gallery bucket and working daily backups, but still runs the 30 Nov Worker with no domain. Staging runs `8289acb3` with intake open behind Access; the open test is unfinished. Launch hold unchanged. Details: `docs/handoff.md`.
+
 ## Checkpoint — 24 December 2026
 #139 merged (`865c999`): new HIGH build-only advisory cleared, `npm audit` 0. #137 (erasure race, gallery unpublish-first) and #138 (owner answers 16 Dec, "Other orders" with migration 0025, TS2345 fix, `gallery_items` in health/backup, production GALLERY preflight) are integrated after fresh exact-head CI. Strict media build passes locally (222 approved, 0 problems). Staging still runs `33fc365c` without 0025. Production, DNS, intake and launch hold unchanged. Details: `docs/handoff.md`.
 
