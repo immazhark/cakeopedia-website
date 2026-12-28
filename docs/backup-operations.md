@@ -1,6 +1,6 @@
 # Encrypted backups: operations (Backblaze B2)
 
-Status (28 Dec 2026): in daily use for production since 25 Dec 2026 (first backup, then the scheduled task). Validated end to end on staging with synthetic data on 27 Nov 2026. The fuller drill (gallery photo and erasure replay) is prepared but not yet restored from Backblaze: it needs the offline reader key. Keys and the bucket are described in `operations-runbook.md` ("Backblaze B2 backups"); this file covers running them.
+Status (28 Dec 2026): in daily use for production since 25 Dec 2026 (first backup, then the scheduled task). Validated end to end on staging with synthetic data on 27 Nov 2026. The fuller drill (gallery photo and erasure replay) passed on staging on 29 Dec 2026, 28 of 28 checks, restored from Backblaze with the read-only key. Keys and the bucket are described in `operations-runbook.md` ("Backblaze B2 backups"); this file covers running them.
 
 ## Passphrase (Windows DPAPI)
 - Set it once, privately, in a normal terminal: `node scripts/backup-passphrase.ts set`. Paste the passphrase from Bitwarden at the hidden prompt, twice. `node scripts/backup-passphrase.ts check` proves it reads back and prints only its length.
@@ -56,7 +56,7 @@ The database backup holds only picture metadata. `scripts/backup-r2.ts` (run aut
 5. Optional but recommended: free external heartbeat (healthchecks.io, 1-day period, 6-hour grace, email to the operations mailbox) and `node scripts/backup-run.ts --set-healthcheck`.
 6. Monthly: `node scripts/backup-run.ts --status`; quarterly: the restore drill and the audit.
 
-## Re-applying erasures after a restore (unit-tested against the real schema; not yet drilled from Backblaze: do that in the production-time drill)
+## Re-applying erasures after a restore (unit-tested against the real schema; drilled from Backblaze on staging 29 Dec 2026)
 Every restore must go through this before the restored data is used:
 1. Put the reader key on the PC for the drill: node scripts/b2-reader-import.ts
 2. Decrypt the chosen database backup: node scripts/backup.ts download backups/d1/production/DATE.ckbak db.ckbak, then node scripts/backup.ts decrypt db.ckbak restore.sql
