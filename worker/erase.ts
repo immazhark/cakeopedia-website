@@ -34,7 +34,7 @@ export async function eraseEnquiry(db: AdminDb, id: string, actor: string, t: nu
     db.prepare('UPDATE communications SET recipient = NULL, subject = NULL, body = NULL, payload = NULL WHERE enquiry_id = ?').bind(id),
     db.prepare('UPDATE enquiry_events SET note = NULL WHERE enquiry_id = ?').bind(id),
     db.prepare('UPDATE quotes SET design_notes = NULL, prep_notes = NULL WHERE enquiry_id = ?').bind(id),
-    db.prepare('UPDATE payments SET note = NULL WHERE enquiry_id = ?').bind(id),
+    db.prepare('UPDATE payments SET note = NULL, void_reason = NULL WHERE enquiry_id = ?').bind(id),
     db.prepare("INSERT INTO enquiry_events (id, enquiry_id, status, created_at, actor, note) SELECT ?, e.id, 'closed', ?, ?, NULL FROM enquiries e WHERE e.id = ? AND json_extract(e.payload_json, '$.erased') IS NULL AND " + CURRENT + " <> 'closed'").bind(eid, t, actor, id),
     db.prepare('INSERT OR IGNORE INTO erasure_ledger (reference, erased_at, source) VALUES (?, ?, ?)').bind(row.ref, t, actor === 'retention' ? 'retention' : 'owner'), // auditable and free of personal data
     db.prepare('UPDATE enquiries SET payload_json = ? WHERE id = ?').bind(ERASED_PAYLOAD, id),
@@ -102,7 +102,7 @@ export function reapplyErasureSql(reference: string, at: number, source = 'owner
     `UPDATE communications SET recipient = NULL, subject = NULL, body = NULL, payload = NULL WHERE enquiry_id IN ${ids};`,
     `UPDATE enquiry_events SET note = NULL WHERE enquiry_id IN ${ids};`,
     `UPDATE quotes SET design_notes = NULL, prep_notes = NULL WHERE enquiry_id IN ${ids};`,
-    `UPDATE payments SET note = NULL WHERE enquiry_id IN ${ids};`,
+    `UPDATE payments SET note = NULL, void_reason = NULL WHERE enquiry_id IN ${ids};`,
     `UPDATE enquiries SET payload_json = '${ERASED_PAYLOAD.replaceAll("'", "''")}' WHERE public_reference = '${reference}';`,
     `INSERT OR IGNORE INTO erasure_ledger (reference, erased_at, source) VALUES ('${reference}', ${at}, '${source}');`,
   ];

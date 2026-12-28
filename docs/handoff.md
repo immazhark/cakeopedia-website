@@ -31,7 +31,11 @@
 3. Close, whatever the result: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc`, then run the closed smoke.
 
 - **Merged:** #147 as `2c5ae1f`; main CI 4/4 green.
-- **Next precise action:** privacy notice approval (owner and qualified review). Each production step needs its own authorization.
+- **Merged:** #148 as `4887821`; main CI 4/4 green.
+- **Policy evidence (29 Dec):** every privacy claim was checked against code and live settings: [qa/policy-claim-evidence.md](qa/policy-claim-evidence.md). The one document to review is [policy-wording-drafts.md](policy-wording-drafts.md); it includes a short notice for a portfolio-only site. This repository is public, so the copy to send and sign is in the git-ignored `private/` folder.
+- **Erasure defect fixed in code, not deployed:** the free-text reason for a voided payment survived Erase and the restore replay. Staging still runs `ff7e41d` without this fix, so it needs a new closed deployment (authorization needed) before it matches the release candidate again.
+- **Not confirmed live:** Backblaze lifecycle (documents disagreed: 35 + 1 or 35 + 35 days), Cloudflare plan, Web Analytics, Workers logs, Resend plan, Access list, email forwarding. Dashboard steps: part C of the package.
+- **Next precise action:** part C dashboard checks, then owner and reviewer approval of the package. Each production step needs its own authorization.
 
 # Release closure — 28 December 2026 (main `e6deb7a`, PR #143)
 

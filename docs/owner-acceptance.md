@@ -22,7 +22,7 @@ Brand and tagline (Cakeopedia Austin, "Custom baked goods"); orange identity and
 3. **Photos:** may any of the five held vintage/floral photos be published (needs per-customer permission or a crop/blur)? A logo image when one is final.
 4. **Delivery detail:** which ZIP codes in North Austin and what delivery charge or pricing method (pickup days and times, reply time and notice are already confirmed: see owner-confirmations.md).
 5. **Texas cottage food** (verified against the DSHS page 27 Nov 2026; see `compliance-texas-cottage-food.md`): is any menu item a "time/temperature control" food (for example cream or custard fillings, Rasmalai)? That requires DSHS registration and extra labelling. Has the operator completed the food handler course? Labels: home address or a DSHS registration number? The site must post the label information before payment is taken.
-6. **Privacy and policies:** approve or edit the draft wording (retention, deletion promise and response time, backup retention up to about 70 days, providers named) in `privacy-backup-wording.md`, and the cancellation terms, with legal review. Nothing legal is published until you approve it.
+6. **Privacy and policies:** approve or edit the review package, `policy-wording-drafts.md`.
 7. **Menu currency:** your menus are dated Jun-Aug 2024; confirm each item is currently offered.
 8. **Backups:** choose the free heartbeat monitor if wanted (the erasure list needed for restores is now automatic).
 
