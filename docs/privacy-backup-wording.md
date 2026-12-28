@@ -8,7 +8,7 @@ Status: NOT published. `src/pages/privacy.astro` still says retention and deleti
 We keep enquiries and their attached pictures until we manually erase them, including after an enquiry is closed. Automatic deletion after a fixed period is not enabled. [OWNER/LEGAL: accept the wording; the owner-controlled retention decision is already CONFIRMED in the canonical register and must not be asked again.]
 
 **Asking us to delete your information**
-Email contact@cakeopedia.com and tell us the reference on your enquiry confirmation page. We will delete your name, contact details, notes and pictures from our working system [OWNER: promise a response time, for example "within 30 days"]. We keep only the amounts, dates and order numbers that we need for our own financial records, without your personal details.
+Email contact@cakeopedia.com and tell us the reference on your enquiry confirmation page. We will delete your name, contact details, notes and pictures from our working system. We keep only the amounts, dates and order numbers that we need for our own financial records, without your personal details.
 
 **Backups**
 We keep encrypted backups so that we can recover from a failure. If you ask us to delete your information, the copy in our working system is deleted straight away, but a copy may remain in an encrypted backup for up to about 70 days before the backup is automatically and permanently removed. The backups are encrypted, stored separately from our working system, and used only to recover from a failure. If we ever have to restore a backup, we delete again everything that had already been deleted at your request before the restored system is used.

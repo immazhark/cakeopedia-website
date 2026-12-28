@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices } from 'playwright-core';
+import sharp from 'sharp';
 import { settleAuditImages } from './media-audit-images.mjs';
 
 import { smokeOptions, assertSmokeHealth, assertSmokeMailStatus, assertSmokeMailDraft, OWNER_MAILBOX } from './staging-smoke-options.mjs';
@@ -66,6 +67,35 @@ try {
       const after = await admin('/admin/api/catalogue'); check(after.body?.published?.rebuild?.status === 'not_configured' && after.body.published.rebuild.attempts === 1, 'owner view carries the stored rebuild state');
       const retry = await admin('/admin/api/catalogue/rebuild', 'POST', {}); check(retry.status === 200 && retry.body?.version === first.body?.version, `rebuild retry endpoint works (${retry.status})`);
       const pubc = await api('/api/catalogue', { cache: 'no-store' }); check(pubc.status === 200 && pubc.body?.version === first.body?.version, 'public catalogue now serves the published snapshot');
+      // Gallery: one synthetic photo through draft, publish, unpublish, replace (recovery to draft), corrupt replace, republish and delete.
+      const png = async (w) => (await sharp({ create: { width: w, height: 1, channels: 3, background: { r: 200, g: 120, b: 90 } } }).png().toBuffer()).toString('base64');
+      const bytes = (p, method, b64) => page.evaluate(async ([base, p, m, b]) => { if (location.origin !== base || !p.startsWith('/admin/api/gallery')) throw Error('Unexpected smoke request origin'); const r = await fetch(p, { method: m, headers: { 'X-Cakeopedia-Admin': '1', 'Content-Type': 'application/octet-stream' }, body: Uint8Array.from(atob(b), (c) => c.charCodeAt(0)), redirect: 'error' }); let body = null; try { body = await r.json(); } catch { /* not JSON */ } return { status: r.status, body }; }, [BASE, p, method, b64]);
+      const alt = 'Synthetic staging gallery test ' + crypto.randomUUID().slice(0, 8), meta = { category: 'floral', alt };
+      check((await api('/admin/api/gallery', { method: 'POST', body: 'x' })).status === 403, 'gallery upload without the admin header is refused');
+      const up = await bytes(`/admin/api/gallery?category=floral&alt=${encodeURIComponent(alt)}`, 'POST', await png(1));
+      const gid = /^g-[0-9a-f]{8}$/.test(up.body?.id ?? '') ? up.body.id : null;
+      check(up.status === 201 && !!gid, `synthetic gallery photo uploaded as a draft (${up.status})`);
+      if (gid) try {
+        const pubImg = async () => (await api(`/api/gallery/${gid}/image`, { cache: 'no-store' })).status;
+        const listed = async () => !!(await api('/api/gallery', { cache: 'no-store' })).body?.items?.some((i) => i.id === gid);
+        const ownerImg = async () => (await api(`/admin/api/gallery/${gid}/image`, { cache: 'no-store', headers: { 'X-Cakeopedia-Admin': '1' } })).status;
+        const item = async () => (await admin('/admin/api/gallery')).body?.items?.find((i) => i.id === gid);
+        const setStatus = (status) => admin(`/admin/api/gallery/${gid}`, 'PUT', { ...meta, status });
+        check(await pubImg() === 404 && !(await listed()) && await ownerImg() === 200, 'draft photo: owner preview works, public list and image do not show it');
+        const p1 = await setStatus('published'); check(p1.status === 200 && p1.body?.rebuild === 'not_configured', `publish ok, rebuild reported honestly (${p1.status} ${p1.body?.rebuild})`);
+        check(await pubImg() === 200 && await listed(), 'published photo is served by the public gallery');
+        check((await setStatus('draft')).status === 200 && await pubImg() === 404 && !(await listed()), 'unpublished photo leaves the public gallery at once');
+        check((await setStatus('published')).status === 200 && await pubImg() === 200, 'republished');
+        const rep = await bytes(`/admin/api/gallery/${gid}/image`, 'PUT', await png(2));
+        const afterRep = await item();
+        check(rep.status === 200 && afterRep?.status === 'draft' && afterRep.width === 2 && await pubImg() === 404, 'replacing a published photo returns it to draft until reviewed again');
+        const bad = await bytes(`/admin/api/gallery/${gid}/image`, 'PUT', Buffer.from('not an image').toString('base64'));
+        const afterBad = await item();
+        check(bad.status === 400 && afterBad?.width === 2 && await ownerImg() === 200, `corrupt replacement refused, previous photo kept (${bad.status})`);
+        check((await setStatus('published')).status === 200 && await pubImg() === 200 && await listed(), 'recovered: reviewed replacement republished');
+        const del = await admin(`/admin/api/gallery/${gid}`, 'DELETE');
+        check(del.status === 200 && del.body?.rebuild === 'not_configured' && await pubImg() === 404 && await ownerImg() === 404 && !(await listed()) && !(await item()), 'deleted: gone from the record, the bucket and the public gallery');
+      } finally { if (await (async () => (await admin('/admin/api/gallery')).body?.items?.some((i) => i.id === gid))()) await admin(`/admin/api/gallery/${gid}`, 'DELETE'); }
     }
     if (options.mail) { // needs NOTIFICATIONS_ENABLED=1 on staging; the only recipient is the owner's own mailbox, never a customer
       assertSmokeMailStatus(await admin(`/admin/api/enquiries/${crypto.randomUUID()}/messages`), true);
@@ -112,7 +142,8 @@ try {
 
   if (failures.length) throw Error('pre-submit smoke checks failed');
   // 3. Real enquiry through the current single form; client rejects corrupt images before upload.
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64');
+  // generated, not a pasted constant: the earlier hard-coded 1x1 PNG had a bad IDAT CRC, so browsers rightly refused it
+  const png = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r: 214, g: 150, b: 120 } } }).png().toBuffer();
   const syntheticName = 'Staging Smoke ' + crypto.randomUUID();
   const eventDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0,10);
   await page.fill('#f-date', eventDate); await page.selectOption('#f-size', { index: 1 }); await page.selectOption('#f-serv', '25');
