@@ -216,11 +216,11 @@ html.c-lock{overflow:hidden}
 .c-ft{background:#0A110C;padding:40px var(--m);border-top:1px solid rgba(233,183,100,.16)}
 .c-ft .c-wrap{display:grid;gap:24px}
 .c-ft nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-content:start}
-.cx.c-ft a{min-height:44px;display:flex;align-items:center;font-size:15px;white-space:nowrap}
+.cx.c-ft a{min-height:44px;display:flex;align-items:center;font-size:15px}
 .cx.c-ft .c-brand{pointer-events:none}
 .cx.c-ft small{color:rgba(255,249,240,.6);font-size:13px;line-height:1.5;display:block;margin-top:10px}
 .cx.c-ft .c-lead{margin-top:10px;font-size:15px}
-@media (min-width:1024px){.c-ft .c-wrap{grid-template-columns:2fr 1fr 1fr;gap:64px}}
+@media (min-width:1024px){.c-ft .c-wrap{grid-template-columns:2fr 1fr 1fr;gap:64px}.cx.c-ft a{white-space:nowrap}}
 .cx.c-ft a.c-ig{gap:12px;min-height:52px}
 .c-ig svg{flex:none;color:var(--champ)}
 .c-ig-t b{display:block;font-weight:500;font-size:15px}
