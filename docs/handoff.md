@@ -15,6 +15,11 @@
 - **Queued non-synthetic notification:** unchanged (same state, attempts and time before and after). Not sent, changed or discarded.
 - **Local suites on Node 24.22.3:** `check:browser` 127 PASS / 0 FAIL (includes axe A/AA); `check:responsive` clean in Chromium, Firefox and WebKit; enquiry engines 34 PASS, draft 3, owner layout 2, hero motion 3, 0 failures; `npm audit` 0 vulnerabilities. Performance lab on the staging build, median LCP of 3 cold runs on a throttled phone profile (lab only, not field data): / 1440 ms, blocking 433 ms, 366314 bytes, max CLS 0.0002; /collections/ 1052 ms, blocking 0 ms, 141268 bytes, max CLS 0.0000; /menu/ 1236 ms, blocking 35 ms, 96743 bytes, max CLS 0.0000; /enquiry/ 1148 ms, blocking 0 ms, 85664 bytes, max CLS 0.0000. Not done here: human screen-reader pass and a real iPhone.
 
+- **Merged:** #145 as `f9f5288`; main CI 4/4 green.
+- **Production Turnstile imported (29 Dec, by the operator):** checked with Cloudflare. Undeployed version `a34a6506-8a56-4642-b5d2-26c1c8a0115b` holds `RATE_SECRET` and `TURNSTILE_SECRET`. Production still serves `ddc46354` at 100%. `.env.production` already had the matching site key. That both keys belong to one widget is proven only by a real enquiry on production.
+- **Production preflight rerun:** 35 PASS, 1 FAIL (draft privacy notice, intended).
+- **Next secret:** `RESEND_API_KEY`, with `node scripts/resend-import.ts` (checked so far with made-up keys only).
+
 **To repeat the open-mode test (separate approval each time)**, from `%LOCALAPPDATA%\cakeopedia-build` (a later `verify-clean` deletes `dist-open`; rebuild with `PUBLIC_SITE_ENV=staging PUBLIC_ENQUIRY_FORM=on npx astro build --mode staging --outDir dist-open`):
 1. Open: `node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc --assets dist-open --var LIVE_ENABLED:1`.
 2. Test: `MANUAL=1 MODE=open CONFIRM_STAGING_WRITES=1 CONFIRM_NOTIFICATIONS_OFF=1 node scripts/staging-smoke.mjs`, then send the form from a normal browser with the name it prints.

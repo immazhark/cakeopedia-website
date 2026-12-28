@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeVersions, probeSecret, siteKeyOf, validatePair, withSiteKey } from '../scripts/turnstile-import-lib.ts';
+import { activeVersions, probeResendKey, probeSecret, secretNames, siteKeyOf, validatePair, withSiteKey } from '../scripts/secret-import-lib.ts';
 
 const site = '0xSYNTHETICsitekey00001', secret = '0xSYNTHETICsecretkey0000000000001';
 const reply = (codes: unknown) => (async () => Response.json({ success: false, 'error-codes': codes })) as unknown as typeof fetch;
@@ -26,3 +26,13 @@ test('active version: read from wrangler JSON, and an empty answer stops', () =>
   assert.equal(activeVersions('note\n{"versions":[{"version_id":"a","percentage":100}]}'), 'a (100%)');
   assert.throws(() => activeVersions('{"versions":[]}'));
 });
+test('Resend key: only a recognised send-only key passes, checked without the sending endpoint', async () => {
+  const key = 're_SYNTHETIC_000000000000', urls: string[] = [];
+  const says = (status: number, body: unknown) => (async (u: string) => { urls.push(u); return Response.json(body, { status }); }) as unknown as typeof fetch;
+  await probeResendKey(key, says(401, { name: 'restricted_api_key', message: 'This API key is restricted to only send emails.' }));
+  for (const [status, body] of [[200, { data: [] }], [400, { name: 'validation_error', message: 'API key is invalid' }], [403, { name: 'restricted_api_key', message: 'API key is not active' }], [500, {}]] as const)
+    await assert.rejects(probeResendKey(key, says(status, body)), (e: Error) => !e.message.includes('SYNTHETIC') && /Nothing was changed/.test(e.message));
+  await assert.rejects(probeResendKey('0xnot-resend', says(401, {})));
+  assert.ok(urls.length === 5 && urls.every((u) => u === 'https://api.resend.com/domains'));
+});
+test('secret list: names only', () => assert.deepEqual(secretNames('note\n[{"name":"B","type":"secret_text"},{"name":"A","type":"secret_text"}]'), ['A', 'B']));
