@@ -27,6 +27,26 @@ Manual VoiceOver testing could not be performed. Nobody has tested the site with
 - Windows Narrator with Edge (built in): items 1 to 3 of the checklist below, about 20 minutes; or
 - VoiceOver on any iPhone or Mac, or NVDA on Windows.
 
+### Narrator procedure for staging `26d53401`
+About 20 minutes, Windows Narrator with Edge, enquiries closed. Covers items 1 to 3 of the checklist below. Item 4 (the open form) cannot be tested on this version.
+
+Setup: open https://cakeopedia-staging.mazharkhan-it.workers.dev in Edge and sign in first. Open Your inspiration (`/saved/`) and remove any chosen photographs. Browser zoom 100%, window maximised. Start Narrator with Ctrl + Windows + Enter; the same keys stop it. Narrator key = Caps Lock. If single letters do nothing, press Caps Lock + Space for scan mode. Caps Lock + Alt + X shows what was just said. Look away from the screen for steps 3, 6 and 7.
+
+| # | Page | Do | Pass when Narrator says or does |
+|---|---|---|---|
+| 1 | Home | Reload, press Tab once, then Enter | "Skip to content, link"; the next Down arrow reads from the main content, not the navigation |
+| 2 | Home | Caps Lock + F6, then Caps Lock + F5 | One level 1 heading, "A cake for every occasion.", others in a sensible order; landmarks include Primary, main and Footer |
+| 3 | Home | Press H repeatedly, then Tab through the photo controls | Headings read once and make sense; "Show photograph 1 of 5" and "Pause rotation" are buttons; photo changes do not keep interrupting |
+| 4 | Home | Make the window narrower until "Open menu" appears. Tab to "Open menu", Enter, Tab to the end, Escape | Button is announced as opening a dialog; then "Menu" dialog; Tab stays inside; Escape returns to "Open menu". Maximise again |
+| 5 | Menu and Pricing | H, then Down arrow through sizes and prices | Each price is heard with its size and servings; Rasmalai and Lemon Blueberry are heard with the extra $15 |
+| 6 | Floral Cakes | Press B to move through the first three photographs. On "Use as inspiration, photo 1" press Enter; repeat for 2 and 3; try a fourth | Each photograph has a useful description; the button changes to pressed or on; "1 of 3 chosen as inspiration" is heard without moving; the fourth is refused: "You can choose up to 3 inspiration photographs..." |
+| 7 | Floral Cakes | Press Enter on a photograph, move to the next one, Escape | "Photograph viewer" dialog opens; "Photograph 2 of ..." is announced; Escape returns to the photograph you opened |
+| 8 | Your inspiration | H, then remove one photograph | The three choices are listed; removal is announced and focus is not lost |
+| 9 | Enquiry | H, then Down arrow | "Online enquiries are opening soon"; it is clear that nothing can be sent; the Instagram link has a clear name |
+| 10 | Any page | Caps Lock + F7 (links list), then D to the Footer | Link names make sense on their own; the footer links read in full |
+
+**Fail** = a control cannot be reached or used, has no name, says the wrong state, or focus is lost. Odd pronunciation or repeated words: note it, not a fail. Record: Windows and Edge versions, date, pass or fail for steps 1 to 10, and for each fail the Caps Lock + Alt + X text. Do not test the owner area: it shows private data.
+
 ### Exception for approval (DRAFT, NOT APPROVED, not in force)
 > **Scope:** portfolio website only, with online enquiries closed. **What is deferred:** manual screen-reader testing (items 1 to 3 below). **Why:** no tester was available. **Risk accepted:** blind and low-vision visitors may meet problems that automated checks cannot find. **What reduces it:** the automated, keyboard and structural checks above all pass, and visitors can use Instagram instead. **Conditions:** (1) tested within 14 days of publication; (2) any problem that blocks a task is fixed before other work; (3) enquiries do not open until items 1 to 4 pass; (4) no public claim of accessibility conformance. **Ends:** 14 days after publication, or when the test passes.
 >
