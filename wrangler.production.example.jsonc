@@ -8,6 +8,7 @@
   "compatibility_date": "2026-07-30",
   "workers_dev": false,
   "preview_urls": false,
+  // No "routes" here: a deploy would attach the public domain at once. Attach it in the dashboard as its own authorised step.
 
   // The static site (build with PUBLIC_SITE_ENV=production). Only API and video-range paths run the Worker first; everything else is served as static assets.
   "assets": {

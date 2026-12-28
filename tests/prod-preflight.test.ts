@@ -55,6 +55,13 @@ test('alternate preview host must be explicitly disabled', () => {
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /FAIL.*preview/i);
 });
+test('a closed candidate cannot carry a route that would attach the public domain on deploy', () => {
+  for (const config of [{ routes: [{ pattern: 'cakeopedia.com', custom_domain: true }] }, { route: 'cakeopedia.com/*' }]) {
+    const r = run({ config });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /FAIL.*public domain/i);
+  }
+});
 test('a stale open enquiry build cannot pass the closed release gate', () => {
   const r = run({ output: 'open' });
   assert.equal(r.status, 1, r.stdout + r.stderr);

@@ -1,6 +1,6 @@
 # Encrypted backups: operations (Backblaze B2)
 
-Status (27 Nov 2026): tooling built and VALIDATED END TO END ON STAGING with synthetic data (real Wrangler export, real Backblaze upload and download, isolated restore). No real customer data has been exported or uploaded, production has not been backed up, and no schedule is enabled. Keys and the bucket are described in `operations-runbook.md` ("Backblaze B2 backups"); this file covers running them.
+Status (28 Dec 2026): in daily use for production since 25 Dec 2026 (first backup, then the scheduled task). Validated end to end on staging with synthetic data on 27 Nov 2026. The fuller drill (gallery photo and erasure replay) is prepared but not yet restored from Backblaze: it needs the offline reader key. Keys and the bucket are described in `operations-runbook.md` ("Backblaze B2 backups"); this file covers running them.
 
 ## Passphrase (Windows DPAPI)
 - Set it once, privately, in a normal terminal: `node scripts/backup-passphrase.ts set`. Paste the passphrase from Bitwarden at the hidden prompt, twice. `node scripts/backup-passphrase.ts check` proves it reads back and prints only its length.
@@ -13,8 +13,10 @@ Status (27 Nov 2026): tooling built and VALIDATED END TO END ON STAGING with syn
 - `node scripts/backup-run.ts --status [--source X]` shows freshness, consecutive failures and projected storage; it exits 1 when stale (over 36 h) or when projected storage passes 50% of the free 10 GB.
 - State and a log live in `%LOCALAPPDATA%/cakeopedia-backup/` (one folder per source, so staging or test runs never affect production). The log holds only: time, event, source, stage, exit code, object key, byte count. No customer data, keys or passphrase.
 
-## Schedule (not created)
-`scripts/register-backup-task.ps1` prints the plan and creates nothing unless `-Register` is passed (needs the owner's go-ahead). It would run as the owner's Windows user, daily at 03:00 and 10 minutes after each logon, with catch-up for missed runs, 3 retries 30 minutes apart and a 30-minute limit, from the build mirror folder (not OneDrive). It only runs while the owner is logged on: a PC that is off all day misses that day and catches up at the next logon.
+## Schedule (registered 25 Dec 2026)
+`scripts/register-backup-task.ps1` prints the plan and creates nothing unless `-Register` is passed (needs the owner's go-ahead). It runs as the owner's Windows user, daily at 03:00 and 10 minutes after each logon, with catch-up for missed runs, 3 retries 30 minutes apart and a 30-minute limit, from the build mirror folder (not OneDrive). It only runs while the owner is logged on: a PC that is off all day misses that day and catches up at the next logon.
+
+Evidence, 28 Dec 2026: complete backups ran unattended on 27 and 28 Dec, last result 0, 0 missed runs, `--status` fresh. This is not always-on: it depends on this PC being on with this user logged in. `WakeToRun` is off. The smallest improvement at no cost is the external heartbeat in the release-time list below, which emails when a day is missed. Running without a logon would mean storing the Windows password in the task, because the passphrase is protected for this user (DPAPI); not recommended while the PC is used daily.
 
 ## Alerts and capacity
 - A failure writes a log line, counts consecutive failures, shows a Windows notification and exits non-zero (Task Scheduler shows it as the last result).
@@ -44,13 +46,13 @@ The database backup holds only picture metadata. `scripts/backup-r2.ts` (run aut
 - `backup-drill.ts verify` (read-only key, isolated scratch database): 11/11 PASS: integrity_check ok; the synthetic enquiry and picture record present; live and restored row counts equal (enquiries 8, uploads 1, quotes 6, payments 5); restored picture byte-identical (size and SHA-256 match) and equal to the size recorded in the restored database.
 - `backup-audit.ts --source staging` (version-aware: lists hidden versions too): before cleanup 1 snapshot, 1 attached picture recoverable, 0 live pictures without a backup; after cleanup (picture erased live) the snapshot still references it, the picture backup is retained until the lifecycle rule expires it, and the audit reports it as erased-since (expected). 0 hidden versions at the time.
 - Cleanup removed the synthetic D1 rows and the R2 object (both confirmed gone) and all local temp files. Synthetic backup objects remain in Backblaze (the keys cannot delete) and expire by lifecycle.
-- Tools: `backup-drill.ts setup|verify|cleanup` (staging only), `backup-audit.ts --source staging|production`, `b2-reader-import.ts` (put the recovery key on the PC for a drill; `--remove` afterwards).
+- Tools: `backup-drill.ts setup|erase|verify|cleanup` (staging only; run `erase` after the backup, so the restore must replay the erasure), `backup-audit.ts --source staging|production`, `b2-reader-import.ts` (put the recovery key on the PC for a drill; `--remove` afterwards).
 
 ## Release-time activation (production), in order, each step needs the owner's go-ahead
 1. All tracked production migrations (including 0022 erasure ledger) applied and the Worker deployed (release checklist). The exporter refuses a database with no tables.
 2. `node scripts/backup-run.ts --source production --force` from the build mirror folder (D1 export, restore check, upload, then new pictures).
 3. Restore drill on the production objects: `node scripts/b2-reader-import.ts` (hidden prompt, key from Bitwarden), `node scripts/backup.ts download backups/d1/production/DATE.ckbak drill.ckbak`, `node scripts/backup.ts check drill.ckbak`, `node scripts/backup-audit.ts --source production`, then delete drill.ckbak and run `node scripts/b2-reader-import.ts --remove`.
-4. Preview then register the schedule: `powershell -ExecutionPolicy Bypass -File scriptsegister-backup-task.ps1` then the same with `-Register`.
+4. Preview then register the schedule: `powershell -ExecutionPolicy Bypass -File scripts\register-backup-task.ps1` then the same with `-Register`.
 5. Optional but recommended: free external heartbeat (healthchecks.io, 1-day period, 6-hour grace, email to the operations mailbox) and `node scripts/backup-run.ts --set-healthcheck`.
 6. Monthly: `node scripts/backup-run.ts --status`; quarterly: the restore drill and the audit.
 
