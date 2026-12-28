@@ -31,8 +31,8 @@ let bad = 0;
 const check = (ok: boolean, msg: string) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`); if (!ok) bad++; };
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 interface Drill { ts: number; enquiryId: string; uploadId: string; ref: string; key: string; bytes: number; sha256: string; galleryId: string; gallerySha256: string; counts?: Record<string, number> }
-// cron (every 5 minutes) writes these between the backup and the count, so they cannot be compared exactly
-const COUNTED = REQUIRED_TABLES.filter((t) => t !== 'request_rate_windows' && t !== 'maintenance_runs');
+// cron (every 5 minutes) writes or purges these between the backup and the count, so they cannot be compared exactly
+const COUNTED = REQUIRED_TABLES.filter((t) => !['request_rate_windows', 'maintenance_runs', 'upload_sessions', 'uploads'].includes(t));
 const load = (): Drill => JSON.parse(readFileSync(stateFile, 'utf8')) as Drill;
 
 if (command === 'setup') {
@@ -56,8 +56,8 @@ if (command === 'setup') {
   } finally { rmSync(tmp, { force: true }); rmSync(gtmp, { force: true }); rmSync(sqlFile, { force: true }); }
 } else if (command === 'erase') {
   const drill = load();
-  if (drill.counts) throw new Error('Already erased in this drill.');
-  drill.counts = Object.fromEntries(COUNTED.map((t) => [t, Number(d1(`SELECT count(*) AS n FROM ${t}`)[0]?.n)]));
+  // a rerun after a failed step keeps the first counts and repeats the erase, which is idempotent
+  drill.counts ??= Object.fromEntries(COUNTED.map((t) => [t, Number(d1(`SELECT count(*) AS n FROM ${t}`)[0]?.n)]));
   writeFileSync(stateFile, JSON.stringify(drill));
   wrangler(['d1', 'execute', 'DB', '--remote', '--command', reapplyErasureSql(drill.ref, Date.now()).join(' ')]);
   check(d1(`SELECT json_extract(payload_json, '$.erased') AS e FROM enquiries WHERE id = '${drill.enquiryId}'`)[0]?.e === 1 && d1(`SELECT count(*) AS n FROM erasure_ledger WHERE reference = '${drill.ref}'`)[0]?.n === 1, 'synthetic enquiry erased live and recorded in the erasure ledger');
