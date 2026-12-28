@@ -22,6 +22,8 @@ Before any authorized deployment, run `npm run check:release` against the exact 
 Done by 29 Dec 2026: secrets, migrations, first backup, staging restore drill, schedule. Remaining: privacy approval -> preflight (`node scripts/prod-preflight.mjs dist`) -> closed production deploy (no web address) -> domain + TLS/HSTS (this publishes the site and opens it to search engines) -> Access probe and closed smoke -> owner acceptance -> open form and intake -> one live synthetic enquiry -> notifications on -> Search Console/Bing.
 
 Required before public launch: physical-phone and screen-reader acceptance (not deferred).
+- Physical phone: PASSED 29 Dec 2026 (iPhone 14, Safari, closed staging).
+- Screen reader: **UNVERIFIED, still blocks public launch.** Ways to clear it, and a draft exception that is not approved: [qa/accessibility-audit.md](qa/accessibility-audit.md).
 
 ## 4. Deferred (approved later-phase or optional; not launch scope)
 Customer accounts, checkout, subscriptions, waiting lists, seasonal preorders; Cloudflare-cron backups with public-key encryption (only if the PC proves unreliable); llms.txt; Product/Offer structured data (needs fixed approved prices);  field Core Web Vitals after launch traffic.

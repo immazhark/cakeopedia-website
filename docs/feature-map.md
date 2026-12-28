@@ -41,4 +41,4 @@ Retired and not to be restored: Studio, Cake Kit, the wizard, the cake picker an
 | Public site (Couture Atelier) | Implemented; owner amendments of 29-30 November integrated. Owner visual acceptance pending. |
 | Closed staging | Protected staging passed 25/25 closed smoke on 1 December; matching candidate for the latest main not yet redeployed. |
 | Alerts (F20) | Off by design (NOTIFICATIONS_ENABLED=0); mail acceptance needs separate authorisation. |
-| Open acceptance | Real iPhone/Safari, screen reader, independent R2 object-deletion proof, remote recovery drill, owner/legal and production gates. |
+| Open acceptance | Screen reader (iPhone/Safari passed 29 Dec 2026), independent R2 object-deletion proof, remote recovery drill, owner/legal and production gates. |

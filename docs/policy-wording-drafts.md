@@ -46,7 +46,7 @@ These are account settings that could not be read with the access available. Eac
 ## D. Questions for the qualified reviewer
 
 1. **Online-sales rule.** Texas law requires label information to be posted on the website before payment when a home food business sells through the internet. Our site takes enquiries only: the price is agreed later and the advance is paid by Zelle. Does the rule still apply? Does it apply to a portfolio site that shows a menu and prices?
-2. **Required statement.** If it applies, the site must say that the product "was produced in a private residence that is not subject to governmental licensing or inspection". The website does not say this today. Must it, and where should the statement go?
+2. **Required statement.** If it applies, the site must say that the product "was produced in a private residence that is not subject to governmental licensing or inspection". The footer, home and story pages say the cakes are baked at home, but the exact state wording appears nowhere. Must it, and where?
 3. **Refrigerated products.** The owner tells customers to keep cakes refrigerated. Which products count as needing temperature control for safety (for example Rasmalai, lemon curd, ganache, cream or buttercream)? For those, the state requires registration, extra labels and safe temperatures.
 4. **Training.** What must be completed before products are sold or publicly offered?
 5. **Privacy law.** The Texas privacy act generally exempts small businesses. Does the exemption cover Cakeopedia? If not, the 45-day response rule and other notice contents apply, and "no promised response time" would need to change.
@@ -61,7 +61,7 @@ These are account settings that could not be read with the access available. Eac
 | Step | Must be done first |
 |---|---|
 | Closed production deployment (no web address) | Privacy notice 1A or 1B approved and recorded below; Mazhar's authorization |
-| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; C3 checked; real-phone and screen-reader checks; domain authorization |
+| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; C3 checked; screen-reader check, or an approved exception (the iPhone check passed on 29 December); domain authorization |
 | Taking enquiries from the public | Food handler certificate; D1 to D7 answered; wording 1B, 2 and 3 approved; C1, C2 and C5 to C7 confirmed; owner's authorization |
 | Email notifications to the owner | B2 decided; a live email test; separate authorization |
 
