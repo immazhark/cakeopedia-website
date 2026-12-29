@@ -9,7 +9,7 @@ Checks the wording in [policy-wording-drafts.md](../policy-wording-drafts.md) ag
 | 2a | Pictures are received "when you send" | They upload as soon as they are added, before Send. Unsent ones are deleted by the scheduled job once 24 hours old (`uploads.ts` `orphanMs`) | FAIL | Stated in 1B | Done |
 | 3 | Pictures are private | Production buckets: r2.dev off, no custom domain (live, 29 Dec). Read only through the owner area after an Access check (`inbox.ts`). Real picture test on staging 29 Dec | PASS | None | |
 | 4 | Turnstile runs only when the form is used | The script loads on first focus in the form, never on page load (`wizard.ts` `ensureBot`). Cloudflare says it processes IP address, TLS fingerprint, user agent, site key and origin | PASS | Signals named in 1B | Done |
-| 5 | No analytics or trackers | None in our code. The page security policy allows scripts only from this site and Turnstile, so an injected analytics script would be blocked. But Cloudflare turns Web Analytics on by default for proxied sites | PASS for our code; account setting UNVERIFIED | Check the dashboard | Mazhar |
+| 5 | No analytics or trackers | None in our code. The page security policy allows scripts only from this site and Turnstile, so an injected analytics script would be blocked. But Cloudflare turns Web Analytics on by default for proxied sites | PASS for our code; account setting FAIL: switched on (29 Dec, register C3) | Switch it off | Mazhar |
 | 5a | Cloudflare logs | Our code logs job names only (`health.ts`). No `observability` setting in the config; Cloudflare's own default can be on, kept up to 7 days | UNVERIFIED | Check the dashboard; hosting sentence added | Mazhar |
 | 5b | Network address | Stored only as a keyed hash: rate windows are purged after minutes, upload sessions once 24 hours old (`rate-limit.ts`, `uploads.ts`). Earlier wording did not say so | FAIL (omitted) | Added in 1B | Done |
 | 6 | Browser storage types | sessionStorage: draft and submission id. IndexedDB: picture previews. localStorage: saved gallery picks. No cookies set by our code | PASS | None | |
@@ -37,17 +37,17 @@ Checks the wording in [policy-wording-drafts.md](../policy-wording-drafts.md) ag
 
 ## Dashboard checks (part C)
 
-Read only: change nothing. Order: the plan first, because it sets the log and recovery periods; then the rest of Cloudflare in one login; then the two other providers. C3 blocks the portfolio site; C1, C2 and C5 to C7 block public enquiries. Menu names were checked against provider documentation on 29 Dec where it could be read; dashboards change. Keep screenshots in the git-ignored `private/` folder (they show email addresses) and record only the value and date here.
+**Expected values, results, dates and what is still open are only in the [register](../owner-confirmations.md#8-manual-verification-checks), section 8a.** This table only says where to look. Read only: change nothing without approval. Menu names were checked against provider documentation on 29 Dec where it could be read; dashboards change. Keep screenshots in the git-ignored `private/evidence/` folder.
 
-| Order | Item | Where | Expected | Evidence | Result and date |
-|---|---|---|---|---|---|
-| 1 | C2 Cloudflare plan | Cloudflare, Compute, Workers & Pages, Plans. Cross-check: Manage Account, Billing, Subscriptions | No fixed expectation. Free = 7 days of database recovery history; Workers Paid = 30 | Screenshot of the plan name | |
-| 2 | C4 Worker logs | Workers & Pages, `cakeopedia` (not `cakeopedia-staging`), Settings, Observability | Logs off. On is acceptable if recorded: kept up to 7 days | Screenshot with the Worker name and the setting | |
-| 3 | C3 Web Analytics | Cloudflare account, Web Analytics. If `cakeopedia.com` is listed: Manage site | Not listed, or Disable | Screenshot of the site list, or of the setting | |
-| 4 | C6 Access | Zero Trust, Access controls, Applications, the production application (its audience tag ends `16e03`), Policies | One Allow rule with exactly the two operator addresses. No Everyone, email-domain or Bypass rule. Repeat for staging (tag ends `bdfdd`) | Screenshot of each policy's rules | |
-| 5 | C7 Email forwarding | Compute, Email Service, Email Routing, `cakeopedia.com`: Routing rules, then Destination addresses | Routing on. `contact@cakeopedia.com` goes only to the business Gmail inbox, which is Verified. Catch-all off or drop | Screenshots of the rules and destinations | |
-| 6 | C5 Resend plan | Resend, Settings, Billing | Free, Pro or Scale: 30 days. Enterprise can differ | Screenshot of the plan name | |
-| 7 | C1 Backup lifecycle | Backblaze, B2 Cloud Storage, Buckets, `cakeopedia-austin-backups`, Lifecycle Settings | Prefix `backups/`, hide after 35 days, delete 35 days after hiding; no other rule. If it says 1, the total is about 36 days, not 70 | Screenshot of every rule | |
+| Item | Where |
+|---|---|
+| C2 Cloudflare plan | Cloudflare, Compute, Workers & Pages, Plans. Cross-check: Manage Account, Billing, Subscriptions |
+| C4 Worker logs | Workers & Pages, `cakeopedia` (not `cakeopedia-staging`), Settings, Observability |
+| C3 Web Analytics | Cloudflare account, Web Analytics. If `cakeopedia.com` is listed: Manage site |
+| C6 Access | Zero Trust, Access controls, Applications, the production application (its audience tag ends `16e03`), Policies |
+| C7 Email forwarding | Compute, Email Service, Email Routing, `cakeopedia.com`: Routing rules, then Destination addresses |
+| C5 Resend plan | Resend, Settings, Billing |
+| C1 Backup lifecycle | Backblaze, B2 Cloud Storage, Buckets, `cakeopedia-austin-backups`, Lifecycle Settings |
 
 ## Legal sources (checked 29 December 2026)
 

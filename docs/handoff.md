@@ -11,7 +11,9 @@
 - **Rollback (not run):** from the build mirror, `node node_modules/wrangler/bin/wrangler.js rollback c7afbe6b-b67a-4206-be87-e368b57ed0cf --config wrangler.staging.jsonc`. That version is also closed, but it brings back both defects. No schema change to undo. D1 bookmark from before the deploy: `00002445-00000000-0000514f-91c6769a4541527b0e5aa6b5ba3dc17b`; restoring it would also undo later staging data, so use it only for data damage.
 - **Merged:** #151 as `178b151` (records only).
 - **Screen reader PASSED for the closed site (29 Dec, sponsor):** Narrator with Edge on `26d53401`. The open enquiry form still needs its own test before enquiries open. [Scope and limits](qa/accessibility-audit.md).
-- **Next precise action:** the seven dashboard checks ([order and evidence](qa/policy-claim-evidence.md#dashboard-checks-part-c)); then owner and reviewer approval of the package. Production needs its own authorization.
+- **Web Analytics is on for `cakeopedia.com` (29 Dec, seen; register C3 FAIL).** The owner decided on no analytics. Changing it to Disable waits for Mazhar's approval.
+- **Manual checks and open items now live only in the [register](owner-confirmations.md), sections 8 and 9.** Read it before writing any manual action list.
+- **Next precise action:** register section 9. Production needs its own authorization.
 
 # Technical acceptance — 29 December 2026 (app code `ff7e41d`, main `68fdf5f` plus the draft-check fix)
 

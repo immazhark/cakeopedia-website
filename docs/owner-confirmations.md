@@ -1,6 +1,6 @@
-# Owner decision register (canonical)
+# Decision and verification register (canonical)
 
-The one place that records what the owner has decided, what she has seen and approved, and what is genuinely still open. Read this before asking the owner anything. Do not create another register; update this one. Code is the source of truth for facts and prices: `src/data/business.ts`, `pricing.ts`, `catalogue.ts`, `serving.ts`, `faq.ts`.
+The one place that records what the owner has decided, what she has seen and approved, which manual checks are done (section 8), and what is genuinely still open (section 9). Read this before asking the owner anything. Do not create another register; update this one. Code is the source of truth for facts and prices: `src/data/business.ts`, `pricing.ts`, `catalogue.ts`, `serving.ts`, `faq.ts`.
 
 Later confirmed decisions supersede earlier provisional ones. A missing answer in the frozen design handover (`OWNER-CONFIRMATIONS.md` there) was written from incomplete context and does NOT mean the owner never answered. Do not send the old questionnaire.
 
@@ -70,7 +70,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Cupcakes | Rasmalai stays a filling; caramel and chocolate ganache separate; one flavour per dozen, different dozens may differ; no new cupcake surcharge (the cake specialty surcharge stays as is). | CONFIRMED | owner, 9 Dec 2026 |
 | Delivery | FAQ "Do you deliver?": "Delivery is available for an extra charge. It depends on your location and is generally on weekends. We serve North Austin and confirm whether we can reach you when we quote." Pickup unchanged (Tech Ridge, North Austin; 11 AM–4 PM; 30-minute window). Resolves the earlier pickup-only question. No rates, postcodes, radius or guarantee. | CONFIRMED | owner, 9 Dec 2026 |
 | Changes, cancellation, late pickup | No order changes after confirmation, including small decoration changes. Customer cancels: no refund. Cakeopedia cancels: full refund, issued within 1–2 days (owner statement; method not supplied, no "business days", no bank-credit promise). Keep "Please let us know if you're running late." No late fee, no-show penalty or collection deadline. The extra "free withdrawal before confirmation" statement is omitted (not an enquiry charge). Public wording stays behind the policy draft gate (`docs/policy-wording-drafts.md`). | CONFIRMED (rules); wording gated | owner, 9 Dec 2026 |
-| Allergens | Ingredients: milk, eggs, wheat, nuts. Kitchen cross-contact: yes, peanuts, nuts or sesame elsewhere in the kitchen (recorded separately). No nut varieties, no per-product matrix, no allergen-free claim. | PARTIAL (matrix open) | owner, 9 Dec 2026 |
+| Allergens | Ingredients: milk, eggs, wheat, nuts. Kitchen cross-contact: yes, peanuts, nuts or sesame elsewhere in the kitchen (recorded separately). No nut varieties, no per-product matrix, no allergen-free claim. | CONFIRMED (16 Dec: no per-product matrix; section 4) | owner, 9 and 16 Dec 2026 |
 | Cake storage (cakes only) | Keep cakes refrigerated; airtight container in the refrigerator up to one week; freezer up to four weeks. Not a food-safety assessment. Cupcakes, brownies, fillings and frostings unconfirmed. Not published until the review gate clears. | CONFIRMED (cakes); publication gated | owner, 9 Dec 2026 |
 | Tracking | Tracking and advertising stay off. No analytics, ad pixels or marketing subscriptions. | CONFIRMED | owner, 9 Dec 2026 |
 | Gallery instruction | Exact text: "Choose up to 3 photographs to use as inspiration, or upload your own images in the enquiry form." Combined limit of three images across gallery picks and uploads stays. | CONFIRMED | owner, 9 Dec 2026 |
@@ -78,7 +78,7 @@ Source tags: `repo` = recorded in this repository; `relayed 2026-11-29` = restat
 | Owner feedback batch (9 Dec, second message) | Enquiry draft must survive visits to the galleries (fixed); quote editor label "Customization needed" and no "Preparation notes" (done, data kept); daily confirmed-order count on the calendar (done; confirmed status only); cake size and serving choices including two-tier, with "Not sure — please advise" (done, from `serving.ts`); compact owner area (done). | CONFIRMED | owner, 9 Dec 2026 |
 | Launch hold | Commercial activation remains on hold pending owner-confirmed legal and operational readiness. Launch is at least 10 days away (a planning minimum, not a date). No automatic activation. | HOLD | owner, 9 Dec 2026 |
 
-Still open (29 Dec): only the items in part B of [policy-wording-drafts.md](policy-wording-drafts.md), including Gmail copies, box labels, soy and the policy date; legal review (part D) and launch approval.
+Still open: see section 9.
 
 ## 4. Ingredients and dietary
 | Item | Decision | Status | Source |
@@ -97,27 +97,96 @@ Still open (29 Dec): only the items in part B of [policy-wording-drafts.md](poli
 | Staging visual review on mobile | Sponsor reviewed protected closed staging version `a4336d7f` (main `ab57aa2`, incl. 44px hero indicators below 360px) on a phone after the 26/26 closed smoke: "all looks good to me on mobile as well". Covers the closed site's look and navigation only, not screen reader, the open enquiry/upload flow, the lettering/flags item above or policy wording. Owner (item 1 in s.6) still gives final visual acceptance unless the sponsor states it covers her. | ACCEPTED (sponsor, scoped) | sponsor in chat, 2026-12-08 |
 | Commercial launch | Separate authorisations, each given on its own: production setup, DNS cutover, first backup and drill, opening public enquiries, search consoles. The commercial launch restriction stands. | UNANSWERED (owner) | repo (owner-acceptance s.4) |
 
-## 6. What the owner is actually asked (nothing else)
+## 6. What the owner was asked (history; the current list is section 9)
 1. ~~Visual acceptance of the finished site, derived colours and logo~~ Closed 16 Dec 2026: "Yes approved".
 2. ~~Delivery boundaries and fees~~ Closed 9 Dec 2026: decided per enquiry, never published.
 3. ~~Allergens, cross-contact, storage~~ Closed 16 Dec 2026. Texas cottage-food: she wants to start the website and community home orders now; legal review to confirm (see 16 Dec notes).
-4. Confirmation of the lettering/flags listed under media above.
-5. The two cupcake points, changes to the displayed menu or the tiered starting prices, and approval of privacy and cancellation wording.
+4. ~~Confirmation of the lettering/flags~~ Closed 9 Dec 2026: all three kept.
+5. ~~The two cupcake points and the tiered prices~~ Closed 9 Dec 2026. Approval of privacy and cancellation wording is open: section 9. Menu and founder-story wording: she flags changes at final acceptance; do not ask separately.
 
 ## 7. Superseded records (kept for history; do not use their pending lists)
 `owner-questionnaire.md` (now a pointer), the pending lists in `content-status.md`, `shared-context-and-decisions.md` s.11, `owner-brief.md` and `business.ts` `pending`, and the frozen handover `OWNER-CONFIRMATIONS.md`.
 
+## 8. Manual verification checks
+The one place for the result of every check a person did or must do. Reconciled 29 Dec 2026 against the handoff, checklists, audits and screenshots.
+
+**Rules**
+- Read this section before writing any list of manual actions, for Mazhar, the owner or another assistant. List only what section 9 shows as open.
+- Do not ask for a PASS to be repeated unless its "Check again when" condition is met, evidence conflicts, or a release step requires it. Say which one before asking.
+- Results: PASS, FAIL, UNCLEAR (evidence is partial or conflicts), NOT CHECKED. Reported = a person told us; seen = a screenshot or tool output was read.
+- `private/evidence/` is git-ignored. Never put credentials, private email addresses or account IDs here.
+- Recording a check authorizes nothing. Every production, domain, enquiry, notification and indexing hold stays in force.
+
+### 8a. Provider settings
+Where to find each setting: [dashboard steps](qa/policy-claim-evidence.md#dashboard-checks-part-c).
+
+| ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
+|---|---|---|---|---|---|---|---|
+| C1 | Backblaze, bucket `cakeopedia-austin-backups` (production and staging backups) | One rule: `backups/`, hide after 35 days, delete 35 days after hiding | Live rule not seen. Documents conflict: 35 + 35 and 35 + 1 | UNCLEAR | 29 Dec; `backup-operations.md` against `operations-runbook.md` | No change made or approved | First reading still needed; then if the rule or the notice period changes |
+| C2 | Cloudflare Workers plan, whole account | No fixed value. Free = 7 days of database recovery, Workers Paid = 30 | Not seen. The "free plan" in older documents is an assumption. The C3 screenshot shows only that the domain is below the Pro plan, which is a separate product | NOT CHECKED | None | None | First reading still needed; then if the plan changes |
+| C3 | Cloudflare Web Analytics, `cakeopedia.com` (live domain) | Not listed, or Disable (owner decision, 3b Tracking) | Listed; "Enable, excluding visitor data in the EU"; 2 visits in 24 hours | FAIL | 29 Dec, seen: `private/evidence/C3-2026-12-29-overview.png`, `C3-2026-12-29-setting.png` | Change to Disable proposed 29 Dec; Mazhar's approval not recorded; no change recorded | After the change (one look, to confirm it saved); after the domain is attached, because Cloudflare can switch it on by default |
+| C4 | Cloudflare Worker `cakeopedia` logs, production | Off. On is acceptable if recorded (kept up to 7 days) | Not seen. The config has no `observability` setting, so Cloudflare's default applies | NOT CHECKED | None | None | First reading still needed; then after the production deployment |
+| C5 | Resend plan | Free, Pro or Scale (30 days of email records) | Not seen | NOT CHECKED | None. K3 looked at the key, not the plan | None | First reading still needed; then if the plan changes |
+| C6 | Cloudflare Access policies, production (tag ends `16e03`) and staging (`bdfdd`) | Each: one Allow rule with exactly the two operator addresses; no Everyone, domain or Bypass rule | Production application exists (27 Nov) and staging refuses visitors without a login (S1). The allowed people have not been read | NOT CHECKED | Policy lists: none | None | First reading still needed; then if an operator or policy changes |
+| C7 | Cloudflare Email Routing, `cakeopedia.com` | `contact@cakeopedia.com` goes only to the business Gmail inbox, Verified; catch-all off or drop | Mail records point to Cloudflare (public DNS, 28 Dec). Destination and catch-all not seen | NOT CHECKED | `production-release-checklist.md` for DNS only | None | First reading still needed; then if routing or DNS changes |
+
+### 8b. Credentials and recovery
+| ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
+|---|---|---|---|---|---|---|---|
+| K1 | Production Worker, `RATE_SECRET` | Present by name | Present | PASS | 30 Nov; 29 Dec, `handoff.md` | Set at the closed setup | Before the production deployment (version check, no new import) |
+| K2 | Production Turnstile | Secret accepted by Cloudflare and stored undeployed; site key set | As expected | PASS | 29 Dec, `handoff.md` | Imported by the operator | Key rotated. That both keys belong to one widget is proven only by a real production enquiry |
+| K3 | Production Resend key | Send-only, limited to `cakeopedia.com` | As expected | PASS | 29 Dec, reported from the dashboard; #148 | Imported by the operator; no change needed | Key rotated or its permissions changed |
+| K4 | Backblaze upload and recovery keys | Upload key cannot read or delete; recovery key cannot write; recovery key not left on the PC | As expected; recovery key removed after the drill | PASS | 27 Nov (12 checks), 29 Dec, `operations-runbook.md` | Created by the operator | Key rotated |
+| K5 | Backup passphrase and Bitwarden copies | Stored on the PC and in Bitwarden | Stored | PASS | 27 Nov, `backup-readiness.md`; Bitwarden reported, `launch-checklist.md` | Set by the operator | PC replaced or passphrase changed |
+| K6 | Restore from Backblaze, staging | Backup restores; erasures replayed | 28 of 28 | PASS | 29 Dec, `handoff.md` | Test data removed | Backup format or schema changes; quarterly. A production backup has not been restored |
+| K7 | Scheduled production backup, this PC | Runs daily unattended | Ran 27 and 28 Dec, 0 missed | PASS | 28 Dec, `backup-operations.md` | Registered 25 Dec | Monthly status command |
+
+### 8c. Staging and people tests
+| ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
+|---|---|---|---|---|---|---|---|
+| S1 | Staging `26d53401` (code `8e0fda3`), closed | Access on; enquiries, uploads, email and indexing off | As expected: smoke 27 of 27; no route open without a login | PASS | 29 Dec, `handoff.md` | Deployment authorized 29 Dec, replacing `c7afbe6b` | Any new staging deployment |
+| S2 | Staging, open enquiry test (code `ff7e41d`) | A person can send an enquiry with a photo; owner steps and erasure work | 17 of 17; staging closed again | PASS | 29 Dec, `handoff.md`; seen: `private/evidence/S2-2026-12-29-received.png` | Opening authorized for that test only | Enquiry, upload, Turnstile or order code changes |
+| S3 | Staging, owner alert email | Arrives; SPF, DKIM and DMARC pass | Passed for the older, shorter email. The current full-detail email has not been sent live | UNCLEAR | Before 30 Nov, `owner-acceptance.md` s.5, `launch-checklist.md` | Email is off | Required before notifications are switched on (needs B2 and its own authorization) |
+| T1 | iPhone 14, iOS 27.0.1, Safari; staging `c7afbe6b`, closed | 10 checks pass | 10 of 10 | PASS | 29 Dec, reported; `qa/accessibility-audit.md` | Accepted by Mazhar | Phone layout, navigation or gallery changes. The later footer fix does not qualify |
+| T2 | Windows Narrator with Edge; staging `26d53401`, closed | Public pages usable by ear | "All is working", both parts. Windows and Edge versions were read from the project PC and assumed | PASS | 29 Dec, reported; `qa/accessibility-audit.md` | Accepted by Mazhar | Navigation, gallery, viewer or page structure changes |
+| T3 | Screen reader on the **open** enquiry form | Labels, errors, photo controls and confirmation are announced | Cannot be tested while the form is closed | NOT CHECKED | None | Needs its own authorization to open staging | Required before public enquiries |
+
+### 8d. Production
+| ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
+|---|---|---|---|---|---|---|---|
+| P1 | Production Worker | Closed, no web address | `ddc46354` at 100%; workers.dev 404 | PASS | 29 Dec, `handoff.md` | Production deployment not authorized | Immediately before and after an authorized deployment |
+| P2 | Production Access, live | Without a login: redirect; forged login: 401; other person: 403 | Cannot be tested without a web address | NOT CHECKED | None | Domain not authorized | Required after the domain is attached |
+
+## 9. Open now
+The only list to share. Update it whenever section 8 or a decision changes.
+
+**Mazhar**
+1. C3: approve and make the change to Disable, then one look to confirm. Needed before the portfolio site.
+2. C2, C4, C6, C7, C5, C1, in that order: read only. C4 is for the record; the others are needed before public enquiries.
+3. Forward the corrected question D2. The package itself was already sent on 29 Dec.
+
+**Owner** (wording in part B of [policy-wording-drafts.md](policy-wording-drafts.md); package sent 29 Dec, no answers recorded)
+- B1 which goes first, B2 enquiry emails, B3 who can see enquiries, B4 soy and other packet allergens, B6 labels, B7 date.
+- Approval of the wordings in the package.
+- B5 was answered on 16 Dec (section 5). Do not ask again; the owner reports when it changes.
+
+**Qualified reviewer** (part D of the same package)
+- Portfolio site: wording 1A, D1, D2, D8 and the freezing advice in D9.
+- Public enquiries: D1 to D7, D10, and wordings 1B, 2 and 3.
+
+**Later, each with its own authorization:** production deployment, domain, T3, S3, public enquiries, notifications, P2.
+
 ## 9 Dec 2026 answers relayed by the sponsor
 - **Cancelled and completed orders:** counted and shown separately. Implemented (PR #110): closing records an outcome (completed or cancelled); the calendar counts confirmed plus completed and shows cancelled apart. Older closed orders have no outcome until reopened and closed again.
-- **Refund method:** sponsor will confirm with the owner. Open.
+- **Refund method:** closed 16 Dec (Zelle).
 - **Data deletion:** keep the standard approach already in force (owner keeps closed enquiries until she erases them; `RETENTION_DAYS` unset). Turnaround wording stays gated for legal review.
-- **Allergen matrix and non-cake storage:** the owner will confirm. Open.
+- **Allergen matrix and non-cake storage:** closed 16 Dec (neither is published).
 - **Photo rebuild:** a deploy hook (`CATALOGUE_REBUILD_HOOK`) at launch activation; no build service chosen yet.
 
 ## 12 Dec 2026 answers relayed by the sponsor
 - **Allergens and kitchen:** the owner's written answer repeats the 9 Dec record: milk, eggs, wheat, nuts; peanuts, nuts or sesame are used elsewhere in the kitchen. She did not name nut varieties or give a per-product matrix. Nothing new to publish.
-- **Storage:** her answer covers cakes only (refrigerated at all times; airtight container in the refrigerator up to one week; freezer up to four weeks), as already recorded. Non-cake products: sponsor will confirm with her. Open.
-- **Refund method:** owner will confirm. Open.
+- **Storage:** her answer covers cakes only (refrigerated at all times; airtight container in the refrigerator up to one week; freezer up to four weeks), as already recorded. Non-cake products: closed 16 Dec (told at pickup).
+- **Refund method:** closed 16 Dec (Zelle).
 - **Data deletion turnaround:** CONFIRMED by the sponsor: use the standard approach already in force (owner erases closed enquiries on her own schedule; `RETENTION_DAYS` stays unset). No new turnaround period is promised. Public wording stays behind the legal-review gate.
 
 ## 16 Dec 2026 answers from the owner (relayed by the sponsor)
