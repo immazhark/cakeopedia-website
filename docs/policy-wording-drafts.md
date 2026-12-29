@@ -31,17 +31,17 @@ This is the only policy document to review. It replaces the earlier separate dra
 6. **Labels.** What do your box labels say today, and would you rather show your address or a state registration number?
 7. **Date.** What date should the notices show? (Suggested: the day they are published.)
 
-## C. Technical facts Mazhar needs to confirm
+## C. Technical facts: confirmed on 29 December 2026
 
-These are account settings that could not be read with the access available. Each takes a minute or two.
+1. **Backups (C1):** hidden after 35 days, deleted 35 days later, about 70 days in total.
+2. **Cloudflare plan (C2):** Free, so 7 days of database recovery history.
+3. **Web Analytics (C3):** switched off.
+4. **Worker logs (C4):** off.
+5. **Resend plan (C5):** Free, 30 days of email records.
+6. **Owner area (C6):** only the two people named in B3.
+7. **Email forwarding (C7):** `contact@cakeopedia.com` goes only to the business Gmail inbox.
 
-1. **Backblaze:** bucket `cakeopedia-austin-backups`, Lifecycle Settings, rule for `backups/`. Expected: hide after **35** days, delete **35** days after hiding. An older project note says 1 day instead of the second 35, so the "about 70 days" wording must not be published until this is seen.
-2. **Cloudflare plan:** Workers & Pages, Plans: Free or Paid? This decides whether the database's built-in recovery history is 7 or 30 days.
-3. **Cloudflare Web Analytics:** is `cakeopedia.com` listed or switched on? Cloudflare turns it on by default for sites like this one. It should be off, to match the owner's decision.
-4. **Cloudflare Workers logs:** Worker `cakeopedia`, Settings, Observability: on or off? If on, logs are kept for up to 7 days.
-5. **Resend plan:** the published retention for Free, Pro and Scale is 30 days. Confirm the account is on one of these.
-6. **Cloudflare Access:** the people allowed into the owner area are only the two named in B3.
-7. **Email forwarding:** Cloudflare Email Routing sends `contact@cakeopedia.com` only to the business Gmail inbox.
+Details: [register](owner-confirmations.md), section 8a.
 
 ## D. Questions for the qualified reviewer
 
@@ -61,8 +61,8 @@ These are account settings that could not be read with the access available. Eac
 | Step | Must be done first |
 |---|---|
 | Closed production deployment (no web address) | Privacy notice 1A or 1B approved and recorded below; Mazhar's authorization |
-| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; C3 checked; (iPhone and screen-reader checks passed on 29 December); domain authorization |
-| Taking enquiries from the public | Food handler certificate; screen-reader check of the open enquiry form; D1 to D7 answered; wording 1B, 2 and 3 approved; C1, C2 and C5 to C7 confirmed; owner's authorization |
+| Portfolio website, enquiries closed | All of the above; D1, D2 and D8 answered for a site showing a menu; the freezing advice in D9 accepted or removed; (iPhone, screen-reader and C3 checks passed on 29 December); domain authorization |
+| Taking enquiries from the public | State requirements confirmed privately (B5); screen-reader check of the open enquiry form; D1 to D7 answered; wording 1B, 2 and 3 approved; (C1, C2 and C5 to C7 confirmed on 29 December); owner's authorization |
 | Email notifications to the owner | B2 decided; a live email test; separate authorization |
 
 Search engines can find the site from the moment the domain is attached.
@@ -122,7 +122,7 @@ Text in [square brackets] is not decided or not proven. It must be settled or re
 >
 > **Asking us to delete it.** Email contact@cakeopedia.com with the reference from your confirmation page. We handle requests by hand. [Response time only if D5 requires one.] If you have a confirmed order, we close the order first. When we erase your enquiry, your name, contact details, comments and pictures are removed from our website's records. We keep the reference, order dates, amounts and status for our financial records, and which gallery photographs were chosen. We also delete our own email copies [how, B2].
 >
-> **Copies that take longer to disappear.** After we erase your enquiry, older copies can remain for a time: in our database provider's recovery history for up to [7 or 30, C2] days, in our email provider's records for up to [30, C5] days, and in our encrypted backups for up to about [70, C1] days. We use backups only to recover from a failure. If we ever restore one, we erase again everything already erased before we use it.
+> **Copies that take longer to disappear.** After we erase your enquiry, older copies can remain for a time: in our database provider's recovery history for up to 7 days, in our email provider's records for up to 30 days, and in our encrypted backups for up to about 70 days. We use backups only to recover from a failure. If we ever restore one, we erase again everything already erased before we use it.
 >
 > [Children: only if D10 requires it.]
 >

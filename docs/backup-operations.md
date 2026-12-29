@@ -24,7 +24,7 @@ Evidence, 28 Dec 2026: complete backups ran unattended on 27 and 28 Dec, last re
 - Limit: alerts are local to the owner's PC and there is no email. If the PC is off, nothing alerts until it is used again; `--status` and the Backblaze usage alerts are the backstop.
 
 ## Retention (normal case about 70 days)
-**Not confirmed on the live bucket (29 Dec 2026):** the runbook once planned 35 + 1 days. Read Lifecycle Settings in the Backblaze dashboard and record it here.
+**Confirmed on the live bucket, 29 Dec 2026** (register C1): one rule, 35 + 35 days.
 
 The lifecycle rule for `backups/` hides a file 35 days after upload and deletes it 35 days after hiding. A backup is listed for 35 days and recoverable by version id for about 70 days, then permanently gone. Hidden versions: list them with the reader key (`?versions&prefix=backups/`) and download by `versionId`. A key with `writeFiles` can also hide a recent backup but cannot destroy it (tested).
 

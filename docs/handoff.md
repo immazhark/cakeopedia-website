@@ -11,9 +11,10 @@
 - **Rollback (not run):** from the build mirror, `node node_modules/wrangler/bin/wrangler.js rollback c7afbe6b-b67a-4206-be87-e368b57ed0cf --config wrangler.staging.jsonc`. That version is also closed, but it brings back both defects. No schema change to undo. D1 bookmark from before the deploy: `00002445-00000000-0000514f-91c6769a4541527b0e5aa6b5ba3dc17b`; restoring it would also undo later staging data, so use it only for data damage.
 - **Merged:** #151 as `178b151` (records only).
 - **Screen reader PASSED for the closed site (29 Dec, sponsor):** Narrator with Edge on `26d53401`. The open enquiry form still needs its own test before enquiries open. [Scope and limits](qa/accessibility-audit.md).
-- **Web Analytics is on for `cakeopedia.com` (29 Dec, seen; register C3 FAIL).** The owner decided on no analytics. Changing it to Disable waits for Mazhar's approval.
-- **Manual checks and open items now live only in the [register](owner-confirmations.md), sections 8 and 9.** Read it before writing any manual action list.
-- **Next precise action:** register section 9. Production needs its own authorization.
+- **All seven dashboard checks PASS (29 Dec, reported by Mazhar).** Mazhar switched Web Analytics to Disable; nothing else was changed. Values: [register](owner-confirmations.md) section 8a.
+- **A private owner detail was removed from the current public files (approved 29 Dec).** Git history was not rewritten, as instructed.
+- **Manual checks and open items live only in the register, sections 8 and 9.** Read it before writing any manual action list.
+- **Next precise action:** owner answers and a qualified reviewer (register section 9). Production needs its own authorization.
 
 # Technical acceptance — 29 December 2026 (app code `ff7e41d`, main `68fdf5f` plus the draft-check fix)
 
@@ -51,7 +52,7 @@
 - **Merged:** #148 as `4887821`; main CI 4/4 green.
 - **Policy evidence (29 Dec):** every privacy claim was checked against code and live settings: [qa/policy-claim-evidence.md](qa/policy-claim-evidence.md). The one document to review is [policy-wording-drafts.md](policy-wording-drafts.md); it includes a short notice for a portfolio-only site. This repository is public, so the copy to send and sign is in the git-ignored `private/` folder.
 - **Erasure defect fixed in code (deployed to staging later on 29 Dec, see above):** the free-text reason for a voided payment survived Erase and the restore replay.
-- **Not confirmed live:** Backblaze lifecycle (documents disagreed: 35 + 1 or 35 + 35 days), Cloudflare plan, Web Analytics, Workers logs, Resend plan, Access list, email forwarding. Dashboard steps: part C of the package.
+- **Dashboard settings:** seven were unconfirmed at this point; all confirmed later on 29 Dec (register section 8a).
 - **Merged:** #149 as `ceff7cb`; main CI 4/4 green.
 - **iPhone acceptance PASSED (29 Dec, sponsor):** iPhone 14, iOS 27.0.1, Safari, 10 of 10 on closed staging. Screen reader: passed later that day, see above. Evidence: [qa/accessibility-audit.md](qa/accessibility-audit.md).
 - **Footer fixed (deployed to staging later on 29 Dec):** with wider text spacing, a footer link ran off phone screens.
@@ -99,7 +100,7 @@
 
 # Owner answers and calendar count — 16 December 2026 (base main `3e32a5e`)
 
-- **Owner answers recorded** in `docs/owner-confirmations.md` (16 Dec section): refunds by Zelle within a day or two; allergens wheat, milk, egg, nuts with no free-from options or claims; non-cake storage and hot-weather advice given at pickup, not published; older closed orders left as they are; look, colours and logo approved. Launch timing: the owner wants the site and community home orders to start now while a private personal authorisation is pending; legal review must confirm before public enquiries open. That detail is kept out of Git by design.
+- **Owner answers recorded** in `docs/owner-confirmations.md` (16 Dec section): refunds by Zelle within a day or two; allergens wheat, milk, egg, nuts with no free-from options or claims; non-cake storage and hot-weather advice given at pickup, not published; older closed orders left as they are; look, colours and logo approved. Launch timing: the owner wants the site to start now; legal review must confirm before public enquiries open.
 - **Calendar "Other orders" (owner request):** migration `0025_day_orders.sql` (new STRICT table, count 1-99), `PUT /admin/api/day-orders/:date` (0 clears), calendar response gains `manual`; admin day row has an "Other orders" number field and Save. Hand counts are shown beside, never added into, recorded counts. `day_orders` added to `EXPECTED_TABLES` and backup `REQUIRED_TABLES`; health tests now use the list length.
 - **Security lows (branch `fix/security-review-lows`):** communications insert re-checks erasure inside the INSERT; gallery photo replace unpublishes before the bytes change. Remaining review notes are nits (see PR).
 - **Checks:** `npm test` 410/410 (after fixing the health count), `tsc --noEmit` clean, `astro check` 0 errors. Not run: browser suites, staging.

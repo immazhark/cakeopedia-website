@@ -53,4 +53,4 @@ licence has been selected for the project's own work.
 
 ## Next milestone
 
-Clear the launch hold: legal review and food handler certificate, the restore drill, the open staging run, then production secrets, deploy and domain, each under its own authorisation. Code work that needs no outside input is tracked in [backlog](docs/backlog.md).
+Clear the launch hold: owner answers and qualified review (open items: [register](docs/owner-confirmations.md), section 9), then production deploy and domain, each under its own authorisation. Code work that needs no outside input is tracked in [backlog](docs/backlog.md).
