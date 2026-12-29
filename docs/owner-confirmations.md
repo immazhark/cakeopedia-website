@@ -91,7 +91,7 @@ Still open: see section 9.
 ## 5. Legal, compliance, media, launch
 | Item | Decision | Status | Source |
 |---|---|---|---|
-| Texas cottage food | The business is home-based and not government-licensed yet; internal context only, never published. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), food handler training and label details are open; see compliance-texas-cottage-food.md. 16 Dec: the owner says no approval is needed beyond a food handler certificate, which she has **not** obtained yet and cannot until a private personal matter is resolved. Until then she takes orders only within her existing community, mostly not weddings or events. TCS and label questions still open. | PARTIAL (certificate pending; legal review) | repo; sponsor 2026-11-29; owner, 16 Dec 2026 |
+| Texas cottage food | Home-based business. Whether any item is time/temperature-controlled (cream, custard, Rasmalai), the training requirement and label details are open; see compliance-texas-cottage-food.md. The owner's own paperwork status is private and is not recorded in this repository (B5). | PARTIAL (private confirmation; legal review) | repo; sponsor 2026-11-29; owner, 16 Dec 2026 |
 | Privacy, retention, backups wording | Draft in the review package, policy-wording-drafts.md (29 Dec 2026); nothing legal is published until approved. | AWAITING FINAL ACCEPTANCE | repo |
 | Photographs and clips | All shown photographs, clips and the logo are owner-supplied and cleared. Excluded and staying out: bow/Samaa, Lego, Huda items. Lettering on the Mini cakes photo/clip, the flags on the tiered red-floral photo and "Hajj Mubarak" on the fruit cake: owner kept all three on 9 Dec 2026. | CONFIRMED (media approval only) | sponsor 2026-11-29 (cleared); frozen handover (lettering notes) |
 | Staging visual review on mobile | Sponsor reviewed protected closed staging version `a4336d7f` (main `ab57aa2`, incl. 44px hero indicators below 360px) on a phone after the 26/26 closed smoke: "all looks good to me on mobile as well". Covers the closed site's look and navigation only, not screen reader, the open enquiry/upload flow, the lettering/flags item above or policy wording. Owner (item 1 in s.6) still gives final visual acceptance unless the sponsor states it covers her. | ACCEPTED (sponsor, scoped) | sponsor in chat, 2026-12-08 |
@@ -100,7 +100,7 @@ Still open: see section 9.
 ## 6. What the owner was asked (history; the current list is section 9)
 1. ~~Visual acceptance of the finished site, derived colours and logo~~ Closed 16 Dec 2026: "Yes approved".
 2. ~~Delivery boundaries and fees~~ Closed 9 Dec 2026: decided per enquiry, never published.
-3. ~~Allergens, cross-contact, storage~~ Closed 16 Dec 2026. Texas cottage-food: she wants to start the website and community home orders now; legal review to confirm (see 16 Dec notes).
+3. ~~Allergens, cross-contact, storage~~ Closed 16 Dec 2026. Texas cottage-food: she wants the website to start now; legal review to confirm (see 16 Dec notes).
 4. ~~Confirmation of the lettering/flags~~ Closed 9 Dec 2026: all three kept.
 5. ~~The two cupcake points and the tiered prices~~ Closed 9 Dec 2026. Approval of privacy and cancellation wording is open: section 9. Menu and founder-story wording: she flags changes at final acceptance; do not ask separately.
 
@@ -117,18 +117,18 @@ The one place for the result of every check a person did or must do. Reconciled 
 - `private/evidence/` is git-ignored. Never put credentials, private email addresses or account IDs here.
 - Recording a check authorizes nothing. Every production, domain, enquiry, notification and indexing hold stays in force.
 
-### 8a. Provider settings
-Where to find each setting: [dashboard steps](qa/policy-claim-evidence.md#dashboard-checks-part-c).
+### 8a. Provider settings: all seven PASS (29 Dec 2026)
+Where to find each setting: [dashboard steps](qa/policy-claim-evidence.md#dashboard-checks-part-c). Only C3 was changed; the rest was read only.
 
 | ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
 |---|---|---|---|---|---|---|---|
-| C1 | Backblaze, bucket `cakeopedia-austin-backups` (production and staging backups) | One rule: `backups/`, hide after 35 days, delete 35 days after hiding | Live rule not seen. Documents conflict: 35 + 35 and 35 + 1 | UNCLEAR | 29 Dec; `backup-operations.md` against `operations-runbook.md` | No change made or approved | First reading still needed; then if the rule or the notice period changes |
-| C2 | Cloudflare Workers plan, whole account | No fixed value. Free = 7 days of database recovery, Workers Paid = 30 | Not seen. The "free plan" in older documents is an assumption. The C3 screenshot shows only that the domain is below the Pro plan, which is a separate product | NOT CHECKED | None | None | First reading still needed; then if the plan changes |
-| C3 | Cloudflare Web Analytics, `cakeopedia.com` (live domain) | Not listed, or Disable (owner decision, 3b Tracking) | Listed; "Enable, excluding visitor data in the EU"; 2 visits in 24 hours | FAIL | 29 Dec, seen: `private/evidence/C3-2026-12-29-overview.png`, `C3-2026-12-29-setting.png` | Change to Disable proposed 29 Dec; Mazhar's approval not recorded; no change recorded | After the change (one look, to confirm it saved); after the domain is attached, because Cloudflare can switch it on by default |
-| C4 | Cloudflare Worker `cakeopedia` logs, production | Off. On is acceptable if recorded (kept up to 7 days) | Not seen. The config has no `observability` setting, so Cloudflare's default applies | NOT CHECKED | None | None | First reading still needed; then after the production deployment |
-| C5 | Resend plan | Free, Pro or Scale (30 days of email records) | Not seen | NOT CHECKED | None. K3 looked at the key, not the plan | None | First reading still needed; then if the plan changes |
-| C6 | Cloudflare Access policies, production (tag ends `16e03`) and staging (`bdfdd`) | Each: one Allow rule with exactly the two operator addresses; no Everyone, domain or Bypass rule | Production application exists (27 Nov) and staging refuses visitors without a login (S1). The allowed people have not been read | NOT CHECKED | Policy lists: none | None | First reading still needed; then if an operator or policy changes |
-| C7 | Cloudflare Email Routing, `cakeopedia.com` | `contact@cakeopedia.com` goes only to the business Gmail inbox, Verified; catch-all off or drop | Mail records point to Cloudflare (public DNS, 28 Dec). Destination and catch-all not seen | NOT CHECKED | `production-release-checklist.md` for DNS only | None | First reading still needed; then if routing or DNS changes |
+| C1 | Backblaze, bucket `cakeopedia-austin-backups` (production and staging backups) | One rule: `backups/`, hide after 35 days, delete 35 days after hiding | As expected, about 70 days in total. Private bucket, encryption on. The older "35 + 1" record is obsolete | PASS | 29 Dec, reported by Mazhar from the dashboard | No change | The rule or the notice period changes |
+| C2 | Cloudflare Workers plan, whole account | No fixed value. Free = 7 days of database recovery, Workers Paid = 30 | Workers Free, $0 a month: 7 days | PASS | 29 Dec, reported by Mazhar from the dashboard | No change; no upgrade required by these checks | The plan changes |
+| C3 | Cloudflare Web Analytics, `cakeopedia.com` (live domain) | Not listed, or Disable (owner decision, 3b Tracking) | Disable, still set after a refresh | PASS | 29 Dec, reported by Mazhar from the dashboard. Earlier FAIL the same day ("Enable, excluding visitor data in the EU"), seen: `private/evidence/C3-2026-12-29-setting.png` | Changed to Disable by Mazhar, 29 Dec | After the domain is attached, because Cloudflare can switch it on by default. Claude can check the live page for the script first |
+| C4 | Cloudflare Worker `cakeopedia`, production | Logs off. On is acceptable if recorded (kept up to 7 days) | Logs, traces and issues off; no exports | PASS | 29 Dec, reported by Mazhar from the dashboard | No change | After the production deployment, because a deployment can reset it |
+| C5 | Resend plan | Free, Pro or Scale (30 days of email records) | Free, $0 a month, 3,000 emails a month: 30 days | PASS | 29 Dec, reported by Mazhar from the dashboard | No change | The plan changes |
+| C6 | Cloudflare Access policies, production and staging | Each: one Allow rule with exactly the two operator addresses; no Everyone, domain or Bypass rule | Both use the same shared Allow policy with exactly two addresses, both correct; no other policy | PASS | 29 Dec, reported by Mazhar from the dashboard | No change. A change to this policy affects both sites | An operator or the policy changes |
+| C7 | Cloudflare Email Routing, `cakeopedia.com` | `contact@cakeopedia.com` goes only to the business Gmail inbox, Verified; catch-all off or drop | Routing on; one active rule to the correct, verified inbox; catch-all disabled (Drop) | PASS | 29 Dec, reported by Mazhar from the dashboard | No change | Routing or mail DNS changes |
 
 ### 8b. Credentials and recovery
 | ID | Platform, environment | Expected | Actual | Result | Date and evidence | Approval and changes | Check again when |
@@ -147,8 +147,10 @@ Where to find each setting: [dashboard steps](qa/policy-claim-evidence.md#dashbo
 | S1 | Staging `26d53401` (code `8e0fda3`), closed | Access on; enquiries, uploads, email and indexing off | As expected: smoke 27 of 27; no route open without a login | PASS | 29 Dec, `handoff.md` | Deployment authorized 29 Dec, replacing `c7afbe6b` | Any new staging deployment |
 | S2 | Staging, open enquiry test (code `ff7e41d`) | A person can send an enquiry with a photo; owner steps and erasure work | 17 of 17; staging closed again | PASS | 29 Dec, `handoff.md`; seen: `private/evidence/S2-2026-12-29-received.png` | Opening authorized for that test only | Enquiry, upload, Turnstile or order code changes |
 | S3 | Staging, owner alert email | Arrives; SPF, DKIM and DMARC pass | Passed for the older, shorter email. The current full-detail email has not been sent live | UNCLEAR | Before 30 Nov, `owner-acceptance.md` s.5, `launch-checklist.md` | Email is off | Required before notifications are switched on (needs B2 and its own authorization) |
+| S4 | Photo upload CPU time on Workers Free (limit 10 ms a request; occasional overruns tolerated) | Photo uploads stay within the limit | On this PC only, image check alone, at the 2048 px the form sends: ordinary photo about 2.4 ms; artificial worst case about 15 ms. Not measured on Cloudflare | UNCLEAR | 29 Dec, local measurement; [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/) | None | Measure on staging in the same authorized open session as T3, with a large detailed photo; needed before public enquiries |
 | T1 | iPhone 14, iOS 27.0.1, Safari; staging `c7afbe6b`, closed | 10 checks pass | 10 of 10 | PASS | 29 Dec, reported; `qa/accessibility-audit.md` | Accepted by Mazhar | Phone layout, navigation or gallery changes. The later footer fix does not qualify |
 | T2 | Windows Narrator with Edge; staging `26d53401`, closed | Public pages usable by ear | "All is working", both parts. Windows and Edge versions were read from the project PC and assumed | PASS | 29 Dec, reported; `qa/accessibility-audit.md` | Accepted by Mazhar | Navigation, gallery, viewer or page structure changes |
+| T4 | VoiceOver on iPhone | No release step requires it; the screen-reader gate for the closed site is met by T2 | Not tested. The draft exception was withdrawn on 29 Dec because T2 passed, so no exception is in force or needed | NOT CHECKED | None | None | Optional; can be the reader used for T3 |
 | T3 | Screen reader on the **open** enquiry form | Labels, errors, photo controls and confirmation are announced | Cannot be tested while the form is closed | NOT CHECKED | None | Needs its own authorization to open staging | Required before public enquiries |
 
 ### 8d. Production
@@ -158,23 +160,31 @@ Where to find each setting: [dashboard steps](qa/policy-claim-evidence.md#dashbo
 | P2 | Production Access, live | Without a login: redirect; forged login: 401; other person: 403 | Cannot be tested without a web address | NOT CHECKED | None | Domain not authorized | Required after the domain is attached |
 
 ## 9. Open now
-The only list to share. Update it whenever section 8 or a decision changes.
+The only list to share. Update it whenever section 8 or a decision changes. **No dashboard check is open.**
 
-**Mazhar**
-1. C3: approve and make the change to Disable, then one look to confirm. Needed before the portfolio site.
-2. C2, C4, C6, C7, C5, C1, in that order: read only. C4 is for the record; the others are needed before public enquiries.
-3. Forward the corrected question D2. The package itself was already sent on 29 Dec.
+### Blocks the portfolio site (enquiries closed)
+| Item | Who | State, 29 Dec 2026 |
+|---|---|---|
+| B1 portfolio first; B7 notice date | Owner | WAITING |
+| Wording 1A (short privacy notice) | Owner and reviewer | WAITING |
+| Qualified reviewer | Owner: contacts Texas DSHS and arranges suitable review from Austin. DSHS guidance is not by itself approval of legal or privacy wording | NOT FOUND YET |
+| D1, D2, D8, D9 | Reviewer | WAITING |
+| Production deployment, then domain (this publishes the site), each with its own authorization | Mazhar | NOT AUTHORIZED |
 
-**Owner** (wording in part B of [policy-wording-drafts.md](policy-wording-drafts.md); package sent 29 Dec, no answers recorded)
-- B1 which goes first, B2 enquiry emails, B3 who can see enquiries, B4 soy and other packet allergens, B6 labels, B7 date.
-- Approval of the wordings in the package.
-- B5 was answered on 16 Dec (section 5). Do not ask again; the owner reports when it changes.
+### Also blocks public enquiries
+| Item | Who | State, 29 Dec 2026 |
+|---|---|---|
+| B2 enquiry emails, B3 who can see enquiries, B4 packet allergens, B6 labels | Owner | WAITING. For B3, Mazhar has confirmed both sign-in identities (C6) |
+| B5 state requirements | Owner, privately | WAITING. Status is never recorded here |
+| Wordings 1B, 2, 3 | Owner and reviewer | WAITING |
+| D3 to D7, D10 | Reviewer | WAITING |
+| T3 open form with a screen reader; P2 Access on the live site | Mazhar, with authorization | NOT CHECKED |
+| S4 photo upload CPU time on the Free plan | Claude, in the T3 session | UNCLEAR |
+| Opening enquiries | Owner | NOT AUTHORIZED |
 
-**Qualified reviewer** (part D of the same package)
-- Portfolio site: wording 1A, D1, D2, D8 and the freezing advice in D9.
-- Public enquiries: D1 to D7, D10, and wordings 1B, 2 and 3.
+Before email notifications: B2, S3 (live test of the current email) and a separate authorization. Storage advice (wording 4): WAITING, and not published until D3 and D9 are answered.
 
-**Later, each with its own authorization:** production deployment, domain, T3, S3, public enquiries, notifications, P2.
+**To pass on:** the corrected D2. Owner: package sent 29 Dec, correction not separately confirmed. Reviewer: not sent, none found yet.
 
 ## 9 Dec 2026 answers relayed by the sponsor
 - **Cancelled and completed orders:** counted and shown separately. Implemented (PR #110): closing records an outcome (completed or cancelled); the calendar counts confirmed plus completed and shows cancelled apart. Older closed orders have no outcome until reopened and closed again.
@@ -193,7 +203,7 @@ The only list to share. Update it whenever section 8 or a decision changes.
 - **Refunds:** if Cakeopedia cancels, the full refund is returned through Zelle "in a day or two". CONFIRMED.
 - **Allergens:** "Contains common allergens like wheat, milk, egg, nuts." No dairy-free, gluten-free or allergy-free options. Free-from claims per product are "not needed": none are made. The earlier kitchen cross-contact answer (9 Dec) stands; she did not repeat or change it.
 - **Storage (cupcakes, cookies, other items) and hot weather:** instructions are given to the customer at pickup; the website does not need to include them. CONFIRMED: nothing published.
-- **Texas cottage-food / launch timing:** the owner wants the website to start now and to continue her home-made orders within her community while a pending personal authorisation is processed (details private: never in Git, the CMS or public text). Follow-up the same day: she believes the only requirement is a food handler certificate, not yet obtained (it waits on that private matter); meanwhile she sells only within her existing community, mostly not weddings or events. Consequence for the site: do not claim the certificate, and do not open public enquiries to the general public before the certificate is held and the legal review agrees. A public site invites strangers, which is wider than her current community-only practice; the sponsor decides whether the site goes live as a portfolio only (intake closed) until then. Commercial launch still needs its separate authorisations.
+- **Texas cottage-food / launch timing:** the owner wants the website to start now. Her paperwork answer is private and kept out of this repository. Rules for the site: claim no training, certificate or licence, and do not open public enquiries until the state requirements are confirmed privately (B5) and the qualified review agrees. The site may go live first as a portfolio with enquiries closed (B1). Commercial launch still needs its separate authorisations.
 - **Older closed orders without an outcome:** leave them as they are. CONFIRMED.
 - **Finished site look, colours and logo:** "Yes approved". CONFIRMED.
 - **Owner area:** Prices, Photos and order screens raised no issue. Calendar request: enter the number of orders for a day by hand, not only mark it busy. Built 16 Dec 2026 (migration 0025 `day_orders`, "Other orders" field per day); shown beside, never added into, the recorded order count. Needs the migration applied to staging before she sees it.

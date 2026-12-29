@@ -7,7 +7,7 @@ Proof labels: **STAGING** = run against protected staging. **LOCAL** = automated
 ## Before anything (all gates)
 | # | Step | Proof |
 |---|---|---|
-| 1 | Owner answers and finished-site approval: DONE 16 Dec 2026. Still open: legal review of the policy wording, food handler certificate. | Not a technical step; open |
+| 1 | Owner answers and finished-site approval: DONE 16 Dec 2026. Still open: [register](owner-confirmations.md) section 9. | Not a technical step; open |
 | 2 | Clean release candidate: `node scripts/verify-clean.mjs` green from the exact commit, then `node scripts/prod-preflight.mjs dist` on the production build. Record commit and test counts. | LOCAL / STAGING (staging build path) |
 | 3 | Re-read the live production state (Worker version, flags, secrets by name, DNS records) and save a private DNS rollback snapshot. | UNTESTED for this release |
 

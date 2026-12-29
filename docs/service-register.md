@@ -18,6 +18,8 @@ not a guarantee of unlimited availability. Commercial SaaS terms require review 
 | R2 Standard | 10GB-month, 1m A/10m B operations allowance; metered overage | Conditional private inspiration uploads, up to three; validate actual account/quota/overage controls before activation. |
 | Domain | Registration and renewal cost depends on selected name/provider | Purchased by sponsor: cakeopedia.com at Spaceship. DNS/hosting/email setup not verified; no further purchase needed for registration. |
 
+Confirmed 29 Dec 2026 (register C2, C5): this account is on Workers Free and Resend Free, so the Free limits above apply.
+
 ## Before activation
 
 Record account owner, actual plan/resource, check date, shared usage, commercial terms,

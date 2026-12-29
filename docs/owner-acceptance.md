@@ -17,6 +17,8 @@ Purpose: one place for the owner to review the staged site, see what is already 
 Brand and tagline (Cakeopedia Austin, "Custom baked goods"); orange identity and the six-colour palette; no personal photo of the owner; Hyderabad as origin story and Austin as current; all 34 features and their launch/later split; prices and sizes above; Zelle verified manually by the owner; 50% deposit confirms the order and the balance is due at least 48 hours before pickup or delivery; about two weeks' notice recommended; reschedule at least seven days ahead, subject to approval; North Austin service area, delivery by location and generally weekends, pickup generally 10 AM-5 PM; replies the same or next weekday; closed enquiries kept until the owner erases them (automatic deletion off); NO automatic customer email at enquiry (the owner is alerted instead); optional inspiration pictures (up to three, any source) with optional comments; search and AI-retrieval crawlers allowed, AI-training crawlers refused; contact@cakeopedia.com (forwarded to the operations mailbox) and Instagram as public contact; Backblaze B2 for encrypted backups.
 
 ## 3. Decisions still needed from the owner (none blocks review)
+> Historical list of 27 Nov 2026; most items are answered. Do not send it. Open items: owner-confirmations.md section 9.
+
 1. **Cupcakes:** is "same flavour" per dozen, or one flavour for the whole order? (the site currently says "per dozen")
 2. **Cupcake fillings:** are caramel and chocolate ganache one filling or two?
 3. **Photos:** may any of the five held vintage/floral photos be published (needs per-customer permission or a crop/blur)? A logo image when one is final.
